@@ -3,7 +3,8 @@
   "Plays videos from your device: import files or whole folders, remembers where you stopped",
   "Live TV from 100+ countries with an offline channel list",
   "Search YouTube, Twitch, Dailymotion and more, or paste a link",
-  "Queue, mini bar, picture-in-picture, screenshots, subtitles, sleep timer, gestures and keyboard shortcuts"
+  "Queue, mini bar, picture-in-picture, screenshots, subtitles, sleep timer, gestures and keyboard shortcuts",
+  "Lock-screen and headset controls: play/pause, ±10 s seek, previous/next"
  ],
  "music-player": [
   "3D spinning vinyl with a live visualizer and full-screen mode",
@@ -42,8 +43,8 @@
  ],
  "image-compress": [
   "Shrink images or videos to a target size you type",
-  "Add your files, type the size, download",
-  "Files are processed on your device"
+  "Batch compress with a ZIP download",
+  "Before/after slider with sizes and percentage saved"
  ],
  "image-to-pdf-converter": [
   "Images to PDF, plus image, PDF, document, Excel/CSV, video and audio converters",
@@ -67,19 +68,22 @@
   "Log spending with categories",
   "See totals by category and track a monthly budget",
   "Optional daily reminder",
-  "Encrypted on your device in the app"
+  "Encrypted on your device in the app",
+  "Month report with category bars and top 5 expenses; CSV export for a month or all time"
  ],
  "habit-tracker": [
   "One-tap daily check-ins with streaks",
   "Add your own habits",
   "Optional daily reminder",
-  "Encrypted on your device in the app"
+  "Encrypted on your device in the app",
+  "Monthly calendar view with current streak, best streak and last-30-day percentage"
  ],
  "focus-timer": [
   "Pomodoro focus timer with lengths you choose",
   "Break and focus cycles",
   "Notifications when a session ends",
-  "Session data encrypted in the app"
+  "Session data encrypted in the app",
+  "Today, 7-day and total focus stats with recent session history"
  ],
  "alarm-clock": [
   "Alarms with 14 tones",
@@ -131,8 +135,8 @@
  ],
  "qr-scanner": [
   "Scan QR codes and barcodes with the camera",
-  "Recent scans list",
-  "Scans are processed on your device"
+  "Last 50 scans saved encrypted; copy, share, delete or clear",
+  "Link safety flags (look-alike characters, IP addresses, non-https, link shorteners); links open only when you tap"
  ],
  "compass": [
   "Live heading with a ship's compass theme",
@@ -245,5 +249,29 @@
   "3D globe for finding postal and PIN codes",
   "Search a place or ZIP code (OpenStreetMap search, needs internet)",
   "Location only if you ask for it"
+ ],
+ "document-scanner": [
+  "Detects page corners automatically; drag or nudge them to adjust, then a perspective warp straightens the page",
+  "Four filters: Original, Enhanced, Grayscale, Black & white, plus Rotate 90°",
+  "Multi-page list: add from camera or gallery, reorder, edit, delete",
+  "Exports one A4 PDF (margin choice) or PNG/JPEG, all offline. Text recognition (OCR) is not included"
+ ],
+ "clipboard-manager": [
+  "Tap Paste & save or type to add; a text box appears if clipboard access is blocked",
+  "Encrypted history: search, pin, copy back, delete or clear all; duplicates merged, up to 200 items",
+  "Auto-expiry: off, 1 hour, 24 hours, 7 days or 30 days; pinned items are kept",
+  "OTPs, card numbers, password-like text and keys are masked and not saved by default"
+ ],
+ "storage-analyzer": [
+  "Pick a folder: breakdown by type and the 50 largest files",
+  "Old-files view for 6, 12 or 24 months",
+  "Duplicates found by size and SHA-256, with the space you could save",
+  "Nothing is uploaded; deleting needs a browser that allows it and a per-file confirmation, otherwise export a CSV list"
+ ],
+ "privacy-dashboard": [
+  "Permission status for camera, microphone, location, notifications and more, with what each is used for",
+  "Which tools stay on your device and which use the internet, with host names",
+  "Stored-data summary: encrypted vs plain keys and your protection mode, never the values",
+  "Delete all HeyTools data on this device, and the optional analytics switch (off by default)"
  ]
 }

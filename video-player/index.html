@@ -557,7 +557,7 @@ async function open(it,rv){
   cur=it;teardown();pl.classList.add('has');if(rv)revealPlayer();
   $('#tt').textContent=it.title||'Untitled';$('#mt').textContent=it.meta||'';document.title=(it.title?it.title+' · ':'')+'Video Player';
   $$('.it').forEach(el=>el.classList.toggle('cur',el.dataset.k===it.hk));
-  addHist(it);renderQueue();nowUI();
+  addHist(it);renderQueue();nowUI();msMeta();msState();
   if(it.kind==='embed'){if(!navigator.onLine)return fail('You’re offline. Streaming sites need internet.');pl.classList.add('emb');fr.src=it.url;return}
   document.body.dataset.mediaReady='true';
   load(true);let src=it.url;
@@ -580,6 +580,17 @@ async function open(it,rv){
 const setQ=(l,i)=>{queue=l;qi=i;open(l[i],true)};
 const go=(d,rv)=>{const n=qi+d;if(!queue.length||n<0||n>=queue.length)return toast(d>0?'End of list':'Start of list');qi=n;open(queue[n],!!rv)};
 const tog=()=>{if(pl.classList.contains('emb')||!pl.classList.contains('has'))return;v.paused?v.play():v.pause()};
+/* ---------- media session (lock screen / notification / headset controls) ---------- */
+const MS='mediaSession'in navigator?navigator.mediaSession:null;let lastPos=0;
+function msMeta(){if(!MS||!cur)return;try{MS.metadata=new MediaMetadata({title:cur.title||'Untitled',artist:cur.meta||'Video Player',album:'HeyTools Video Player',artwork:cur.logo&&/^https?:/i.test(cur.logo)?[{src:cur.logo}]:[]})}catch{}}
+function msState(){if(MS)try{MS.playbackState=!cur?'none':(v.paused?'paused':'playing')}catch{}}
+function msPos(force){if(!MS||!MS.setPositionState)return;const n=Date.now();if(!force&&n-lastPos<1000)return;lastPos=n;try{const d=v.duration;if(isFinite(d)&&d>0)MS.setPositionState({duration:d,playbackRate:v.playbackRate||1,position:Math.max(0,Math.min(d,v.currentTime||0))});else MS.setPositionState()}catch{}}
+if(MS){const H=(a,f)=>{try{MS.setActionHandler(a,f)}catch{}};
+ H('play',()=>{if(v.paused)tog()});H('pause',()=>{if(!v.paused)tog()});
+ H('seekbackward',d=>{skip(-((d&&d.seekOffset)||10));msPos(true)});H('seekforward',d=>{skip((d&&d.seekOffset)||10);msPos(true)});
+ H('previoustrack',()=>go(-1,true));H('nexttrack',()=>go(1,true));
+ H('seekto',d=>{if(!isFinite(v.duration)||d.seekTime==null)return;v.currentTime=Math.max(0,Math.min(v.duration,d.seekTime));msPos(true)});
+ v.addEventListener('loadedmetadata',()=>msPos(true));v.addEventListener('ratechange',()=>msPos(true));v.addEventListener('seeked',()=>msPos(true));v.addEventListener('timeupdate',()=>msPos(false));v.addEventListener('play',msState);v.addEventListener('pause',msState);v.addEventListener('emptied',msState)}
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||!e.data||e.data.type!=='heytools:media-action')return;
  const a=e.data.action;

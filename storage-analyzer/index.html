@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage Analyzer – Find Large, Old &amp; Duplicate Files Privately</title>
+<meta name="description" content="Free storage analyzer that runs in your browser. Pick a folder to see what takes space, find the largest, oldest and duplicate files, and clean up safely. Nothing is uploaded.">
+<meta name="keywords" content="storage analyzer, disk usage, find large files, duplicate file finder, old files, free up space, phone storage cleaner, offline">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://mithunsg08.github.io/heytools/storage-analyzer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HeyTools">
+<meta property="og:title" content="Storage Analyzer – Find Large, Old &amp; Duplicate Files Privately">
+<meta property="og:description" content="Free storage analyzer that runs in your browser. Pick a folder to see what takes space, find the largest, oldest and duplicate files, and clean up safely. Nothing is uploaded.">
+<meta property="og:url" content="https://mithunsg08.github.io/heytools/storage-analyzer/">
+<meta property="og:image" content="https://mithunsg08.github.io/heytools/og/storage-analyzer.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Storage Analyzer – Find Large, Old &amp; Duplicate Files Privately">
+<meta name="twitter:description" content="Free storage analyzer that runs in your browser. Pick a folder to see what takes space, find the largest, oldest and duplicate files, and clean up safely. Nothing is uploaded.">
+<meta name="twitter:image" content="https://mithunsg08.github.io/heytools/og/storage-analyzer.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%84%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Storage Analyzer","url":"https://mithunsg08.github.io/heytools/storage-analyzer/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Pick a folder and see what takes space: size by type, largest files, old files and duplicates. Runs entirely in your browser."},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Can this tool see all the storage on my phone?","acceptedAnswer":{"@type":"Answer","text":"No. A web page can only see the folder or files you choose. It cannot scan the whole phone, other apps' private data or system files."}},
+{"@type":"Question","name":"Do my files leave my device?","acceptedAnswer":{"@type":"Answer","text":"No. Everything is processed in your browser. There are no uploads and no network requests. File contents are only read to compare duplicates."}},
+{"@type":"Question","name":"Can it delete files?","acceptedAnswer":{"@type":"Answer","text":"Only if your browser supports the File System Access API and you opened the folder with the folder button. Deletion always needs your explicit confirmation of each file. Otherwise the tool shows where the files are and can export a CSV list."}},
+{"@type":"Question","name":"How are duplicates detected?","acceptedAnswer":{"@type":"Answer","text":"Files with the same size are compared by a SHA-256 hash. For files over 200 MB only the first and last 4 MB plus the size are hashed, and the result is labelled likely duplicate."}},
+{"@type":"Question","name":"Why does the scan not show my phone's total storage?","acceptedAnswer":{"@type":"Answer","text":"Browsers do not expose device free space. The HeyTools own storage card shows only what this website itself uses in your browser."}}]}]}
+</script>
+<style>
+:root{--bg:#fff;--surface:#fff;--soft:#F5F5F6;--ink:#0B0B0C;--muted:#6A6A73;--line:#E6E6E9;--btn:#0B0B0C;--btn-ink:#fff;--bad:#C62828;--ok:#1B7F4B;--shadow:0 1px 2px rgba(0,0,0,.05),0 12px 32px -18px rgba(0,0,0,.2)}
+@media(prefers-color-scheme:dark){:root{--bg:#0B0B0C;--surface:#151517;--soft:#1D1D20;--ink:#F4F4F5;--muted:#9B9BA5;--line:#2A2A2F;--btn:#F4F4F5;--btn-ink:#0B0B0C;--bad:#FF6B6B;--ok:#4CC38A;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;line-height:1.15;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid #2F6FED;outline-offset:2px;border-radius:8px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 120px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px 0}
+.brand{white-space:nowrap;font:700 1.1rem "Bricolage Grotesque",sans-serif;text-decoration:none;display:flex;gap:10px;align-items:center}
+.brand i{width:32px;height:32px;border-radius:10px;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;font-style:normal;font-size:1rem}
+.steps{display:flex;gap:4px;flex-wrap:nowrap;white-space:nowrap;font-size:.74rem;color:var(--muted)}
+.steps span{padding:4px 8px;border:1px solid var(--line);border-radius:99px}
+.steps span.on{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.hero{padding:14px 0 22px}
+.hero h1{font-size:clamp(2rem,6vw,3.2rem);letter-spacing:-.025em}
+.hero p{color:var(--muted);margin:10px 0 0;max-width:640px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.card+.card{margin-top:16px}
+.btn{font:600 .95rem "Instrument Sans",sans-serif;min-height:44px;min-width:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,border-color .15s}
+.btn:hover{border-color:var(--ink)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.empty{text-align:center;padding:34px 12px}
+.empty .big{font-size:2.6rem}
+.empty h2{font-size:1.4rem;margin:10px 0 6px}
+.empty p{color:var(--muted);margin:0 auto;max-width:520px}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:.9rem;color:var(--muted);margin-top:14px}
+.err{background:color-mix(in srgb,var(--bad) 10%,transparent);color:var(--bad);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:.92rem}
+.hidden{display:none!important}
+.prog{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:12px 0}
+.prog i{display:block;height:100%;background:var(--btn);width:0;transition:width .15s}
+.muted{color:var(--muted)}
+.sum{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+.sum b{font:700 clamp(2rem,6vw,2.8rem)/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;display:block}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:18px 0 14px;padding-bottom:2px}
+.tab{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 .92rem "Instrument Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.bar .sp{flex:1}
+select{font:inherit;font-size:.92rem;min-height:44px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.leg{display:grid;gap:4px;margin-top:16px}
+.leg .r{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--line)}
+.leg .r:first-child{border-top:0}
+.sw{width:14px;height:14px;border-radius:5px}
+.leg small{color:var(--muted);display:block;font-size:.8rem}
+.leg .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.list{display:grid}
+.f{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line);min-height:56px;cursor:pointer}
+.f:first-child{border-top:0}
+.f .ck{display:grid;place-items:center;height:44px}
+.f input{width:22px;height:22px;accent-color:var(--btn);margin:0}
+.f .m{min-width:0;padding:6px 0}
+.f .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f .p{color:var(--muted);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.f .d{color:var(--muted);font-size:.8rem}
+.f .s{font-weight:700;font-variant-numeric:tabular-nums;padding-left:10px;white-space:nowrap}
+.grp{border:1px solid var(--line);border-radius:16px;padding:6px 14px 8px;margin-bottom:12px}
+.grp .gh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 0}
+.badge{white-space:nowrap;font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--soft)}
+.badge.ok{color:var(--ok)}
+.selbar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:20}
+.selbar>div{max-width:980px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.selbar .t{flex:1 1 100%;font-weight:600}.selbar .btn{flex:1 1 auto;white-space:nowrap;padding:0 12px}@media(min-width:760px){.selbar .t{flex:1 1 0}.selbar .btn{flex:0 0 auto}}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dl{display:flex;flex-direction:column;max-height:calc(100vh - 36px)}
+.dl .hd{padding:18px 20px 8px}
+.dl .bd{overflow:auto;padding:0 20px;flex:1}
+.dl .ft{padding:14px 20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.stor .prog{margin:8px 0 4px}
+details{border-top:1px solid var(--line)}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;color:var(--muted);font-size:1.3rem}
+details[open] summary::after{content:"\2212"}
+details p{margin:0 0 14px;color:var(--muted)}
+h2.s{font-size:1.2rem;margin-bottom:8px}
+footer{color:var(--muted);font-size:.85rem;padding:26px 0 0;text-align:center}
+@media(min-width:760px){.wrap{padding:0 24px 120px}.card{padding:26px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<script src="../install-prompt.js" defer></script>
+<script src="../heynotify.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a class="brand" href="../"><i>&#128452;&#65039;</i>Storage Analyzer</a>
+<div class="steps" aria-label="Steps"><span id="st1" class="on">1 Pick</span><span id="st2">2 Explore</span><span id="st3">3 Clean up</span></div>
+</header>
+
+<section class="hero">
+<h1>See what takes space.<br>Keep every file private.</h1>
+<p>Choose a folder and find the biggest, oldest and duplicate files. It all runs on your device. Nothing is uploaded and nothing is deleted without your say-so.</p>
+</section>
+
+<main>
+<section id="start" class="card empty" aria-live="polite">
+<div class="big" aria-hidden="true">&#128193;</div>
+<h2>Choose something to analyze</h2>
+<p>A web page cannot see your whole phone. It only sees the folder or files you pick here, for example Downloads or DCIM.</p>
+<div class="row-btns" style="justify-content:center">
+<button class="btn primary" id="pickDir" type="button">Choose a folder</button>
+<button class="btn" id="pickFiles" type="button">Choose files</button>
+<button class="btn hidden" id="pickDirRO" type="button">Folder (read-only)</button>
+</div>
+<div class="note" id="capNote"></div>
+<div id="startErr" class="err hidden" role="alert"></div>
+</section>
+
+<section id="scan" class="card hidden" aria-live="polite">
+<h2 class="s">Scanning&hellip;</h2>
+<div class="prog" aria-hidden="true"><i id="scanBar" style="width:100%;opacity:.25"></i></div>
+<div id="scanTxt" class="muted">Starting</div>
+<div class="row-btns"><button class="btn" id="cancelScan" type="button">Cancel</button></div>
+<div class="note">Only names, sizes and dates are read. File contents are not opened.</div>
+</section>
+
+<section id="results" class="hidden">
+<div class="card">
+<div class="sum">
+<div><span class="muted" id="rootLbl"></span><b id="totalSize"></b><span class="muted" id="totalCnt"></span></div>
+<div class="row-btns" style="margin:0"><button class="btn" id="again" type="button">Pick another</button></div>
+</div>
+<div id="scanNote" class="note hidden"></div>
+</div>
+<div class="tabs" role="tablist" id="tabs">
+<button class="tab" role="tab" data-t="overview" aria-selected="true">Overview</button>
+<button class="tab" role="tab" data-t="largest" aria-selected="false">Largest</button>
+<button class="tab" role="tab" data-t="old" aria-selected="false">Old files</button>
+<button class="tab" role="tab" data-t="dups" aria-selected="false">Duplicates</button>
+</div>
+<div class="card" id="view" role="tabpanel"></div>
+</section>
+
+<section class="card stor" id="storCard" style="margin-top:16px">
+<h2 class="s">HeyTools own storage</h2>
+<div id="storTxt" class="muted">Checking&hellip;</div>
+<div class="prog" aria-hidden="true"><i id="storBar"></i></div>
+<small class="muted">This is only what HeyTools itself keeps in this browser. It is not your phone's total storage, which websites cannot read.</small>
+</section>
+
+<section class="card" style="margin-top:16px">
+<h2 class="s">FAQ</h2>
+<details><summary>What can this tool see?</summary><p>Only the folder (and its subfolders) or the files you pick. It cannot scan the whole phone, other apps' private data, system files or free space on the device.</p></details>
+<details><summary>Does anything leave my device?</summary><p>No. There are no uploads and no network requests. File names, sizes and dates are read locally. File contents are read only when you run the duplicate check, and only to compute a hash in your browser.</p></details>
+<details><summary>Can it delete files?</summary><p>Only in browsers that support the File System Access API (for example Chrome on desktop), and only if you opened the folder with the "Choose a folder" button. You always get a confirmation list with a checkbox per file before anything is removed. Deleted files may be gone for good rather than going to a recycle bin. Elsewhere, the tool tells you where the files are and can export a CSV list so you can delete them in your Files app.</p></details>
+<details><summary>How are duplicates found?</summary><p>Files with the same size are compared using a SHA-256 hash. Files over 200 MB are hashed from their first and last 4 MB plus their size. Those are labelled "likely duplicate". Check before deleting.</p></details>
+<details><summary>Why are the numbers different from my phone's Settings?</summary><p>Your phone counts apps, caches and system data that a web page cannot see. This tool counts only what you pick.</p></details>
+</section>
+</main>
+<footer>Runs offline in your browser &middot; HeyTools</footer>
+</div>
+
+<div class="selbar hidden" id="selbar"><div>
+<span class="t" id="selTxt"></span>
+<button class="btn" id="selClear" type="button">Clear</button>
+<button class="btn" id="selCsv" type="button">Export CSV</button>
+<button class="btn primary" id="selGo" type="button"></button>
+</div></div>
+
+<dialog id="dlg"><div class="dl" id="dlgBody"></div></dialog>
+<input type="file" id="dirInput" webkitdirectory multiple hidden>
+<input type="file" id="fileInput" multiple hidden>
+
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var TYPES=[
+ {k:'images',n:'Images',c:'#2F6FED',e:'jpg jpeg png gif webp heic heif bmp tif tiff svg raw dng cr2 nef arw ico avif'},
+ {k:'videos',n:'Videos',c:'#E5484D',e:'mp4 mkv mov avi webm 3gp m4v wmv flv mpg mpeg ts'},
+ {k:'audio',n:'Audio',c:'#8E4EC6',e:'mp3 wav flac aac m4a ogg opus wma amr mid midi'},
+ {k:'docs',n:'Documents',c:'#12A594',e:'pdf doc docx xls xlsx ppt pptx txt rtf odt ods odp csv md epub json xml html htm'},
+ {k:'archives',n:'Archives',c:'#F5A524',e:'zip rar 7z tar gz tgz bz2 xz iso'},
+ {k:'other',n:'Apps & other',c:'#8B8D98',e:''}
+];
+var EXT={};TYPES.forEach(function(t){t.e.split(' ').forEach(function(x){if(x)EXT[x]=t.k})});
+var TMAP={};TYPES.forEach(function(t){TMAP[t.k]=t});
+var FSA=typeof window.showDirectoryPicker==='function';
+var S={files:[],rootName:'',canDelete:false,rootHandle:null,sel:new Set(),tab:'overview',dups:null,cur:[],cancel:false,busy:false,nid:0,skipped:0,partial:false};
+
+function fmt(b){if(b<1000)return b+' B';var u=['KB','MB','GB','TB'],i=-1;do{b/=1000;i++}while(b>=1000&&i<3);return b.toFixed(b<10?2:b<100?1:0)+' '+u[i]}
+function fdate(t){var d=new Date(t);return isNaN(d)?'':d.toISOString().slice(0,10)}
+function el(t,a,k){var e=document.createElement(t);if(a)for(var x in a){if(x==='text')e.textContent=a[x];else if(x==='cls')e.className=a[x];else e.setAttribute(x,a[x])}(k||[]).forEach(function(c){e.appendChild(c)});return e}
+function tick(){return new Promise(function(r){setTimeout(r,0)})}
+function show(id,on){$(id).classList.toggle('hidden',!on)}
+function step(n){[1,2,3].forEach(function(i){$('st'+i).classList.toggle('on',i===n)})}
+function typeOf(name){var i=name.lastIndexOf('.');var x=i>0?name.slice(i+1).toLowerCase():'';return EXT[x]||'other'}
+
+/* capability note */
+$('capNote').textContent=FSA?'This browser can open folders with delete permission. Deleting is optional and always asks first.':'This browser cannot delete files from a web page. You can still analyze, and export a list to clean up in your Files app.';
+if(FSA)show('pickDirRO',true);
+
+/* storage card */
+(function(){
+ var t=$('storTxt');
+ try{navigator.storage.estimate().then(function(e){
+  var u=e.usage||0,q=e.quota||0;
+  t.textContent=fmt(u)+' used'+(q?' of '+fmt(q)+' available to HeyTools':'');
+  $('storBar').style.width=q?Math.max(1,Math.min(100,u/q*100))+'%':'0';
+ }).catch(function(){t.textContent='Not available in this browser.'})}
+ catch(e){t.textContent='Not available in this browser.'}
+})();
+
+/* adding files */
+function addFile(f,path,dir){
+ S.files.push({id:S.nid++,name:f.name,path:path,size:f.size,mtime:f.lastModified,type:typeOf(f.name),file:f,dir:dir||null});
+}
+function beginScan(){S.files=[];S.sel.clear();S.dups=null;S.cancel=false;S.busy=true;S.nid=0;S.skipped=0;S.partial=false;S.tab='overview';
+ show('start',false);show('results',false);show('scan',true);show('selbar',false);step(1);$('scanTxt').textContent='Starting'}
+var lastTick=0,seen=0,seenSize=0;
+async function progress(txt,force){
+ var n=performance.now();
+ if(force||n-lastTick>40){lastTick=n;$('scanTxt').textContent=seen.toLocaleString()+' files · '+fmt(seenSize)+(txt?' · '+txt:'');await tick()}
+}
+async function walk(dir,prefix){
+ var it=dir.values();
+ for await(var h of it){
+  if(S.cancel)return;
+  if(h.kind==='directory'){await progress(prefix+h.name);await walk(h,prefix+h.name+'/')}
+  else{try{var f=await h.getFile();addFile(f,prefix+h.name,dir);seen++;seenSize+=f.size}catch(e){S.skipped++}
+   await progress(prefix)}
+ }
+}
+async function scanHandle(){
+ var h;
+ try{h=await window.showDirectoryPicker({id:'heytools-storage'})}
+ catch(e){if(e&&e.name==='AbortError')return;err(e&&e.name==='SecurityError'?'This browser blocked the folder picker here. Try "Choose files", or open HeyTools in your browser directly.':'Could not open that folder: '+(e&&e.message||e));return}
+ beginScan();seen=0;seenSize=0;S.rootName=h.name;S.rootHandle=h;S.canDelete=true;
+ try{await walk(h,h.name+'/')}catch(e){S.skipped++}
+ finish();
+}
+async function scanList(list,isDir){
+ list=Array.prototype.slice.call(list);
+ if(!list.length)return;
+ beginScan();seen=0;seenSize=0;S.canDelete=false;S.rootHandle=null;
+ S.rootName=isDir?((list[0].webkitRelativePath||'').split('/')[0]||'Selected folder'):'Selected files';
+ for(var i=0;i<list.length;i++){
+  if(S.cancel)break;
+  var f=list[i];addFile(f,isDir&&f.webkitRelativePath?f.webkitRelativePath:f.name,null);seen++;seenSize+=f.size;
+  if(i%500===0)await progress('',true);
+ }
+ finish();
+}
+function finish(){
+ S.partial=S.cancel;S.busy=false;show('scan',false);
+ if(!S.files.length){show('start',true);err(S.cancel?'Scan cancelled before any files were found.':'No files were found in that selection.');return}
+ show('results',true);step(2);render();
+}
+function err(m){var e=$('startErr');e.textContent=m;e.classList.remove('hidden')}
+$('cancelScan').onclick=function(){S.cancel=true;$('scanTxt').textContent='Cancelling…'};
+$('pickDir').onclick=function(){$('startErr').classList.add('hidden');if(FSA)scanHandle();else $('dirInput').click()};
+$('pickDirRO').onclick=function(){$('startErr').classList.add('hidden');$('dirInput').click()};
+$('pickFiles').onclick=function(){$('startErr').classList.add('hidden');$('fileInput').click()};
+$('dirInput').onchange=function(e){var l=e.target.files;scanList(l,true);e.target.value=''};
+$('fileInput').onchange=function(e){var l=e.target.files;scanList(l,false);e.target.value=''};
+$('again').onclick=function(){S.files=[];S.sel.clear();S.dups=null;show('results',false);show('start',true);show('selbar',false);step(1)};
+
+/* tabs */
+$('tabs').addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;S.tab=b.dataset.t;render()});
+
+/* selection bar */
+function selFiles(){var m={};S.files.forEach(function(f){m[f.id]=f});var o=[];S.sel.forEach(function(i){if(m[i])o.push(m[i])});return o}
+function updBar(){
+ var n=S.sel.size;show('selbar',n>0);
+ if(!n){step(2);return}
+ step(3);var s=0;selFiles().forEach(function(f){s+=f.size});
+ $('selTxt').textContent=n.toLocaleString()+' selected · '+fmt(s);
+ $('selGo').textContent=S.canDelete?'Review & delete':'How to delete';
+}
+$('selClear').onclick=function(){S.sel.clear();render()};
+$('selCsv').onclick=function(){csv(selFiles(),'selected')};
+$('selGo').onclick=openDelete;
+
+function fileRow(f,extra){
+ var cb=el('input',{type:'checkbox','aria-label':'Select '+f.name});cb.checked=S.sel.has(f.id);
+ cb.onchange=function(){cb.checked?S.sel.add(f.id):S.sel.delete(f.id);updBar()};
+ var m=el('div',{cls:'m'},[el('div',{cls:'n',text:f.name,title:f.name}),el('div',{cls:'p',text:f.path,title:f.path}),el('div',{cls:'d',text:'Modified '+fdate(f.mtime)+' · '+TMAP[f.type].n+(extra?' · '+extra:'')})]);
+ return el('label',{cls:'f'},[el('span',{cls:'ck'},[cb]),m,el('span',{cls:'s',text:fmt(f.size)})]);
+}
+function toolbar(){return el('div',{cls:'bar'})}
+function csvBtn(list,label){var b=el('button',{cls:'btn',type:'button',text:'Export CSV'});b.onclick=function(){csv(typeof list==='function'?list():list,label)};return b}
+
+/* views */
+function render(){
+ var tot=0;S.files.forEach(function(f){tot+=f.size});
+ $('rootLbl').textContent=S.rootName;$('totalSize').textContent=fmt(tot);
+ $('totalCnt').textContent=S.files.length.toLocaleString()+' files';
+ var n=[];if(S.partial)n.push('Scan was cancelled, so these are partial results.');if(S.skipped)n.push(S.skipped+' items could not be read and were skipped.');
+ $('scanNote').textContent=n.join(' ');show('scanNote',n.length>0);
+ Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-selected',b.dataset.t===S.tab)});
+ var v=$('view');v.textContent='';
+ ({overview:vOverview,largest:vLargest,old:vOld,dups:vDups})[S.tab](v);
+ updBar();
+}
+function vOverview(v){
+ var agg={};TYPES.forEach(function(t){agg[t.k]={c:0,s:0}});var tot=0;
+ S.files.forEach(function(f){agg[f.type].c++;agg[f.type].s+=f.size;tot+=f.size});
+ var NS='http://www.w3.org/2000/svg';
+ var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 600 28');svg.setAttribute('role','img');svg.setAttribute('width','100%');
+ svg.setAttribute('aria-label','Storage by type: '+TYPES.map(function(t){return t.n+' '+fmt(agg[t.k].s)}).join(', '));
+ var cp=document.createElementNS(NS,'clipPath');cp.setAttribute('id','cp');var r=document.createElementNS(NS,'rect');
+ r.setAttribute('width',600);r.setAttribute('height',28);r.setAttribute('rx',10);cp.appendChild(r);svg.appendChild(cp);
+ var g=document.createElementNS(NS,'g');g.setAttribute('clip-path','url(#cp)');
+ var bg=document.createElementNS(NS,'rect');bg.setAttribute('width',600);bg.setAttribute('height',28);bg.setAttribute('fill','#8884');g.appendChild(bg);
+ var x=0;TYPES.forEach(function(t){var w=tot?agg[t.k].s/tot*600:0;if(w<=0)return;
+  var q=document.createElementNS(NS,'rect');q.setAttribute('x',x);q.setAttribute('width',Math.max(w,1));q.setAttribute('height',28);q.setAttribute('fill',t.c);
+  var ti=document.createElementNS(NS,'title');ti.textContent=t.n+': '+fmt(agg[t.k].s);q.appendChild(ti);g.appendChild(q);x+=w});
+ svg.appendChild(g);
+ v.appendChild(el('h2',{cls:'s',text:'By type'}));v.appendChild(svg);
+ var leg=el('div',{cls:'leg'});
+ TYPES.slice().sort(function(a,b){return agg[b.k].s-agg[a.k].s}).forEach(function(t){
+  var a=agg[t.k],p=tot?(a.s/tot*100):0;var sw=el('span',{cls:'sw'});sw.style.background=t.c;
+  leg.appendChild(el('div',{cls:'r'},[sw,el('div',{},[document.createTextNode(t.n),el('small',{text:a.c.toLocaleString()+' files · '+p.toFixed(1)+'%'})]),el('div',{cls:'v',text:fmt(a.s)})]));
+ });
+ v.appendChild(leg);
+ v.appendChild(el('div',{cls:'note',text:'Types are guessed from file extensions. "Apps & other" includes apps, unknown extensions and everything not listed.'}));
+}
+var fType='all',fSort='size';
+function vLargest(v){
+ var bar=toolbar();
+ var st=el('select',{'aria-label':'Filter by type'},[el('option',{value:'all',text:'All types'})].concat(TYPES.map(function(t){return el('option',{value:t.k,text:t.n})})));st.value=fType;
+ var so=el('select',{'aria-label':'Sort'},[el('option',{value:'size',text:'Largest first'}),el('option',{value:'old',text:'Oldest first'}),el('option',{value:'new',text:'Newest first'})]);so.value=fSort;
+ st.onchange=function(){fType=st.value;render()};so.onchange=function(){fSort=so.value;render()};
+ var l=S.files.filter(function(f){return fType==='all'||f.type===fType});
+ l.sort(fSort==='size'?function(a,b){return b.size-a.size}:fSort==='old'?function(a,b){return a.mtime-b.mtime}:function(a,b){return b.mtime-a.mtime});
+ l=l.slice(0,50);S.cur=l;
+ bar.appendChild(st);bar.appendChild(so);bar.appendChild(el('span',{cls:'sp'}));bar.appendChild(csvBtn(l,'largest'));v.appendChild(bar);
+ v.appendChild(el('div',{cls:'muted',text:'Top '+l.length+' files'+(fType==='all'?'':' of this type')}));
+ if(!l.length){v.appendChild(el('div',{cls:'empty',text:'No files of this type.'}));return}
+ var list=el('div',{cls:'list'});l.forEach(function(f){list.appendChild(fileRow(f))});v.appendChild(list);
+}
+var oldM=12;
+function vOld(v){
+ var cut=Date.now()-oldM*30.44*864e5;
+ var l=S.files.filter(function(f){return f.mtime<cut}).sort(function(a,b){return b.size-a.size});
+ var tot=0;l.forEach(function(f){tot+=f.size});
+ var bar=toolbar();var so=el('select',{'aria-label':'Not modified for'},[el('option',{value:6,text:'Not modified for 6+ months'}),el('option',{value:12,text:'Not modified for 12+ months'}),el('option',{value:24,text:'Not modified for 24+ months'})]);
+ so.value=oldM;so.onchange=function(){oldM=+so.value;render()};
+ bar.appendChild(so);bar.appendChild(el('span',{cls:'sp'}));bar.appendChild(csvBtn(l,'old-files'));v.appendChild(bar);
+ v.appendChild(el('div',{cls:'muted',text:l.length.toLocaleString()+' files · '+fmt(tot)+' (by modified date, largest first)'}));
+ if(!l.length){v.appendChild(el('div',{cls:'empty',text:'Nothing that old. Nice and tidy.'}));return}
+ var shown=l.slice(0,200);
+ var sa=el('button',{cls:'btn',type:'button',text:'Select shown ('+shown.length+')'});sa.onclick=function(){shown.forEach(function(f){S.sel.add(f.id)});render()};
+ v.appendChild(el('div',{cls:'bar',style:'margin-top:10px'},[sa]));
+ var list=el('div',{cls:'list'});shown.forEach(function(f){list.appendChild(fileRow(f))});v.appendChild(list);
+ if(l.length>shown.length)v.appendChild(el('div',{cls:'note',text:'Showing the 200 largest. Export CSV for the full list.'}));
+}
+
+/* SHA-256 (incremental) */
+function sha(){
+ var K=new Uint32Array(64),H=new Uint32Array(8),W=new Uint32Array(64),buf=new Uint8Array(64),bl=0,total=0,i,j,c=0;
+ var pr=[];for(i=2;pr.length<64;i++){var ok=true;for(j=0;j<pr.length;j++)if(i%pr[j]===0){ok=false;break}if(ok)pr.push(i)}
+ for(i=0;i<64;i++)K[i]=Math.floor((Math.cbrt(pr[i])%1)*4294967296);
+ for(i=0;i<8;i++)H[i]=Math.floor((Math.sqrt(pr[i])%1)*4294967296);
+ function rr(x,n){return(x>>>n)|(x<<(32-n))}
+ function blk(b,o){
+  for(var t=0;t<16;t++)W[t]=(b[o+4*t]<<24)|(b[o+4*t+1]<<16)|(b[o+4*t+2]<<8)|b[o+4*t+3];
+  for(t=16;t<64;t++){var a=W[t-15],d=W[t-2];W[t]=(((rr(d,17)^rr(d,19)^(d>>>10))+W[t-7]+(rr(a,7)^rr(a,18)^(a>>>3))+W[t-16])|0)}
+  var A=H[0],B=H[1],C=H[2],D=H[3],E=H[4],F=H[5],G=H[6],Hh=H[7];
+  for(t=0;t<64;t++){
+   var t1=(Hh+(rr(E,6)^rr(E,11)^rr(E,25))+((E&F)^(~E&G))+K[t]+W[t])|0;
+   var t2=((rr(A,2)^rr(A,13)^rr(A,22))+((A&B)^(A&C)^(B&C)))|0;
+   Hh=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0;
+  }
+  H[0]+=A;H[1]+=B;H[2]+=C;H[3]+=D;H[4]+=E;H[5]+=F;H[6]+=G;H[7]+=Hh;
+ }
+ return{
+  update:function(u){total+=u.length;var o=0;
+   if(bl){while(bl<64&&o<u.length)buf[bl++]=u[o++];if(bl===64){blk(buf,0);bl=0}}
+   for(;o+64<=u.length;o+=64)blk(u,o);
+   while(o<u.length)buf[bl++]=u[o++];
+  },
+  hex:function(){
+   var bits=total*8;buf[bl++]=0x80;
+   if(bl>56){while(bl<64)buf[bl++]=0;blk(buf,0);bl=0}
+   while(bl<56)buf[bl++]=0;
+   var hi=Math.floor(bits/4294967296),lo=bits>>>0;
+   buf[56]=hi>>>24;buf[57]=hi>>>16;buf[58]=hi>>>8;buf[59]=hi;buf[60]=lo>>>24;buf[61]=lo>>>16;buf[62]=lo>>>8;buf[63]=lo;
+   blk(buf,0);var s='';for(i=0;i<8;i++)s+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);return s;
+  }
+ };
+}
+function hexbuf(b){var u=new Uint8Array(b),s='';for(var i=0;i<u.length;i++)s+=(u[i]<16?'0':'')+u[i].toString(16);return s}
+var BIG=200*1024*1024,EDGE=4*1024*1024,CH=4*1024*1024,SMALL=16*1024*1024;
+async function hashFile(f,cancelled,onBytes){
+ var file=f.file,size=file.size;
+ if(size>BIG){
+  var a=new Uint8Array(await file.slice(0,EDGE).arrayBuffer()),b=new Uint8Array(await file.slice(size-EDGE,size).arrayBuffer());
+  var m=new Uint8Array(a.length+b.length+8);m.set(a,0);m.set(b,a.length);new DataView(m.buffer).setFloat64(a.length+b.length,size);
+  onBytes(a.length+b.length);return{h:hexbuf(await crypto.subtle.digest('SHA-256',m)),partial:true};
+ }
+ if(size<=SMALL){var d=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());onBytes(size);return{h:hexbuf(d),partial:false}}
+ var s=sha();
+ for(var o=0;o<size;o+=CH){if(cancelled())return null;var u=new Uint8Array(await file.slice(o,Math.min(size,o+CH)).arrayBuffer());s.update(u);onBytes(u.length);await tick()}
+ return{h:s.hex(),partial:false};
+}
+async function findDups(statusEl,barEl){
+ var by={};S.files.forEach(function(f){if(f.size>0){(by[f.size]=by[f.size]||[]).push(f)}});
+ var cand=[];Object.keys(by).forEach(function(k){if(by[k].length>1)cand=cand.concat(by[k])});
+ var todo=0;cand.forEach(function(f){todo+=f.size>BIG?2*EDGE:f.size});
+ var done=0,groups={},cancelled=false;S.cancel=false;S.busy=true;
+ statusEl.cancel=function(){S.cancel=true};
+ for(var i=0;i<cand.length;i++){
+  if(S.cancel){cancelled=true;break}
+  var f=cand[i];
+  try{var r=await hashFile(f,function(){return S.cancel},function(n){done+=n;barEl.style.width=(todo?Math.min(100,done/todo*100):100)+'%'});
+   if(!r){cancelled=true;break}
+   var k=f.size+':'+r.h;(groups[k]=groups[k]||{files:[],partial:false}).files.push(f);if(r.partial)groups[k].partial=true}
+  catch(e){S.skipped++}
+  statusEl.textContent='Compared '+(i+1)+' of '+cand.length+' candidates · '+fmt(done)+' read';
+  if(i%5===0)await tick();
+ }
+ S.busy=false;
+ var out=[];Object.keys(groups).forEach(function(k){var g=groups[k];if(g.files.length>1){g.files.sort(function(a,b){return a.mtime-b.mtime});out.push(g)}});
+ out.sort(function(a,b){return b.files[0].size*(b.files.length-1)-a.files[0].size*(a.files.length-1)});
+ S.dups={groups:out,cancelled:cancelled,cands:cand.length};
+}
+function vDups(v){
+ if(!S.dups){
+  var by={},c=0,sz=0;S.files.forEach(function(f){if(f.size>0)(by[f.size]=by[f.size]||[]).push(f)});
+  Object.keys(by).forEach(function(k){if(by[k].length>1){c+=by[k].length;by[k].forEach(function(f){sz+=f.size>BIG?2*EDGE:f.size})}});
+  if(!c){v.appendChild(el('div',{cls:'empty'},[el('div',{cls:'big',text:'✨'}),el('h2',{text:'No duplicates possible'}),el('p',{text:'No two files share the same size, so there is nothing to compare.'})]));return}
+  var run=el('button',{cls:'btn primary',type:'button',text:'Find duplicates'});
+  var cancel=el('button',{cls:'btn hidden',type:'button',text:'Cancel'});
+  var status=el('div',{cls:'muted'});var pb=el('i');var pr=el('div',{cls:'prog hidden'},[pb]);
+  run.onclick=async function(){run.disabled=true;run.classList.add('hidden');cancel.classList.remove('hidden');pr.classList.remove('hidden');
+   cancel.onclick=function(){S.cancel=true};
+   await findDups(status,pb);render()};
+  v.appendChild(el('div',{cls:'empty'},[el('div',{cls:'big',text:'🧬'}),el('h2',{text:c.toLocaleString()+' files share a size with another file'}),
+   el('p',{text:'To confirm, the tool will read about '+fmt(sz)+' of those files on this device to compute a SHA-256 hash. Nothing is uploaded. Files over 200 MB are checked by their first and last 4 MB only.'}),
+   el('div',{cls:'row-btns',style:'justify-content:center'},[run,cancel]),pr,status]));
+  return;
+ }
+ var gs=S.dups.groups,saved=0,cnt=0,all=[];
+ gs.forEach(function(g){saved+=g.files[0].size*(g.files.length-1);cnt+=g.files.length-1;all=all.concat(g.files)});
+ S.cur=all;
+ var bar=toolbar();bar.appendChild(el('div',{cls:'sp'},[el('b',{text:'Potential saving: '+fmt(saved)}),el('div',{cls:'muted',text:gs.length.toLocaleString()+' groups · '+cnt.toLocaleString()+' extra copies'+(S.dups.cancelled?' · check was cancelled, results incomplete':'')})]));
+ bar.appendChild(csvBtn(all,'duplicates'));v.appendChild(bar);
+ if(!gs.length){v.appendChild(el('div',{cls:'empty'},[el('div',{cls:'big',text:'✨'}),el('h2',{text:'No duplicates found'})]));}
+ gs.slice(0,100).forEach(function(g){
+  var gh=el('div',{cls:'gh'},[el('div',{},[el('b',{text:g.files.length+' copies · '+fmt(g.files[0].size)+' each'}),document.createTextNode(' '),el('span',{cls:'badge'+(g.partial?'':' ok'),text:g.partial?'Likely duplicate':'Identical (SHA-256)'})])]);
+  var kb=el('button',{cls:'btn',type:'button',text:'Select extras'});
+  kb.title='Selects all but the oldest copy';kb.onclick=function(){g.files.slice(1).forEach(function(f){S.sel.add(f.id)});render()};
+  gh.appendChild(kb);
+  var box=el('div',{cls:'grp'},[gh]);var list=el('div',{cls:'list'});
+  g.files.forEach(function(f,i){list.appendChild(fileRow(f,i===0?'oldest, kept by "Select extras"':''))});
+  box.appendChild(list);v.appendChild(box);
+ });
+ if(gs.length>100)v.appendChild(el('div',{cls:'note',text:'Showing the 100 groups with the most to save. Export CSV for all.'}));
+}
+
+/* CSV */
+function cell(s){s=String(s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function csv(list,label){
+ var rows=['name,folder_path,size_bytes,modified,type'];
+ list.forEach(function(f){rows.push([cell(f.name),cell(f.path),f.size,fdate(f.mtime),f.type].join(','))});
+ var b=new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv'});var u=URL.createObjectURL(b);
+ var a=el('a',{href:u,download:'storage-analyzer-'+label+'.csv'});document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+}
+
+/* delete dialog */
+var dlg=$('dlg');
+function closeDlg(){if(dlg.open)dlg.close()}
+function openDelete(){
+ var list=selFiles();if(!list.length)return;
+ var body=$('dlgBody');body.textContent='';
+ var MAX=1000,shown=list.slice(0,MAX);
+ if(!S.canDelete){
+  body.appendChild(el('div',{cls:'hd'},[el('h2',{text:'Select these in your Files app'})]));
+  var bd=el('div',{cls:'bd'});
+  bd.appendChild(el('p',{cls:'muted',text:'This browser cannot delete files from a web page, and this tool never deletes anything by itself. Open your Files app, go to the folder paths below, and select and delete these files there. You can export the list as CSV to keep it handy.'}));
+  var l=el('div',{cls:'list'});shown.forEach(function(f){l.appendChild(el('div',{cls:'f',style:'grid-template-columns:minmax(0,1fr) auto;padding-left:4px'},[el('div',{cls:'m'},[el('div',{cls:'n',text:f.name}),el('div',{cls:'p',text:f.path})]),el('span',{cls:'s',text:fmt(f.size)})]))});
+  bd.appendChild(l);if(list.length>MAX)bd.appendChild(el('p',{cls:'muted',text:'Showing '+MAX+' of '+list.length+'. The CSV has all of them.'}));
+  body.appendChild(bd);
+  var c=el('button',{cls:'btn',type:'button',text:'Close'});c.onclick=closeDlg;
+  var x=el('button',{cls:'btn primary',type:'button',text:'Export CSV'});x.onclick=function(){csv(list,'selected')};
+  body.appendChild(el('div',{cls:'ft'},[c,x]));dlg.showModal();return;
+ }
+ body.appendChild(el('div',{cls:'hd'},[el('h2',{text:'Confirm deletion'}),el('p',{cls:'muted',style:'margin:6px 0 0',text:'These files will be permanently removed from your device and will not go to a recycle bin. Untick anything you want to keep.'})]));
+ var bd2=el('div',{cls:'bd'});var warn=el('div',{cls:'err hidden',role:'alert'});bd2.appendChild(warn);
+ var rows=el('div',{cls:'list'});var cbs=[];
+ shown.forEach(function(f){var cb=el('input',{type:'checkbox','aria-label':'Delete '+f.name});cb.checked=true;cb._f=f;cbs.push(cb);cb.onchange=upd;
+  rows.appendChild(el('label',{cls:'f'},[el('span',{cls:'ck'},[cb]),el('div',{cls:'m'},[el('div',{cls:'n',text:f.name}),el('div',{cls:'p',text:f.path})]),el('span',{cls:'s',text:fmt(f.size)})]))});
+ bd2.appendChild(rows);
+ if(list.length>MAX)bd2.appendChild(el('p',{cls:'muted',text:'Showing the first '+MAX+' of '+list.length+' selected. Only these are included in this batch.'}));
+ var res=el('div',{cls:'note hidden'});bd2.appendChild(res);body.appendChild(bd2);
+ var cancel=el('button',{cls:'btn',type:'button',text:'Cancel'});cancel.onclick=closeDlg;
+ var go=el('button',{cls:'btn danger',type:'button'});
+ body.appendChild(el('div',{cls:'ft'},[cancel,go]));
+ function chosen(){return cbs.filter(function(c){return c.checked}).map(function(c){return c._f})}
+ function upd(){
+  var ch=chosen(),s=0;ch.forEach(function(f){s+=f.size});
+  go.textContent='Delete '+ch.length.toLocaleString()+' file'+(ch.length===1?'':'s')+' ('+fmt(s)+')';go.disabled=!ch.length;
+  var ids=new Set(ch.map(function(f){return f.id})),all=0;
+  if(S.dups)S.dups.groups.forEach(function(g){if(g.files.every(function(f){return ids.has(f.id)}))all++});
+  warn.textContent='Warning: you are deleting every copy in '+all+' duplicate group'+(all===1?'':'s')+'. No copy will remain.';warn.classList.toggle('hidden',!all);
+ }
+ upd();
+ go.onclick=async function(){
+  var ch=chosen();if(!ch.length)return;go.disabled=true;cancel.disabled=true;
+  try{
+   if(S.rootHandle.queryPermission){var p=await S.rootHandle.queryPermission({mode:'readwrite'});if(p!=='granted')p=await S.rootHandle.requestPermission({mode:'readwrite'});if(p!=='granted')throw new Error('Permission to change this folder was not granted.')}
+  }catch(e){res.textContent=String(e.message||e);res.classList.remove('hidden');go.disabled=false;cancel.disabled=false;return}
+  var ok=0,fail=[],freed=0;
+  for(var i=0;i<ch.length;i++){var f=ch[i];
+   try{await f.dir.removeEntry(f.name);ok++;freed+=f.size;f._gone=true}catch(e){fail.push(f.name)}
+   go.textContent='Deleting '+(i+1)+' of '+ch.length+'…';if(i%10===0)await tick();
+  }
+  var gone=new Set();ch.forEach(function(f){if(f._gone)gone.add(f.id)});
+  S.files=S.files.filter(function(f){return !gone.has(f.id)});gone.forEach(function(i){S.sel.delete(i)});
+  if(S.dups){S.dups.groups.forEach(function(g){g.files=g.files.filter(function(f){return !gone.has(f.id)})});S.dups.groups=S.dups.groups.filter(function(g){return g.files.length>1})}
+  res.textContent='Deleted '+ok+' file'+(ok===1?'':'s')+' ('+fmt(freed)+').'+(fail.length?' Could not delete '+fail.length+': '+fail.slice(0,5).join(', ')+(fail.length>5?'…':''):'');
+  res.classList.remove('hidden');go.classList.add('hidden');cancel.disabled=false;cancel.textContent='Close';
+  render();
+ };
+ dlg.showModal();
+}
+dlg.addEventListener('click',function(e){if(e.target===dlg&&!dlg.querySelector('.btn.danger[disabled]'))closeDlg()});
+window.__sa={sha:sha,hexbuf:hexbuf};
+})();
+</script>
+</body>
+</html>

@@ -6,11 +6,11 @@
    - Fonts and libraries are shipped with the app. Nothing is fetched from Google or a CDN.
    - Everything else (speed tests, streams, APIs, range requests) goes straight to the network.
    Bump VERSION whenever the app shell or any tool implementation changes. */
-const VERSION = 'heytools-app-v52';
+const VERSION = 'heytools-app-v53';
 const NETWORK_TIMEOUT_MS = 3000;
 
 const TOOLS = [
-  'background-removal', 'barcode-generate', 'calculator', 'compass', 'cyber-rush',
+  'background-removal', 'barcode-generate', 'clipboard-manager', 'document-scanner', 'privacy-dashboard', 'storage-analyzer', 'calculator', 'compass', 'cyber-rush',
   'dice-roller', 'earth-zipcode', 'emulsion', 'image-compress', 'image-to-pdf-converter',
   'internet-speed', 'media-downloads', 'music-player', 'notes-to-do-list',
   'password-generator', 'recorder', 'scientific-calculator', 'video-loop',

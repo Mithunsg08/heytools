@@ -85,6 +85,17 @@ select{font:inherit;padding:8px 12px;border-radius:10px;border:1.5px solid var(-
 .res li{flex-wrap:wrap;padding:14px}
 .res img,.res video{width:56px;height:56px;object-fit:cover;border-radius:10px;background:var(--sf)}
 .meta{flex:1;min-width:180px}
+.cmp{flex-basis:100%;position:relative;border-radius:14px;overflow:hidden;background:var(--sf);border:1px solid var(--bd);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+.cmp img{display:block;width:100%;max-height:60vh;object-fit:contain;pointer-events:none}
+.cmp .top{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-height:none;clip-path:inset(0 50% 0 0)}
+.cmp .hd{position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
+.cmp .hd::after{content:"\2194";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;color:#0d1b2a;display:grid;place-items:center;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.cmp .tg{position:absolute;top:8px;padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font-size:.75rem;font-weight:600;pointer-events:none}
+.cmp .tg.l{left:8px}.cmp .tg.r{right:8px}
+.cmp input{position:absolute;left:0;right:0;bottom:0;width:100%;opacity:0;height:100%;cursor:ew-resize;margin:0}
+.cmp input:focus-visible+.hd{box-shadow:0 0 0 3px var(--ac)}
+.btn.sm{padding:9px 16px;font-size:.9rem}
+.badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--acs);color:var(--tx);font-size:.8rem;font-weight:600}
 .meta small{display:block;color:var(--mu)}
 .meta .ok{color:var(--ok);font-weight:600}
 .bar{height:6px;width:100%;background:var(--bd);border-radius:9px;overflow:hidden}
@@ -166,7 +177,7 @@ footer{padding:44px 0;color:var(--mu);font-size:.9rem}
 
   <div class="pane" data-s="3" hidden>
     <ul class="res" id="out" aria-live="polite"></ul>
-    <div class="row"><button class="btn" id="again" hidden>Compress more files</button></div>
+    <div class="row"><button class="btn" id="zip" hidden>Download all as ZIP</button><button class="btn ghost" id="again" hidden>Compress more files</button></div><p class="hint" id="zmsg" role="status"></p>
   </div>
 
   <div class="trust"><span>Private: files stay on your device</span><span>Free, no signup</span><span>Minimum target 0.5 KB</span></div>
@@ -220,7 +231,7 @@ function go(n){
   $$('.st').forEach(s=>{const i=+s.dataset.i;s.classList.toggle('on',i===n);s.classList.toggle('done',i<n)});
 }
 function setMode(m){
-  mode=m;files=[];
+  mode=m;files=[];clearResults();
   $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
   const v=m==='video';
   $('#fi').accept=v?'video/*':'image/*';
@@ -257,8 +268,12 @@ function check(){
 }
 $('#kb').oninput=check;
 $$('.chips button').forEach(b=>b.onclick=()=>{$('#kb').value=b.dataset.k;check()});
-$('#back').onclick=()=>{files=[];go(1)};
-$('#again').onclick=()=>{files=[];go(1)};
+/* object URLs are revoked whenever results are cleared, so big batches do not pile up in memory */
+let results=[],urls=[];
+const mkUrl=b=>{const u=URL.createObjectURL(b);urls.push(u);return u};
+function clearResults(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];results=[];$('#out').innerHTML='';$('#zip').hidden=true;$('#zmsg').textContent=''}
+$('#back').onclick=()=>{files=[];clearResults();go(1)};
+$('#again').onclick=()=>{files=[];clearResults();go(1)};
 
 /* ---------- Image ---------- */
 const webpOK=document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp');
@@ -387,7 +402,7 @@ async function cVid(file,target,onP){
 $('#go').onclick=async()=>{
   if(!check())return;
   const target=parseFloat($('#kb').value)*1024,out=$('#out'),again=$('#again');
-  out.innerHTML='';again.hidden=true;go(3);document.body.dataset.busy='true';
+  clearResults();again.hidden=true;go(3);document.body.dataset.busy='true';
   for(const f of files){
     const li=document.createElement('li');
     li.innerHTML=`<div class="meta"><span class="nm">${esc(f.name)}</span><div class="bar"><i></i></div><small>Compressing…</small></div>`;
@@ -397,16 +412,49 @@ $('#go').onclick=async()=>{
       let blob;
       if(f.size<=target)blob=f;
       else blob=mode==='image'?await cImg(f,target,$('#fmt').value):await cVid(f,target,p=>bar.style.width=Math.min(100,p*100)+'%');
-      const url=URL.createObjectURL(blob),t=blob.type,
+      const url=mkUrl(blob),t=blob.type,
         ext=t.includes('jpeg')?'jpg':t.includes('webp')?'webp':t.includes('png')?'png':t.includes('mp4')?'mp4':t.includes('webm')?'webm':(f.name.split('.').pop()||'bin');
       const base=f.name.replace(/\.[^.]+$/,''),name=`${base}-compressed.${ext}`;
       const pct=Math.max(0,Math.round((1-blob.size/f.size)*100));
       const thumb=mode==='image'?`<img src="${url}" alt="">`:`<video src="${url}" muted></video>`;
       let note=blob===f?'Already under your target, so it was left as is.':blob.size>target*1.02?'Closest size reached for this file.':'';
-      li.innerHTML=`${thumb}<div class="meta"><span class="nm">${esc(name)}</span><small>${fmt(f.size)} to <span class="ok">${fmt(blob.size)}</span>${pct?` (${pct}% smaller)`:''}</small>${note?`<small>${note}</small>`:''}</div><a class="btn" href="${url}" download="${esc(name)}">Download</a>`;
+      li.innerHTML=`${thumb}<div class="meta"><span class="nm">${esc(name)}</span><small>${fmt(f.size)} to <span class="ok">${fmt(blob.size)}</span>${pct?` (${pct}% smaller)`:''}</small>${note?`<small>${note}</small>`:''}</div>${mode==='image'&&blob!==f?'<button class="btn ghost sm" data-cmp="'+results.length+'" type="button" aria-expanded="false">Compare</button>':''}<a class="btn sm" href="${url}" download="${esc(name)}">Download</a>`;
+      results.push({name,blob,orig:f,url,li})
     }catch(e){meta.innerHTML=`<span class="nm">${esc(f.name)}</span><small style="color:var(--wn)">${esc(e.message||'Could not compress this file.')}</small>`}
   }
   again.hidden=false;document.body.dataset.busy='false';
+  const okN=results.length,tot=results.reduce((a,r)=>a+r.orig.size,0),now=results.reduce((a,r)=>a+r.blob.size,0);
+  $('#zip').hidden=okN<2;
+  if(okN>1)$('#zmsg').textContent=okN+' of '+files.length+' files done. Total '+fmt(tot)+' to '+fmt(now)+(tot>now?' ('+Math.round((1-now/tot)*100)+'% saved).':'.');
+};
+$('#out').addEventListener('click',e=>{
+  const b=e.target.closest('[data-cmp]');if(!b)return;const r=results[+b.dataset.cmp];if(!r)return;
+  const ex=r.li.querySelector('.cmp');
+  if(ex){ex.remove();b.setAttribute('aria-expanded','false');b.textContent='Compare';return}
+  if(!r.ourl)r.ourl=mkUrl(r.orig);
+  const d=document.createElement('div');d.className='cmp';
+  d.innerHTML='<img alt="Original" src="'+r.ourl+'"><img class="top" alt="Compressed" src="'+r.url+'"><span class="tg l">Compressed '+fmt(r.blob.size)+'</span><span class="tg r">Original '+fmt(r.orig.size)+'</span><input type="range" min="0" max="100" value="50" aria-label="Compare original and compressed"><div class="hd"></div>';
+  const top=d.querySelector('.top'),hd=d.querySelector('.hd'),rg=d.querySelector('input');
+  const set=v=>{top.style.clipPath='inset(0 '+(100-v)+'% 0 0)';hd.style.left=v+'%'};
+  rg.oninput=()=>set(+rg.value);
+  const pt=ev=>{const rc=d.getBoundingClientRect();const v=Math.max(0,Math.min(100,(ev.clientX-rc.left)/rc.width*100));rg.value=v;set(v)};
+  d.addEventListener('pointerdown',ev=>{d.setPointerCapture(ev.pointerId);pt(ev);d._drag=1});
+  d.addEventListener('pointermove',ev=>{if(d._drag)pt(ev)});
+  d.addEventListener('pointerup',()=>d._drag=0);d.addEventListener('pointercancel',()=>d._drag=0);
+  r.li.append(d);b.setAttribute('aria-expanded','true');b.textContent='Hide compare';
+});
+let zipP=null;
+const loadZip=()=>window.JSZip?Promise.resolve():(zipP||(zipP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='../vendor/jszip-3.10.1.min.js';s.onload=res;s.onerror=()=>{zipP=null;rej(new Error('Could not load the ZIP library.'))};document.head.append(s)})));
+$('#zip').onclick=async()=>{
+  const btn=$('#zip'),m=$('#zmsg');btn.disabled=true;m.textContent='Building ZIP…';
+  try{
+    await loadZip();const z=new JSZip(),used=new Set();
+    for(const r of results){let n=r.name,i=1;while(used.has(n.toLowerCase())){n=r.name.replace(/(\.[^.]+)?$/,'-'+(++i)+'$1')}used.add(n.toLowerCase());z.file(n,r.blob)}
+    const blob=await z.generateAsync({type:'blob',compression:'STORE'});
+    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='compressed-files.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    m.textContent='ZIP ready ('+fmt(blob.size)+').';
+  }catch(e){m.textContent=e.message||'Could not build the ZIP.'}
+  btn.disabled=false;
 };
 </script>
 

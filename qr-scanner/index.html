@@ -62,7 +62,8 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 @media (display-mode:standalone){.seo,footer,.lead{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-video{width:100%;max-height:60vh;background:#000;border-radius:12px;display:block;object-fit:cover}.out{word-break:break-all;font-family:ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}.hist li{margin:6px 0;word-break:break-all}
+video{width:100%;max-height:60vh;background:#000;border-radius:12px;display:block;object-fit:cover}.out{word-break:break-all;font-family:ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}.hist{list-style:none;margin:0;padding:0}.hist li{margin:0;padding:10px 0;border-bottom:1px solid var(--line);word-break:break-all}.hist li:last-child{border:0}.hist .t{font-size:.78rem;color:var(--muted)}.hist .v{display:block;font-family:ui-monospace,Menlo,monospace;font-size:.88rem;margin:2px 0 6px}.flags{margin:10px 0 0;padding:0;list-style:none}.flags li{font-size:.88rem;margin:4px 0;color:var(--warn);font-weight:600}.flags li.good{color:var(--ok)}.host{font-size:1.05rem;margin-top:12px;word-break:break-all}
+[hidden]{display:none!important}
 </style>
 <script src="../install-prompt.js" defer></script>
 <meta property="og:site_name" content="HeyTools">
@@ -83,9 +84,9 @@ video{width:100%;max-height:60vh;background:#000;border-radius:12px;display:bloc
 <video id="vid" playsinline muted aria-label="Camera preview"></video>
 <div class="row"><button id="go" class="sig" type="button">Start camera</button><button id="stop" class="alt" type="button" hidden>Stop</button><button id="pic" class="alt" type="button">Scan from image</button><input id="file" type="file" accept="image/*" hidden></div>
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
-<div id="outBox" hidden><div class="out" id="out"></div><div class="row"><button id="copy" type="button">Copy</button><a id="open" class="alt" target="_blank" rel="noopener noreferrer" style="padding:10px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600" hidden>Open link</a></div></div>
+<div id="outBox" hidden><div class="host hide" id="host"></div><ul class="flags hide" id="flags"></ul><div class="out" id="out"></div><div class="row"><button id="copy" type="button">Copy</button><button id="share" class="alt" type="button" hidden>Share</button><a id="open" class="alt" target="_blank" rel="noopener noreferrer" style="padding:10px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600" hidden>Open link</a></div><p class="sub" id="openNote" hidden style="margin:8px 0 0">Links are never opened automatically. Check the address above, then tap Open link.</p></div>
 </div>
-<div class="card"><h2>Recent scans</h2><ol class="hist" id="hist"><li>Nothing scanned yet.</li></ol></div>
+<div class="card"><div class="row" style="margin:0;justify-content:space-between"><h2 style="margin:0">Scan history</h2><button id="clr" class="alt x" type="button" hidden>Clear all</button></div><p class="sub" style="margin:4px 0 0">Last 50 scans, saved privately on this device.</p><ol class="hist" id="hist"><li>Nothing scanned yet.</li></ol></div>
 <section class="seo">
 <h2>Scan QR codes and barcodes privately</h2><p>This scanner decodes codes inside your browser using your device camera. No image or result is sent to a server. It reads QR codes, EAN, UPC, Code 128 and other common barcode formats where your browser supports the built-in barcode detector.</p>
 </section>
@@ -94,18 +95,54 @@ video{width:100%;max-height:60vh;background:#000;border-radius:12px;display:bloc
 
 
 </div>
+<script src="../heysecure.js"></script>
 <script>
-(function(){
-const $=id=>document.getElementById(id);let stream=null,det=null,raf=0,last='';const hist=[];
+(async function(){
+const $=id=>document.getElementById(id);let stream=null,det=null,raf=0,last='';
 const msg=t=>$('msg').textContent=t;
 async function init(){
  if(!('BarcodeDetector' in window)){msg('This browser cannot read codes yet. Use Chrome on Android or a recent desktop Chrome or Edge.');$('go').disabled=true;$('pic').disabled=true;return false}
  let f;try{f=await BarcodeDetector.getSupportedFormats()}catch(e){f=['qr_code']}
  det=new BarcodeDetector({formats:f});return true}
-function show(v){
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HK='heytools.qr.history.v1';let hist=[],locked=false;
+try{const h=await HeySecure.getJSON(HK,[]);hist=Array.isArray(h)?h:[]}catch(e){locked=true;setTimeout(()=>alert('Your scan history could not be unlocked, so it will not be saved to avoid overwriting it. Please restart the app.'),300)}
+const saveH=()=>{if(locked)return;HeySecure.setJSON(HK,hist).catch(e=>{HeySecure.onError(e);if(!saveH.w){saveH.w=1;alert('Could not save securely: '+(e&&e.message))}})};
+const SHORT=['bit.ly','t.co','tinyurl.com','goo.gl','is.gd','ow.ly'];
+function analyze(v){
+ let u=null;try{u=new URL(v)}catch(e){}
+ if(!u)return{link:false,flags:[]};
+ const web=u.protocol==='http:'||u.protocol==='https:';
+ if(!web)return{link:false,flags:[{w:1,t:'Not a web link ('+u.protocol+'). It will not be opened from here.'}]};
+ const host=u.hostname,f=[];
+ if(u.protocol!=='https:')f.push({w:1,t:'Not secure: this link uses http, not https.'});
+ if(host.split('.').some(l=>l.toLowerCase().startsWith('xn--')))f.push({w:1,t:'Punycode (xn--) host: it may imitate a different website.'});
+ if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host)||host.startsWith('['))f.push({w:1,t:'The host is an IP address, not a website name.'});
+ if(SHORT.some(d=>host.toLowerCase()===d||host.toLowerCase().endsWith('.'+d)))f.push({w:1,t:'URL shortener: the real destination is hidden.'});
+ if(u.username||u.password)f.push({w:1,t:'Contains a username or password before the host, a common trick to disguise links.'});
+ if(!f.length)f.push({w:0,t:'No common warning signs found. Still check the address.'});
+ return{link:true,host,rest:u.href.slice(u.href.indexOf(host)+host.length),proto:u.protocol+'//',flags:f}}
+function show(v,noAdd){
  $('outBox').hidden=false;$('out').textContent=v;
- const link=/^https?:\/\//i.test(v);$('open').hidden=!link;if(link)$('open').href=v;
- if(v!==last){last=v;hist.unshift(v);$('hist').innerHTML=hist.slice(0,10).map(x=>'<li>'+x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</li>').join('');if(navigator.vibrate)navigator.vibrate(60)}}
+ const a=analyze(v);
+ $('host').classList.toggle('hide',!a.link);$('flags').classList.toggle('hide',!a.flags.length);
+ if(a.link)$('host').innerHTML='<span class="muted">'+esc(a.proto)+'</span><b>'+esc(a.host)+'</b><span class="muted">'+esc(a.rest.length>60?a.rest.slice(0,60)+'…':a.rest)+'</span>';
+ $('flags').innerHTML=a.flags.map(x=>'<li class="'+(x.w?'':'good')+'">'+(x.w?'⚠ ':'✓ ')+esc(x.t)+'</li>').join('');
+ $('open').hidden=!a.link;$('openNote').hidden=!a.link;if(a.link)$('open').href=v;else $('open').removeAttribute('href');
+ if(!noAdd&&v!==last){last=v;if(!(hist[0]&&hist[0].v===v)){hist.unshift({v,t:Date.now()});hist=hist.slice(0,50);saveH();drawH()}if(navigator.vibrate)navigator.vibrate(60)}}
+function drawH(){
+ $('clr').hidden=!hist.length;
+ $('hist').innerHTML=hist.length?hist.map((x,i)=>'<li><span class="t">'+esc(new Date(x.t).toLocaleString())+'</span><span class="v">'+esc(x.v.length>200?x.v.slice(0,200)+'…':x.v)+'</span><div class="row" style="margin:0"><button class="alt x" data-a="view" data-i="'+i+'" type="button">View</button><button class="alt x" data-a="copy" data-i="'+i+'" type="button">Copy</button>'+(navigator.share?'<button class="alt x" data-a="share" data-i="'+i+'" type="button">Share</button>':'')+'<button class="d x" data-a="del" data-i="'+i+'" type="button" aria-label="Delete this scan">Delete</button></div></li>').join(''):'<li>Nothing scanned yet.</li>'}
+const copyT=t=>navigator.clipboard.writeText(t).then(()=>msg('Copied.'),()=>msg('Copy failed.'));
+const shareT=t=>navigator.share({text:t}).catch(e=>{if(e&&e.name!=='AbortError')msg('Share failed.')});
+$('hist').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.dataset.i,x=hist[i];if(!x)return;
+ if(b.dataset.a==='view'){show(x.v,true);scrollTo({top:0,behavior:'smooth'})}
+ else if(b.dataset.a==='copy')copyT(x.v);else if(b.dataset.a==='share')shareT(x.v);
+ else if(b.dataset.a==='del'){hist.splice(i,1);saveH();drawH()}};
+$('clr').onclick=()=>{if(confirm('Delete all scan history?')){hist=[];last='';saveH();drawH()}};
+if(navigator.share)$('share').hidden=false;
+$('share').onclick=()=>shareT($('out').textContent);
+drawH();
 async function loop(){
  if(!stream)return;
  try{const r=await det.detect($('vid'));if(r.length){show(r[0].rawValue);msg('Code found.')}}catch(e){}
@@ -120,7 +157,7 @@ $('go').onclick=start;$('stop').onclick=stop;
 $('pic').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!det&&!(await init()))return;
  try{const b=await createImageBitmap(f);const r=await det.detect(b);if(r.length){show(r[0].rawValue);msg('Code found.')}else msg('No code found in that image.')}catch(err){msg('Could not read that image.')}};
-$('copy').onclick=()=>{navigator.clipboard.writeText($('out').textContent).then(()=>msg('Copied.'),()=>msg('Copy failed.'))};
+$('copy').onclick=()=>copyT($('out').textContent);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)stop()});
 init();
 })();

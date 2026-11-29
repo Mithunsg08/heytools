@@ -90,7 +90,8 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <div class="grid2"><div><label for="note">Note</label><input id="note" maxlength="80" placeholder="Optional"></div><div><label for="date">Date</label><input id="date" type="date"></div></div>
 <div class="row"><button id="add" class="sig" type="button">Add expense</button></div><p class="msg" id="msg" role="status" aria-live="polite"></p></div>
 <div class="card"><h2>By category</h2><div id="cats"></div></div>
-<div class="card"><h2>Expenses</h2><ul class="list" id="list"></ul><div class="row"><button id="csv" class="alt" type="button">Export CSV</button><button id="clr" class="alt" type="button">Clear this month</button></div></div>
+<div class="card"><h2>Top 5 expenses <span class="sub" id="topm"></span></h2><ol class="list" id="top" style="padding-left:0;list-style:none"></ol></div>
+<div class="card"><h2>Expenses</h2><ul class="list" id="list"></ul><div class="row"><button id="csv" class="alt" type="button">Export month CSV</button><button id="csvAll" class="alt" type="button">Export all CSV</button><button id="clr" class="alt" type="button">Clear this month</button></div></div>
 <section class="seo">
 <h2>A simple private expense tracker</h2><p>Add each purchase in a few taps, group spending by category and compare it with a monthly budget. Everything is stored on your device, so it works offline and nothing is uploaded.</p>
 </section>
@@ -124,13 +125,20 @@ function draw(){
  if(b>0){const p=tot/b*100;$('bud').style.width=Math.min(100,p)+'%';$('bud').className=p>100?'over':'';$('budtxt').textContent=p>100?'Over budget by '+money(tot-b):money(b-tot)+' left of '+money(b)+' ('+Math.round(p)+'% used)'}else{$('bud').style.width='0';$('budtxt').textContent='Set a monthly budget to track progress.'}
  const by={};rows.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);const mx=Math.max(1,...Object.values(by));
  $('cats').innerHTML=Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="cb"><span>${esc(c)}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><b>${money(v)}</b></div>`).join(''):'<p class="sub">No expenses this month.</p>';
+ $('topm').textContent='· '+m;$('top').innerHTML=rows.length?rows.slice().sort((a,b)=>b.a-a.a||b.d.localeCompare(a.d)).slice(0,5).map((x,i)=>`<li><span class="sub" style="width:1.4em">${i+1}</span><span class="cat">${esc(x.c.split(' ')[0])}</span><div><div>${esc(x.n||x.c.split(' ').slice(1).join(' '))}</div><div class="sub">${esc(x.d)}</div></div><span class="amt">${money(x.a)}</span></li>`).join(''):'<li class="sub">No expenses this month.</li>';
  $('list').innerHTML=rows.length?rows.map(x=>`<li><span class="cat">${esc(x.c.split(' ')[0])}</span><div><div>${esc(x.n||x.c.split(' ').slice(1).join(' '))}</div><div class="sub">${esc(x.d)}</div></div><span class="amt">${money(x.a)}</span><button class="alt x" data-d="${x.id}" aria-label="Delete expense">✕</button></li>`).join(''):'<li class="sub">Nothing added yet.</li>'}
 $('add').onclick=()=>{const a=parseFloat($('amt').value);if(!(a>0)){$('msg').textContent='Enter an amount above 0.';return}
  st.items.push({id:Date.now(),a,c:$('cat').value,n:$('note').value.trim(),d:$('date').value||today()});save();$('amt').value='';$('note').value='';$('msg').textContent='Added.';$('month').value=($('date').value||today()).slice(0,7);draw();budgetAlerts()};
 $('list').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;st.items=st.items.filter(x=>x.id!=b.dataset.d);save();draw()};
 $('month').oninput=draw;$('budget').oninput=e=>{st.budget=e.target.value;save();draw()};$('budget').onchange=budgetAlerts;$('cur').oninput=e=>{st.cur=e.target.value||'₹';save();draw()};
 $('clr').onclick=()=>{if(confirm('Delete every expense in this month?')){const m=$('month').value;st.items=st.items.filter(x=>!x.d.startsWith(m));save();draw()}};
-$('csv').onclick=()=>{const m=$('month').value,rows=st.items.filter(x=>x.d.startsWith(m));const csv='Date,Category,Note,Amount\n'+rows.map(x=>[x.d,x.c,'"'+(x.n||'').replace(/"/g,'""')+'"',x.a].join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='expenses-'+m+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+const cell=v=>{v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+function exportCsv(rows,name){if(!rows.length){$('msg').textContent='Nothing to export.';return}
+ rows=rows.slice().sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);
+ const csv='﻿Date,Category,Note,Amount\r\n'+rows.map(x=>[cell(x.d),cell(x.c),cell(x.n),x.a].join(',')).join('\r\n')+'\r\n'+',,Total,'+rows.reduce((n,x)=>n+x.a,0)+'\r\n';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('msg').textContent='Exported '+rows.length+' expenses.'}
+$('csv').onclick=()=>{const m=$('month').value;exportCsv(st.items.filter(x=>x.d.startsWith(m)),'expenses-'+m+'.csv')};
+$('csvAll').onclick=()=>exportCsv(st.items,'expenses-all.csv');
 draw();
 /* daily reminder: a system notification in the Android app, so it arrives even when the app is closed */
 const ERK='heytools.expense.remind';let erem={on:false,t:'21:00'};try{erem=Object.assign(erem,JSON.parse(localStorage.getItem(ERK))||{})}catch(e){}

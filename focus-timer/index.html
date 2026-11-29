@@ -63,6 +63,8 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .ring{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:8px auto}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring .t{position:absolute;inset:0;display:grid;place-items:center;text-align:center}.big{font-size:clamp(2.6rem,12vw,3.6rem);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}.sub{color:var(--muted);font-size:.9rem}.modes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.modes button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}.cen{text-align:center}
+ul.hl{list-style:none;margin:8px 0 0;padding:0}.hl li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.92rem}.hl li:last-child{border:0}
+[hidden]{display:none!important}
 </style>
 <script src="../install-prompt.js" defer></script>
 <meta property="og:site_name" content="HeyTools">
@@ -84,6 +86,8 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <div class="row" style="justify-content:center"><button id="go" class="sig" type="button">Start</button><button id="reset" class="alt" type="button">Reset</button></div>
 <p class="sub" id="cnt">Sessions done today: 0</p></div>
 <div class="card"><h2>Lengths (minutes)</h2><div class="grid2"><div><label for="mw">Focus</label><input id="mw" type="number" min="1" max="180" value="25"></div><div><label for="ms">Short break</label><input id="ms" type="number" min="1" max="60" value="5"></div></div><label for="ml">Long break (after 4 sessions)</label><input id="ml" type="number" min="1" max="90" value="15"></div>
+<div class="card"><h2>Your focus</h2><div class="grid3"><div class="stat"><b id="sTd">0 min</b><span id="sTdN">Today</span></div><div class="stat"><b id="sWk">0 min</b><span id="sWkN">Last 7 days</span></div><div class="stat"><b id="sAll">0</b><span>Sessions in total</span></div></div>
+<div class="row" style="justify-content:space-between;margin-top:16px"><h2 style="margin:0">Recent sessions</h2><button id="hclr" class="alt x" type="button" hidden>Clear history</button></div><ul class="hl" id="hist"></ul></div>
 <section class="seo">
 <h2>Pomodoro focus timer</h2><p>Work for a set time, take a short break, and after four sessions take a longer one. The timer keeps accurate time even if the screen locks, and it plays a soft chime when a session ends.</p>
 </section>
@@ -99,16 +103,16 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 (async function(){
 let locked=false;const SAVE=(k,v)=>{if(locked)return;HeySecure.setJSON(k,v).catch(e=>{HeySecure.onError(e);if(!SAVE.w){SAVE.w=1;alert('Could not save securely: '+(e&&e.message))}})};const LOCK=()=>{locked=true;setTimeout(()=>alert('Your saved data could not be unlocked, so changes will not be saved to avoid overwriting it. Please restart the app.'),300)};
 const $=id=>document.getElementById(id),K='heytools.focus.v1';
-let cfg={work:25,short:5,long:15},mode='work',left=25*60,end=0,tm=0,done=0,day=new Date().toDateString();
-try{const s=(await HeySecure.getJSON(K,{}))||{};if(s.cfg)cfg=s.cfg;if(s.day===day)done=s.done||0}catch(e){LOCK()}
-const save=()=>SAVE(K,{cfg,done,day});
+let log=[],cfg={work:25,short:5,long:15},mode='work',left=25*60,end=0,tm=0,done=0,day=new Date().toDateString();
+try{const s=(await HeySecure.getJSON(K,{}))||{};if(s.cfg)cfg=s.cfg;if(s.day===day)done=s.done||0;if(Array.isArray(s.log))log=s.log.filter(x=>x&&isFinite(x.t)&&isFinite(x.m))}catch(e){LOCK()}
+const save=()=>SAVE(K,{cfg,done,day,log});
 $('mw').value=cfg.work;$('ms').value=cfg.short;$('ml').value=cfg.long;
 const names={work:'Focus',short:'Short break',long:'Long break'},total=()=>cfg[mode]*60;
 function show(){const s=Math.max(0,Math.ceil(left)),m=String(Math.floor(s/60)).padStart(2,'0'),r=String(s%60).padStart(2,'0');$('time').textContent=m+':'+r;document.title=(tm?m+':'+r+' · ':'')+'Focus Timer';
  $('arc').style.strokeDashoffset=String(339.3*(1-left/total()));$('lbl').textContent=names[mode];$('cnt').textContent='Sessions done today: '+done}
 function setMode(m){mode=m;left=total();stop();if(window.HeyNotify)window.HeyNotify.cancelGroup('focus');document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('go').textContent='Start';show()}
 function chime(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[880,1175,1568].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);const t=c.currentTime+i*.22;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.start(t);o.stop(t+.22)})}catch(e){} if(navigator.vibrate)navigator.vibrate([200,100,200])}
-function tick(){left=(end-Date.now())/1000;if(left<=0){left=0;stop();chime();if(mode==='work'){done++;save();setMode(done%4===0?'long':'short')}else setMode('work');return}show()}
+function tick(){left=(end-Date.now())/1000;if(left<=0){left=0;stop();chime();if(mode==='work'){done++;log.push({t:Date.now(),m:cfg.work});log=log.slice(-400);save();stats();setMode(done%4===0?'long':'short')}else setMode('work');return}show()}
 function stop(){clearInterval(tm);tm=0}
 function ping(on){if(!window.HeyNotify)return;
  if(!on){window.HeyNotify.cancelGroup('focus');return}
@@ -118,6 +122,14 @@ $('reset').onclick=()=>setMode(mode);
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 [['mw','work'],['ms','short'],['ml','long']].forEach(([i,k])=>$(i).oninput=e=>{const v=Math.max(1,Math.min(180,parseInt(e.target.value)||1));cfg[k]=v;save();if(!tm&&mode===k){left=total();show()}});
 document.addEventListener('visibilitychange',()=>{if(tm)tick()});
+const dk=t=>new Date(t).toDateString(),mins=n=>n>=60?Math.floor(n/60)+' h '+(n%60)+' min':n+' min';
+function stats(){const now=Date.now(),td=log.filter(x=>dk(x.t)===dk(now)),wk=log.filter(x=>now-x.t<7*864e5),sum=a=>a.reduce((n,x)=>n+x.m,0);
+ $('sTd').textContent=mins(sum(td));$('sTdN').textContent='Today · '+td.length+(td.length===1?' session':' sessions');
+ $('sWk').textContent=mins(sum(wk));$('sWkN').textContent='Last 7 days · '+wk.length+(wk.length===1?' session':' sessions');$('sAll').textContent=log.length;
+ $('hclr').hidden=!log.length;
+ $('hist').innerHTML=log.length?log.slice(-8).reverse().map(x=>'<li><span>'+x.m+' min focus</span><span class="sub">'+new Date(x.t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'</span></li>').join(''):'<li class="sub">No sessions yet. Finish a focus session and it shows up here.</li>'}
+$('hclr').onclick=()=>{if(confirm('Delete your session history?')){log=[];save();stats()}};
+stats();
 show();
 function handleFocusAction(action,n){
   if(action==='next'){

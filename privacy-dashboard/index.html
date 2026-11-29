@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy Dashboard – See Permissions, Network Use and Stored Data | HeyTools</title>
+<meta name="description" content="HeyTools Privacy Dashboard: check which permissions are on, which tools use the internet, what is stored on this device, and delete it all. Everything runs in your browser.">
+<meta name="keywords" content="privacy dashboard, app permissions checker, local storage viewer, delete app data, offline tools privacy, HeyTools">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://mithunsg08.github.io/heytools/privacy-dashboard/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HeyTools">
+<meta property="og:title" content="Privacy Dashboard – HeyTools">
+<meta property="og:description" content="See permissions, which tools use the internet, what is stored on this device, and delete it all. Runs in your browser.">
+<meta property="og:url" content="https://mithunsg08.github.io/heytools/privacy-dashboard/">
+<meta property="og:image" content="https://mithunsg08.github.io/heytools/og/privacy-dashboard.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Privacy Dashboard – HeyTools">
+<meta name="twitter:description" content="See permissions, which tools use the internet, what is stored on this device, and delete it all. Runs in your browser.">
+<meta name="twitter:image" content="https://mithunsg08.github.io/heytools/og/privacy-dashboard.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"HeyTools Privacy Dashboard","url":"https://mithunsg08.github.io/heytools/privacy-dashboard/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Shows permission status, which HeyTools tools use the internet, what HeyTools stores on this device, and lets you delete it. Runs entirely in your browser."},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Does the Privacy Dashboard send my data anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. It reads your browser's permission status and storage on this device and shows counts only. It never displays or uploads stored values."}},
+{"@type":"Question","name":"Which HeyTools tools use the internet?","acceptedAnswer":{"@type":"Answer","text":"Most tools work fully offline. The dashboard lists the tools that contact outside services, such as streaming, weather, speed tests and downloads, and names the hosts they contact only when you use those features."}},
+{"@type":"Question","name":"How do I delete everything HeyTools stored on my device?","acceptedAnswer":{"@type":"Answer","text":"Use the Delete all HeyTools data button. After two confirmations it clears local storage, session storage, IndexedDB, Cache Storage and service workers, then reloads."}},
+{"@type":"Question","name":"Are the analytics on by default?","acceptedAnswer":{"@type":"Answer","text":"No. The optional anonymous download counter is off until you switch it on, and you can switch it off again here at any time."}}]}]}
+</script>
+<style>
+:root{--bg:#fff;--panel:#f5f5f7;--card:#fff;--ink:#000;--muted:#515154;--line:#d2d2d7;--accent:#0071e3;--ok:#1d7a36;--okbg:#e6f4ea;--warn:#8a5a00;--warnbg:#fff3d6;--bad:#b3261e;--badbg:#fde7e5;--unk:#515154;--unkbg:#ececef;--btn:#000;--btnink:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--panel:#1c1c1e;--card:#101012;--ink:#f5f5f7;--muted:#a1a1a6;--line:#3a3a3c;--accent:#4da3ff;--ok:#5fd37f;--okbg:#12301c;--warn:#f0b955;--warnbg:#33260a;--bad:#ff8a80;--badbg:#3a1613;--unk:#a1a1a6;--unkbg:#2a2a2d;--btn:#f5f5f7;--btnink:#000}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:880px;margin:0 auto;padding:16px 16px 56px}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top a{display:inline-flex;align-items:center;min-height:44px}
+h1{font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.12;letter-spacing:-.03em;margin:.25em 0 .3em}
+h2{font-size:1.3rem;letter-spacing:-.01em;margin:0 0 4px}
+.lead{color:var(--muted);font-size:1.05rem;margin:0 0 8px}
+.sec{background:var(--panel);border-radius:24px;padding:20px 18px;margin:18px 0}
+.sec>p.sub{margin:0 0 14px;color:var(--muted);font-size:.95rem}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.card h3{font-size:1rem;margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card p{margin:6px 0 0;font-size:.9rem;color:var(--muted)}
+.card p b{color:var(--ink);font-weight:600}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.p-granted,.p-stay{background:var(--okbg);color:var(--ok)}
+.p-denied{background:var(--badbg);color:var(--bad)}
+.p-prompt,.p-net{background:var(--warnbg);color:var(--warn)}
+.p-unknown{background:var(--unkbg);color:var(--unk)}
+.note{font-size:.9rem;color:var(--muted);margin:12px 0 0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.92rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+input[type=search]{flex:1 1 200px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 14px;min-width:0}
+.rows{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.row .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.row .h b{font-size:.98rem}
+.row .d{margin:6px 0 0;font-size:.88rem;color:var(--muted);overflow-wrap:anywhere}
+.row code{font:.82rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:1px 6px;border-radius:6px;display:inline-block;margin:2px 2px 0 0}
+.count{font-size:.9rem;color:var(--muted);margin:0 0 8px}
+.empty{padding:18px;text-align:center;color:var(--muted)}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.stat b{display:block;font-size:1.5rem;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
+.stat span{font-size:.85rem;color:var(--muted)}
+.btn{min-height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--btn);background:var(--btn);color:var(--btnink);font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn[disabled]{opacity:.55;cursor:default}
+.switch{display:flex;align-items:center;gap:14px;min-height:44px;cursor:pointer}
+.switch input{width:44px;height:44px;margin:0;accent-color:var(--btn);flex:none}
+.switch span{font-weight:600}
+dialog,.dlg{border:0}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov[hidden]{display:none}
+.box{background:var(--card);color:var(--ink);border-radius:24px;padding:22px;max-width:420px;width:100%;border:1px solid var(--line)}
+.box h3{margin:0 0 6px;font-size:1.15rem}
+.box p{margin:0 0 16px;color:var(--muted)}
+.box .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}
+.status{min-height:1.4em;font-size:.92rem;margin-top:10px;color:var(--muted)}
+@media (max-width:420px){main{padding-left:16px;padding-right:16px}.sec{padding:16px 14px;border-radius:20px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+  <nav class="top" aria-label="Breadcrumb"><a href="../">← All tools</a><a href="../privacy/">Privacy policy</a></nav>
+  <h1>Privacy Dashboard</h1>
+  <p class="lead">See what HeyTools can access, which tools use the internet, and what is kept on this device. Everything on this page runs in your browser. It reads counts and names only, never your stored values, and sends nothing.</p>
+
+  <section class="sec" id="permissions" aria-labelledby="h-perm">
+    <h2 id="h-perm">Permissions</h2>
+    <p class="sub">What this browser or app currently reports. Permissions are asked for only when a tool needs them.</p>
+    <div class="grid" id="permGrid"></div>
+    <p class="note"><b>To change one on Android:</b> Settings → Apps → HeyTools → Permissions. On a website, use the lock icon beside the address. “Unknown” means this browser does not share the status; it is not a sign that access is on or off.</p>
+  </section>
+
+  <section class="sec" id="network" aria-labelledby="h-net">
+    <h2 id="h-net">Where your data goes</h2>
+    <p class="sub">Built by reading each tool’s code. Nothing here is sent in the background; a tool contacts these hosts only when you use the named feature. The <a href="../privacy/#online">privacy page</a> is the wording authority.</p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Filter tools" id="filters">
+        <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+        <button class="chip" type="button" data-f="stay" aria-pressed="false">Stays on device</button>
+        <button class="chip" type="button" data-f="net" aria-pressed="false">Uses internet</button>
+      </div>
+      <input type="search" id="q" placeholder="Search tools or hosts" aria-label="Search tools or hosts" autocomplete="off">
+    </div>
+    <p class="count" id="netCount" aria-live="polite"></p>
+    <ul class="rows" id="netRows"></ul>
+  </section>
+
+  <section class="sec" id="stored" aria-labelledby="h-stored">
+    <h2 id="h-stored">Your stored data</h2>
+    <p class="sub">Read-only. Values are never shown.</p>
+    <div class="stats" id="stats"></div>
+    <p class="note" id="idbNote"></p>
+  </section>
+
+  <section class="sec" id="controls" aria-labelledby="h-ctl">
+    <h2 id="h-ctl">Controls</h2>
+    <p class="sub">Delete everything, or choose whether to share anonymous download counts.</p>
+    <div class="card">
+      <h3>Delete all HeyTools data on this device</h3>
+      <p>Clears local storage, session storage, IndexedDB, Cache Storage and service workers for this site, then reloads. This cannot be undone. Photos already saved to your Gallery and any alarms already scheduled in Android are not touched here; use Settings → Privacy &amp; data in the app to cancel those.</p>
+      <p style="margin-top:12px"><button class="btn danger" type="button" id="wipeBtn">Delete all data…</button></p>
+      <div class="status" id="wipeStatus" role="status"></div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <h3>Share anonymous download counts</h3>
+      <p>Off by default. When on, an optional counter can send an event name (such as a download-button click), your device type (such as “Android phone”), whether it came from the app or a browser, a random id made on your device, the page name and a timestamp, to a private script run by the project maintainer. Never sent: name, email, files, notes, searches or location. This page itself sends nothing.</p>
+      <label class="switch" style="margin-top:8px"><input type="checkbox" id="trackBox" role="switch"><span id="trackLbl">Off</span></label>
+      <div class="status" id="trackStatus" role="status"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="more" aria-labelledby="h-more">
+    <h2 id="h-more">Learn more</h2>
+    <p class="sub">Safeguards are not a security certification. HeyTools has had no independent audit; these pages list what is built in and what it does not cover.</p>
+    <div class="links">
+      <a href="../privacy/">Privacy policy</a>
+      <a href="https://github.com/Mithunsg08/heytools/blob/main/SECURITY.md" rel="noopener" target="_blank">SECURITY.md on GitHub</a>
+    </div>
+  </section>
+</main>
+
+<div class="ov" id="ov" hidden>
+  <div class="box" role="alertdialog" aria-modal="true" aria-labelledby="ovT" aria-describedby="ovP">
+    <h3 id="ovT"></h3><p id="ovP"></p>
+    <div class="acts"><button class="btn ghost" type="button" id="ovNo">Cancel</button><button class="btn danger" type="button" id="ovYes">Continue</button></div>
+  </div>
+</div>
+
+<script id="inventory" type="application/json">
+{"tools":[
+{"id":"video-player","name":"Video Player","feature":"streaming, live TV, YouTube/Twitch/Dailymotion/Vimeo links, subtitles, or HLS playback","hosts":["www.youtube.com","i.ytimg.com","www.dailymotion.com","api.dailymotion.com","player.vimeo.com","player.twitch.tv","archive.org","api.opensubtitles.com","pipedapi.kavin.rocks","pipedapi.leptons.xyz","pipedapi.adminforge.de","api.piped.private.coffee","iptv-org.github.io","ntv1.akamaized.net","dwamdstream102.akamaized.net","static.france24.com","cdn.jsdelivr.net"]},
+{"id":"music-player","name":"Music Player","feature":"streaming and search, Spotify connect, YouTube/SoundCloud/Apple Music embeds, or Google Drive links","hosts":["api.audius.co","audius.co","api.deezer.com","widget.deezer.com","itunes.apple.com","api.openverse.org","archive.org","www.youtube.com","youtu.be","i.ytimg.com","w.soundcloud.com","embed.music.apple.com","pipedapi.kavin.rocks","pipedapi.leptons.xyz","pipedapi.adminforge.de","api.piped.private.coffee","accounts.spotify.com","api.spotify.com","sdk.scdn.co","open.spotify.com","drive.google.com"]},
+{"id":"geo-camera","name":"Geo Camera","feature":"address, weather, map and time-zone stamps","hosts":["nominatim.openstreetmap.org","api.open-meteo.com","server.arcgisonline.com","timeapi.io","worldtimeapi.org","flagcdn.com"]},
+{"id":"earth-zipcode","name":"Earth's Zipcode","feature":"opening the tool (loads a styling script) and searching places or ZIP codes","hosts":["cdn.tailwindcss.com","nominatim.openstreetmap.org"]},
+{"id":"internet-speed","name":"Internet Speed","feature":"running a speed test","hosts":["speed.cloudflare.com","api.ipify.org"]},
+{"id":"media-downloads","name":"Media Downloads","feature":"downloading a link you paste (contacts the site in that link, no fixed host)","hosts":[]},
+{"id":"image-to-pdf-converter","name":"Image to PDF","feature":"Word, Excel, PowerPoint, PDF-reading or video conversion (downloads helper code the first time)","hosts":["cdnjs.cloudflare.com","cdn.jsdelivr.net"]},
+{"id":"opsreveal","name":"OpsReveal","feature":"opening its own website (link out)","hosts":["opsreveal.preventloss.org"]},
+{"id":"app-update","name":"HeyTools app update check","feature":"the Android update check (can be turned off in Settings)","hosts":["api.github.com","github.com"]},
+{"id":"charge-guard","name":"Anti-Theft Guard"},{"id":"recorder","name":"Recorder"},{"id":"emulsion","name":"Emulsion"},{"id":"video-loop","name":"Video Loop"},
+{"id":"image-compress","name":"Image Compressor"},{"id":"background-removal","name":"Background Removal"},{"id":"barcode-generate","name":"Barcode & QR Maker"},{"id":"image-resizer","name":"Image Resizer"},
+{"id":"document-scanner","name":"Document Scanner"},{"id":"expense-tracker","name":"Expense Tracker"},{"id":"habit-tracker","name":"Habit Tracker"},{"id":"focus-timer","name":"Focus Timer"},
+{"id":"alarm-clock","name":"Alarm Clock"},{"id":"notes-to-do-list","name":"Notes & To Do"},{"id":"world-clock","name":"World Clock & Stopwatch"},{"id":"countdown-timers","name":"Timers"},
+{"id":"water-tracker","name":"Water Tracker"},{"id":"sleep-calculator","name":"Sleep Calculator"},{"id":"breathing","name":"Breathe"},{"id":"tally-counter","name":"Tally Counter"},
+{"id":"split-bills","name":"Split Bills"},{"id":"calculator","name":"Calculator Suite"},{"id":"scientific-calculator","name":"Scientific Calculator"},{"id":"unit-converter","name":"Unit Converter"},
+{"id":"date-calculator","name":"Date Calculator"},{"id":"word-counter","name":"Word Counter"},{"id":"password-generator","name":"Password Generator"},{"id":"encoder-hash","name":"Encode & Hash"},
+{"id":"json-formatter","name":"JSON Formatter"},{"id":"markdown-editor","name":"Markdown Editor"},{"id":"color-picker","name":"Color Picker"},{"id":"qr-scanner","name":"QR & Barcode Scanner"},
+{"id":"compass","name":"Compass"},{"id":"spirit-level","name":"Spirit Level"},{"id":"flashlight","name":"Flashlight"},{"id":"clipboard-manager","name":"Clipboard Manager"},
+{"id":"storage-analyzer","name":"Storage Analyzer"},{"id":"spin-wheel","name":"Spin Wheel"},{"id":"typing-test","name":"Typing Test"},{"id":"cyber-rush","name":"Cyber Rush"},{"id":"dice-roller","name":"Dice Roller"}
+]}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---------- A. Permissions ---------- */
+  var PERMS = [
+    { id: 'camera', label: 'Camera', q: ['camera'], use: 'QR Scanner, Flashlight (camera torch), Geo Camera and Recorder video. Pictures stay on your phone.' },
+    { id: 'microphone', label: 'Microphone', q: ['microphone'], use: 'Recorder only (voice, video and screen recordings with sound).' },
+    { id: 'location', label: 'Location', q: ['geolocation'], use: 'Geo Camera (stamp on photos), Compass (bearing to a place) and Earth ZIP code, only when you use their locate or camera buttons.' },
+    { id: 'notifications', label: 'Notifications', q: ['notifications'], use: 'Alarms, timers and reminders in tools such as Alarm Clock, Timers, Focus Timer, Water Tracker, Habit Tracker and Notes & To Do. Made on your device.' },
+    { id: 'clipboard', label: 'Clipboard (read)', q: ['clipboard-read'], use: 'Clipboard Manager reads your clipboard only when you tap its paste button.' },
+    { id: 'storage', label: 'Persistent storage', q: ['persistent-storage'], use: 'Music Player and Recorder ask the browser not to clear their saved library and recordings.' },
+    { id: 'motion', label: 'Motion sensors', q: ['accelerometer', 'gyroscope', 'magnetometer'], use: 'Compass and Spirit Level use device orientation to show heading and tilt.' }
+  ];
+  function queryOne(name) {
+    return new Promise(function (res) {
+      try {
+        if (!navigator.permissions || !navigator.permissions.query) return res('unknown');
+        navigator.permissions.query({ name: name }).then(function (s) { res(s.state); }, function () { res('unknown'); });
+      } catch (e) { res('unknown'); }
+    });
+  }
+  function combine(states) {
+    var known = states.filter(function (s) { return s !== 'unknown'; });
+    if (!known.length) return 'unknown';
+    if (known.indexOf('denied') > -1) return 'denied';
+    if (known.length === states.length && known.every(function (s) { return s === 'granted'; })) return 'granted';
+    if (known.indexOf('prompt') > -1) return 'prompt';
+    return 'unknown';
+  }
+  function fallbackState(p, st) {
+    if (st !== 'unknown') return Promise.resolve(st);
+    try {
+      if (p.id === 'notifications' && typeof Notification !== 'undefined') return Promise.resolve(Notification.permission === 'default' ? 'prompt' : Notification.permission);
+      if (p.id === 'storage' && navigator.storage && navigator.storage.persisted) return navigator.storage.persisted().then(function (v) { return v ? 'granted' : 'unknown'; }, function () { return 'unknown'; });
+    } catch (e) { /* fall through */ }
+    return Promise.resolve(st);
+  }
+  var LABEL = { granted: 'Granted', denied: 'Denied', prompt: 'Ask', unknown: 'Unknown' };
+  function renderPerms() {
+    var grid = $('permGrid');
+    grid.innerHTML = PERMS.map(function (p) {
+      return '<div class="card" data-perm="' + p.id + '"><h3>' + esc(p.label) + '<span class="pill p-unknown" data-pill>Checking</span></h3><p><b>Used for:</b> ' + esc(p.use) + '</p></div>';
+    }).join('');
+    PERMS.forEach(function (p) {
+      Promise.all(p.q.map(queryOne)).then(function (arr) { return fallbackState(p, combine(arr)); }).then(function (st) {
+        var pill = grid.querySelector('[data-perm="' + p.id + '"] [data-pill]');
+        pill.className = 'pill p-' + st; pill.textContent = LABEL[st];
+        pill.parentNode.parentNode.setAttribute('data-state', st);
+      });
+    });
+  }
+
+  /* ---------- B. Where your data goes ---------- */
+  var INV = JSON.parse($('inventory').textContent).tools;
+  var filter = 'all';
+  function isNet(t) { return !!t.feature; }
+  function renderNet() {
+    var q = $('q').value.trim().toLowerCase();
+    var list = INV.filter(function (t) {
+      var net = isNet(t);
+      if (filter === 'stay' && net) return false;
+      if (filter === 'net' && !net) return false;
+      if (!q) return true;
+      var hay = (t.name + ' ' + (t.feature || '') + ' ' + (t.hosts || []).join(' ') + ' ' + (net ? 'internet' : 'stays on device')).toLowerCase();
+      return hay.indexOf(q) > -1;
+    }).sort(function (a, b) { return (isNet(b) - isNet(a)) || a.name.localeCompare(b.name); });
+    $('netCount').textContent = list.length + ' of ' + INV.length + ' shown';
+    $('netRows').innerHTML = list.length ? list.map(function (t) {
+      if (!isNet(t)) return '<li class="row" data-kind="stay"><div class="h"><b>' + esc(t.name) + '</b><span class="pill p-stay">Stays on device</span></div></li>';
+      var hosts = t.hosts && t.hosts.length ? '<br>' + t.hosts.map(function (h) { return '<code>' + esc(h) + '</code>'; }).join(' ') : '';
+      return '<li class="row" data-kind="net"><div class="h"><b>' + esc(t.name) + '</b><span class="pill p-net">Uses internet</span></div><p class="d">Uses internet when you use: ' + esc(t.feature) + '.' + hosts + '</p></li>';
+    }).join('') : '<li class="empty">No tools match.</li>';
+  }
+  function setupNet() {
+    $('filters').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-f]'); if (!b) return;
+      filter = b.getAttribute('data-f');
+      [].forEach.call($('filters').querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      renderNet();
+    });
+    $('q').addEventListener('input', renderNet);
+    renderNet();
+  }
+
+  /* ---------- C. Stored data ---------- */
+  function fmt(n) {
+    if (n == null || isNaN(n)) return 'Unknown';
+    var u = ['B', 'KB', 'MB', 'GB', 'TB'], i = 0; while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+    return (i ? n.toFixed(n < 10 ? 1 : 0) : Math.round(n)) + ' ' + u[i];
+  }
+  function stat(v, l) { return '<div class="stat"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>'; }
+  function lsInfo() {
+    var r = { ok: false, total: 0, enc: 0, plain: 0, mode: 'Unknown' };
+    try {
+      var ls = window.localStorage, n = ls.length; r.ok = true; r.total = n;
+      for (var i = 0; i < n; i++) { var v = ls.getItem(ls.key(i)); if (typeof v === 'string' && v.indexOf('hs1:') === 0) r.enc++; else r.plain++; }
+      var m = null, d = null;
+      try { m = JSON.parse(ls.getItem('hs2meta')); } catch (e) { /* none */ }
+      try { d = JSON.parse(ls.getItem('hs2dev')); } catch (e) { /* none */ }
+      if (m && m.v === 2 && m.salt && m.iv && m.wrapped) r.mode = 'Password';
+      else if (d && d.v === 1 && d.iv && d.data) r.mode = 'No password';
+      else r.mode = 'Not set up yet';
+    } catch (e) { /* storage blocked */ }
+    return r;
+  }
+  function renderStored() {
+    var ls = lsInfo(), out = [];
+    out.push(stat(ls.mode, 'Protection mode'));
+    out.push(stat(ls.ok ? String(ls.enc) : 'Unknown', 'Encrypted entries (hs1:)'));
+    out.push(stat(ls.ok ? String(ls.plain) : 'Unknown', 'Plain entries'));
+    $('stats').innerHTML = out.join('') + '<div class="stat" id="stUse"><b>…</b><span>Storage used</span></div><div class="stat" id="stIdb"><b>…</b><span>IndexedDB databases</span></div>';
+    $('idbNote').textContent = 'Encrypted entries hold private tool data (AES-256-GCM, see the privacy page). Plain entries are settings, library lists and similar. Password mode means a password unlocks your data key; No password means this device holds the key.';
+    try {
+      if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) {
+        $('stUse').innerHTML = '<b>' + esc(fmt(e.usage)) + '</b><span>Storage used of ' + esc(fmt(e.quota)) + ' available (estimate)</span>';
+      }, function () { $('stUse').firstChild.textContent = 'Unknown'; }); else $('stUse').firstChild.textContent = 'Unknown';
+    } catch (e) { $('stUse').firstChild.textContent = 'Unknown'; }
+    try {
+      if (window.indexedDB && indexedDB.databases) indexedDB.databases().then(function (l) {
+        var names = l.map(function (d) { return d.name; }).filter(Boolean);
+        $('stIdb').innerHTML = '<b>' + names.length + '</b><span>IndexedDB databases' + (names.length ? ': ' + esc(names.join(', ')) : '') + '</span>';
+      }, function () { $('stIdb').firstChild.textContent = 'Unknown'; }); else $('stIdb').innerHTML = '<b>Unknown</b><span>This browser cannot list IndexedDB databases</span>';
+    } catch (e) { $('stIdb').firstChild.textContent = 'Unknown'; }
+  }
+
+  /* ---------- D. Controls ---------- */
+  var ovYes = null;
+  function ask(title, text, yesLabel, onYes) {
+    $('ovT').textContent = title; $('ovP').textContent = text; $('ovYes').textContent = yesLabel;
+    ovYes = onYes; $('ov').hidden = false; $('ovNo').focus();
+  }
+  function closeOv() { $('ov').hidden = true; ovYes = null; $('wipeBtn').focus(); }
+  function wipe() {
+    var jobs = [], st = $('wipeStatus');
+    st.textContent = 'Deleting…';
+    try { localStorage.clear(); } catch (e) { /* ignore */ }
+    try { sessionStorage.clear(); } catch (e) { /* ignore */ }
+    if (window.indexedDB && indexedDB.databases) {
+      jobs.push(indexedDB.databases().then(function (l) {
+        return Promise.all(l.map(function (d) { return new Promise(function (res) { var r = indexedDB.deleteDatabase(d.name); r.onsuccess = r.onerror = r.onblocked = function () { res(); }; }); }));
+      }).catch(function () {}));
+    }
+    if (window.caches) jobs.push(caches.keys().then(function (k) { return Promise.all(k.map(function (n) { return caches.delete(n); })); }).catch(function () {}));
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }).catch(function () {}));
+    Promise.all(jobs).then(function () { st.textContent = 'Done. Reloading…'; setTimeout(function () { location.reload(); }, 400); });
+  }
+  function setupControls() {
+    $('wipeBtn').addEventListener('click', function () {
+      ask('Delete all HeyTools data? (1 of 2)', 'This removes notes, to-dos, habits, expenses, alarms, saved recordings kept inside HeyTools, and every setting on this device.', 'Continue', function () {
+        ask('Last check (2 of 2)', 'Really delete everything? This cannot be undone.', 'Delete everything', function () { $('ov').hidden = true; ovYes = null; wipe(); });
+      });
+    });
+    $('ovNo').addEventListener('click', closeOv);
+    $('ovYes').addEventListener('click', function () { if (ovYes) ovYes(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('ov').hidden) closeOv(); });
+
+    var KEY = 'heytools.track.consent', box = $('trackBox');
+    function show(on) { box.checked = on; box.setAttribute('aria-checked', on ? 'true' : 'false'); $('trackLbl').textContent = on ? 'On: counts are shared' : 'Off: nothing is sent'; }
+    var on = false, canStore = true;
+    try { on = localStorage.getItem(KEY) === 'yes'; } catch (e) { canStore = false; }
+    show(on);
+    if (!canStore) { box.disabled = true; $('trackStatus').textContent = 'This browser blocks storage, so the choice cannot be saved. The counter stays off.'; }
+    box.addEventListener('change', function () {
+      try { localStorage.setItem(KEY, box.checked ? 'yes' : 'no'); show(box.checked); $('trackStatus').textContent = box.checked ? 'Saved. Counting is on.' : 'Saved. Counting is off.'; }
+      catch (e) { show(false); $('trackStatus').textContent = 'Could not save the choice. Counting stays off.'; }
+    });
+  }
+
+  renderPerms(); setupNet(); renderStored(); setupControls();
+})();
+</script>
+</body>
+</html>
