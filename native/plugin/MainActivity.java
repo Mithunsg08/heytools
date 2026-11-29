@@ -46,6 +46,7 @@ public class MainActivity extends BridgeActivity {
     setIntent(intent);
     dispatchMediaAction(intent);
     dispatchAlarmOpen(intent);
+    dispatchToolOpen(intent);
   }
 
   private void runWhenHeyToolsReady(final String javascript) {
@@ -84,6 +85,14 @@ public class MainActivity extends BridgeActivity {
   private void dispatchAlarmOpen(final Intent intent) {
     if (intent == null || !"com.heytools.ALARM_OPEN".equals(intent.getAction())) return;
     runWhenHeyToolsReady("location.hash='#/alarm-clock'");
+  }
+
+  /** The home-screen widget asks to open one tool. Only plain tool ids are accepted. */
+  private void dispatchToolOpen(final Intent intent) {
+    if (intent == null || !HeyToolsWidget.ACTION_OPEN_TOOL.equals(intent.getAction())) return;
+    String id = intent.getStringExtra(HeyToolsWidget.EXTRA_TOOL);
+    if (id == null || !id.matches("[a-z0-9-]{1,40}")) return;
+    runWhenHeyToolsReady("location.hash='#/" + id + "'");
   }
 
   private void dispatchMediaAction(final Intent intent) {
@@ -143,5 +152,6 @@ public class MainActivity extends BridgeActivity {
 
     dispatchMediaAction(getIntent());
     dispatchAlarmOpen(getIntent());
+    dispatchToolOpen(getIntent());
   }
 }
