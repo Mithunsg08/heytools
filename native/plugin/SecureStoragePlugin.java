@@ -71,10 +71,10 @@ public final class SecureStoragePlugin extends Plugin {
         call.reject("Secure record is too large; use encrypted file storage");
         return;
       }
-      byte[] nonce = new byte[NONCE_BYTES];
-      new SecureRandom().nextBytes(nonce);
       Cipher cipher = Cipher.getInstance(TRANSFORMATION);
-      cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey(), new GCMParameterSpec(TAG_BITS, nonce));
+      /* The Keystore must pick the nonce itself (keys require randomized encryption); a caller-supplied nonce throws InvalidAlgorithmParameterException */
+      cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey());
+      byte[] nonce = cipher.getIV();
       cipher.updateAAD(aad(recordKey));
       byte[] encrypted = cipher.doFinal(input);
       JSObject result = new JSObject();

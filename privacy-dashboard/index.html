@@ -232,16 +232,45 @@ dialog,.dlg{border:0}
   function renderPerms() {
     var grid = $('permGrid');
     grid.innerHTML = PERMS.map(function (p) {
-      return '<div class="card" data-perm="' + p.id + '"><h3>' + esc(p.label) + '<span class="pill p-unknown" data-pill>Checking</span></h3><p><b>Used for:</b> ' + esc(p.use) + '</p></div>';
+      return '<div class="card" data-perm="' + p.id + '"><h3>' + esc(p.label) + '<span class="pill p-unknown" data-pill>Checking</span></h3><p><b>Used for:</b> ' + esc(p.use) + '</p><p><button class="btn-allow" type="button" data-allow="' + p.id + '" style="margin-top:8px;padding:9px 14px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer" hidden></button></p></div>';
     }).join('');
     PERMS.forEach(function (p) {
       Promise.all(p.q.map(queryOne)).then(function (arr) { return fallbackState(p, combine(arr)); }).then(function (st) {
         var pill = grid.querySelector('[data-perm="' + p.id + '"] [data-pill]');
         pill.className = 'pill p-' + st; pill.textContent = LABEL[st];
         pill.parentNode.parentNode.setAttribute('data-state', st);
+        var ab = grid.querySelector('[data-allow="' + p.id + '"]');
+        if (ab && st !== 'granted' && ALLOWABLE[p.id]) { ab.hidden = false; ab.textContent = st === 'denied' ? 'Open phone settings' : 'Allow'; ab.setAttribute('data-st', st); }
       });
     });
   }
+  /* Ask for a permission from here, or open the phone's own settings page when it was denied before */
+  var ALLOWABLE = { camera: 1, microphone: 1, location: 1, notifications: 1 };
+  function hostApp() { try { return window.parent !== window ? window.parent : window; } catch (e) { return window; } }
+  function openPhoneSettings() {
+    var h = hostApp(), done = false;
+    try { var P = (h.Capacitor && h.Capacitor.Plugins) || {}; if (P.ChargeGuard && P.ChargeGuard.openAppSettings) { P.ChargeGuard.openAppSettings(); done = true; } } catch (e) {}
+    try { if (!done && h.HeyNotify && h.HeyNotify.openNotificationSettings) { h.HeyNotify.openNotificationSettings(); done = true; } } catch (e) {}
+    if (!done) alert('Open your phone Settings, then Apps, HeyTools, Permissions, and allow it there.');
+  }
+  function requestPerm(id) {
+    var h = hostApp();
+    if (id === 'notifications') {
+      if (h.HeyNotify && h.HeyNotify.requestPermission) return h.HeyNotify.requestPermission();
+      if (typeof Notification !== 'undefined') return Notification.requestPermission();
+      return Promise.resolve();
+    }
+    if (id === 'location') return new Promise(function (r) { if (!navigator.geolocation) return r(); navigator.geolocation.getCurrentPosition(function () { r(); }, function () { r(); }); });
+    var c = id === 'camera' ? { video: true } : { audio: true };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve();
+    return navigator.mediaDevices.getUserMedia(c).then(function (st) { st.getTracks().forEach(function (t) { t.stop(); }); }, function () {});
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-allow]'); if (!b) return;
+    if (b.getAttribute('data-st') === 'denied') { openPhoneSettings(); return; }
+    Promise.resolve(requestPerm(b.getAttribute('data-allow'))).then(function () { setTimeout(renderPerms, 400); });
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && $('permGrid') && $('permGrid').children.length) renderPerms(); });
 
   /* ---------- B. Where your data goes ---------- */
   var INV = JSON.parse($('inventory').textContent).tools;

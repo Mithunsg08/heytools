@@ -253,6 +253,7 @@
       (setup ? '<div class="hs-f"><input id="hs-pw2" type="password" placeholder="Repeat password" autocomplete="new-password"></div><div id="hs-warn">⚠ There is no password reset. If you forget it, your encrypted data cannot be opened by anyone, including us.</div>' : '') +
       '<div id="hs-err" role="alert"></div><button id="hs-go" type="submit">' + (setup ? 'Create password' : 'Unlock') + '</button></form>' +
       (setup ? '<button id="hs-nopw" type="button" style="display:block;width:100%;margin:12px 0 0;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#e7e3ff;font-size:14px;font-weight:600">Use no password</button><p style="margin:8px 0 0;font-size:12px;color:#aaa5cf">Still encrypted. The key stays on this device and opens automatically. Anyone who can use your unlocked phone can see the data. You can add a password later in Settings.</p>' : '') +
+      (setup && root.__heyRestoreFresh ? '<button id="hs-restore" type="button" style="display:block;width:100%;margin:12px 0 0;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#e7e3ff;font-size:14px;font-weight:600">Restore from a backup</button><input id="hs-rfile" type="file" accept="application/json,.json,.htbackup,application/octet-stream" hidden><p style="margin:8px 0 0;font-size:12px;color:#aaa5cf">Reinstalled? Choose your backup file and enter its password. That password becomes your password again.</p>' : '') +
       (setup ? '' : '<button id="hs-forgot" type="button">Forgot password?</button>') + '</div>';
     d.body.appendChild(el);
     var pw = el.querySelector('#hs-pw'), pw2 = el.querySelector('#hs-pw2'), err = el.querySelector('#hs-err'), go = el.querySelector('#hs-go');
@@ -273,6 +274,32 @@
       np.disabled = true;
       HS.setupDevice().then(function () { pw.value = ''; if (pw2) pw2.value = ''; el.remove(); done(); }, function (e) { np.disabled = false; say(e && e.message || 'Could not turn on encryption'); });
     };
+    var rb = el.querySelector('#hs-restore'), rf = el.querySelector('#hs-rfile');
+    if (rb && rf) {
+      rb.onclick = function () { say(''); rf.click(); };
+      rf.onchange = function () {
+        var f = rf.files && rf.files[0]; rf.value = ''; if (!f) return;
+        if (f.size > 32 * 1024 * 1024) return say('That file is too large to be a HeyTools backup');
+        var fr = new root.FileReader();
+        fr.onerror = function () { say('Could not read that file'); };
+        fr.onload = function () {
+          var text = String(fr.result), bp = root.prompt('Enter the password of this backup.'); if (bp === null) return;
+          rb.disabled = true; say('Checking the backup…');
+          root.HeyBackup.open(text, bp).then(function () {
+            var np2 = bp;
+            if (bp.length < MIN_PW) { np2 = root.prompt('Choose a new password for this device (at least ' + MIN_PW + ' characters).'); if (np2 === null) throw new Error('Cancelled'); }
+            return HS.setup(np2);
+          }).then(function () { say('Restoring…'); return root.__heyRestoreFresh(text, bp); })
+            .then(function () { el.remove(); done(); root.setTimeout(function () { root.location.reload(); }, 50); },
+              function (e) {
+                var m = e && e.message || 'Restore failed';
+                if (HS.isUnlocked()) { el.remove(); done(); root.alert('The password is set, but the backup could not be restored: ' + m + '\nYou can try again from Settings > Restore from backup.'); return; }
+                rb.disabled = false; say(m);
+              });
+        };
+        fr.readAsText(f);
+      };
+    }
     var qk = el.querySelector('#hs-quick'), typing = false, quickBusy = false;
     /* typing a password means the person chose the password: never show the fingerprint prompt after that */
     ['input', 'keydown', 'pointerdown'].forEach(function (ev) { pw.addEventListener(ev, function () { typing = true; }); });

@@ -3,6 +3,11 @@
 Format: newest first. Each release lists what changed for users. Build number = GitHub Actions run number shown in Settings.
 
 ## Unreleased
+- Fixed "Could not encrypt this record": the Keystore plugin now lets Android choose the nonce (fingerprint unlock and device-key encryption work).
+- Restore: device-key and fingerprint entries (hs2*) are never written to or restored from a backup; failure message now includes the cause.
+- Reinstall: "Restore from a backup" on the first screen restores data and reuses the backup password.
+- Settings: "Turn on encryption" when none is on. Onboarding asks two questions and arranges tools; Anti-Theft Guard no longer pinned; NEW labels and music log removed; default theme follows the system.
+- Privacy Dashboard: Allow / Open phone settings buttons. Download page explains the browser "may be harmful" warning.
 - "Use no password": warns first, and if the phone Keystore refuses the key it falls back to the app's WebCrypto key instead of stopping with an error.
 - Accessibility pass (axe-core): contrast, labels, focus outlines, landmarks; see ACCESSIBILITY.md.
 - Design system `hey-ui.css` (shared dialog, empty, error and loading states), used first in Focus Timer and Password Generator.

@@ -34,8 +34,9 @@
   function get(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
 
-  var PREFS = Object.assign({ theme: 'light', layout: 'grid', density: 'comfortable', desc: true, text: false, resume: true }, get('heytools.prefs.v2', {}));
-  if (PREFS.theme !== 'auto' && !themeById[PREFS.theme]) PREFS.theme = 'light';
+  var PREFS = Object.assign({ theme: 'auto', layout: 'grid', density: 'comfortable', desc: true, text: false, resume: true }, get('heytools.prefs.v2', {}));
+  if (!PREFS.themeAutoV1) { PREFS.theme = 'auto'; PREFS.themeAutoV1 = 1; put('heytools.prefs.v2', PREFS); }   /* once: follow the system theme */
+  if (PREFS.theme !== 'auto' && !themeById[PREFS.theme]) PREFS.theme = 'auto';
   var LAYOUT = get('heytools.layout.v1', { order: [], hidden: [] });
   var RECENT = get('heytools.recent.v1', []);
   function normalizeLayout() {
@@ -47,14 +48,21 @@
     LAYOUT.pinned = (LAYOUT.pinned || []).filter(function (id, i, a) { return byId[id] && a.indexOf(id) === i; }).slice(0, 8);
   }
   normalizeLayout();
-  /* once: put the Anti-Theft Guard first in the list and pinned at the top, where it is one tap away */
-  if (byId['charge-guard'] && !LAYOUT.guardFirst) {
-    LAYOUT.order = ['charge-guard'].concat(LAYOUT.order.filter(function (id) { return id !== 'charge-guard'; }));
-    LAYOUT.pinned = ['charge-guard'].concat((LAYOUT.pinned || []).filter(function (id) { return id !== 'charge-guard'; })).slice(0, 8);
-    LAYOUT.hidden = (LAYOUT.hidden || []).filter(function (id) { return id !== 'charge-guard'; });
-    LAYOUT.guardFirst = 1; put('heytools.layout.v1', LAYOUT);
+  /* once: Anti-Theft Guard is no longer pinned by default (it was before) */
+  if (!LAYOUT.guardUnpinned) {
+    LAYOUT.pinned = (LAYOUT.pinned || []).filter(function (id) { return id !== 'charge-guard'; });
+    LAYOUT.guardUnpinned = 1; put('heytools.layout.v1', LAYOUT);
   }
   RECENT = RECENT.filter(function (r) { return r && byId[r.id]; }).slice(0, 12);
+  /* first-run answers: put the matching tools first and pin the top few */
+  function arrangeFor(ids) {
+    ids = ids.filter(function (id) { return byId[id] && !byId[id].appOnly || (byId[id] && NATIVE.isNative); });
+    LAYOUT.order = ids.concat(LAYOUT.order.filter(function (id) { return ids.indexOf(id) < 0; }));
+    LAYOUT.hidden = (LAYOUT.hidden || []).filter(function (id) { return ids.indexOf(id) < 0; });
+    LAYOUT.pinned = ids.slice(0, 6);
+    put('heytools.layout.v1', LAYOUT);
+    if (typeof render === 'function') render();
+  }
   function saveLayout() { put('heytools.layout.v1', LAYOUT); }
   function savePrefs() { put('heytools.prefs.v2', PREFS); }
   function isHidden(id) { return LAYOUT.hidden.indexOf(id) !== -1; }
@@ -252,7 +260,6 @@
   }
   function card(t) {
     var nameEl = el('span', { 'class': 'name', text: t.name });
-    if (t.isNew) nameEl.appendChild(el('span', { 'class': 'new', text: 'NEW' }));
     var main = el('a', linkAttrs(t, 'tool-main'), [ico(t), el('span', { 'class': 'meta' }, [nameEl, el('span', { 'class': 'desc', text: t.desc })])]);
     var status = el('div', { 'class': 'status' }, [el('span', { 'class': 'st ' + t.net }, [el('i', { 'class': 'dot ' + t.net }), document.createTextNode(NET[t.net])])]);
     if (t.external) { status.appendChild(el('span', { 'class': 'sep', text: '·' })); status.appendChild(el('span', { 'class': 'saved', text: 'Opens its own site' })); }
@@ -1054,6 +1061,13 @@
       return window.HeySecure.isSecureKey(k) ? window.HeySecure.remove(k) : Promise.resolve();
     }
   };
+  /* used by the first-run screen: restore everything from a backup file on a fresh install */
+  window.__heyRestoreFresh = function (text, pw) {
+    return HB.open(text, pw).then(function (o) {
+      var ids = HB.preview(o).groups.map(function (g) { return g.id; });
+      return HB.restore(o, backupStore, { mode: 'replace', groups: ids });
+    });
+  };
   function saveTextFile(name, text, mime) {
     mime = mime || 'application/json';
     var b64 = btoa(unescape(encodeURIComponent(text)));
@@ -1411,7 +1425,7 @@
   });
 
   /* first-run welcome lives in onboarding.js (3 short screens, skippable, shown once) */
-  if (window.HeyOnboarding) HeyOnboarding.start({ skipIf: !!(location.hash || '').replace(/^#\/?/, ''), openSettings: openSheet });
+  if (window.HeyOnboarding) HeyOnboarding.start({ arrange: arrangeFor, skipIf: !!(location.hash || '').replace(/^#\/?/, ''), openSettings: openSheet });
 
   window.addEventListener('hashchange', route);
   applyPrefs(); syncFilterButtons(); checkSaved(); resumeLast(); route();
@@ -1436,12 +1450,13 @@
   function modeUI() {
     var HS = window.HeySecure, m = HS.mode(), pw = $('pwBtn'), mb = $('modeBtn'), qr = $('quickRow'), qb = $('optQuick');
     if (pw) pw.hidden = m !== 'password';
-    if (mb) { mb.hidden = !m; mb.textContent = m === 'device' ? 'Set a password' : 'Use no password'; }
+    if (mb) { mb.hidden = false; mb.textContent = !m ? 'Turn on encryption' : m === 'device' ? 'Set a password' : 'Use no password'; }
     if (qr && HS.canQuick && HS.canQuick()) { qr.hidden = m !== 'password'; if (qb) qb.checked = HS.quickReady(); }
   }
   if ($('modeBtn')) $('modeBtn').addEventListener('click', function () {
     var HS = window.HeySecure;
     HS.ensureUnlocked().then(function () {
+      if (!HS.mode()) { modeUI(); return; }
       if (HS.mode() === 'device') {
         var n = prompt('Choose a password (at least ' + HS.MIN_PASSWORD + ' characters). If you forget it, your data cannot be recovered.'); if (n === null) return;
         if (n !== prompt('Enter the password again.')) { toast('Passwords do not match. Nothing changed.'); return; }
@@ -1453,6 +1468,7 @@
     });
   });
   window.HeySecure.ensureUnlocked().then(modeUI, function () {});
+  modeUI();
 
   /* ---------- app lock: the phone's own screen lock (fingerprint, face, PIN, pattern) ---------- */
   (function () {

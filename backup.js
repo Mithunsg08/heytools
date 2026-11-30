@@ -7,7 +7,7 @@
   var ENV_APP = 'heytools-encrypted-backup', AAD = 'heytools-backup-v1', AAD_KC = 'heytools-backup-kc-v1';
   var KEY_OK = /^[A-Za-z0-9_.:\-]{1,120}$/, MAX_VALUE = 1500000, MAX_TOTAL = 6000000, MAX_KEYS = 600;
   /* Never written to a backup file or restored from one: login tokens, install ids and notification plumbing. */
-  var SKIP = /^(hs1:|hs2meta|heytools\.(update|notif|perm|iid|last|pending|track|onboarded)|mp_sp|mp_sp_cid|mp_ver|__probe)/;
+  var SKIP = /^(hs1:|hs2|heytools\.(update|notif|perm|iid|last|pending|track|onboarded)|mp_sp|mp_sp_cid|mp_ver|__probe)/;
   var GROUPS = [
     { id: 'notes', label: 'Notes, to-dos and text', re: /^(notes-and-todo:|heytools\.markdown|md-|wc-)/ },
     { id: 'money', label: 'Expenses and split bills', re: /^heytools\.(expenses|split)/ },
@@ -198,7 +198,7 @@
           return Promise.resolve(prev === undefined || prev === null ? adapter.remove(k) : adapter.write(k, prev));
         }).then(null, function () { failedBack++; });
       }, Promise.resolve()).then(function () {
-        var out = err('rollback', failedBack ? 'Restore failed and ' + failedBack + ' items could not be put back. Restore again or contact support.' : 'Restore failed, so your data was put back exactly as it was.');
+        var out = err('rollback', failedBack ? 'Restore failed and ' + failedBack + ' items could not be put back. Restore again or contact support.' : 'Restore failed' + (e && e.message ? ' (' + String(e.message).slice(0, 120) + ')' : '') + ', so your data was put back exactly as it was.');
         out.rolledBack = !failedBack; out.cause = e; throw out;
       });
     });

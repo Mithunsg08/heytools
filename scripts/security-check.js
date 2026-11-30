@@ -43,7 +43,7 @@ else fail('Encrypted backup implementation or authenticated encryption parameter
 if (backupSrc.includes("heytools-encrypted-backup") &&
     appSource.includes("This is an older, unencrypted backup")) pass('Encrypted backups are recognized and legacy plaintext restores require warning confirmation');
 else fail('Encrypted backup restore or legacy plaintext warning is missing');
-if (backupSrc.includes("!SKIP.test(k)") && backupSrc.includes("hs1:|hs2meta")) pass('Backup restore filters reserved credential and internal keys');
+if (backupSrc.includes("!SKIP.test(k)") && backupSrc.includes("hs1:|hs2")) pass('Backup restore filters reserved credential and internal keys');
 else fail('Backup restore reserved-key filtering needs review');
 
 const appHtml = read('app/index.html');
