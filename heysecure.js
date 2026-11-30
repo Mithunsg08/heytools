@@ -143,15 +143,20 @@
       return subtle().decrypt({ name: 'AES-GCM', iv: unb64(m.iv), additionalData: te.encode(AADW) }, kek, unb64(m.wrapped));
     }).then(function (raw) { return raw; }, function () { throw new Error('Wrong password'); });
   }
+  /* Keep the data key with the phone's Keystore; if that refuses (some phones do), use the WebCrypto key instead and remember which one. */
   function deviceSeal(raw) {
     return waitLegacy().then(function (b) {
       if (!b) throw new Error('This device cannot keep an encryption key');
-      return b.encrypt(DEVCTX, b64(raw));
+      return b.encrypt(DEVCTX, b64(raw)).then(function (env) { return env; }, function (err) {
+        if (b === webBackend || !webBackend.available()) throw err;
+        return webBackend.encrypt(DEVCTX, b64(raw)).then(function (env) { env.be = 'web'; return env; });
+      });
     });
   }
   function deviceOpen() {
     var env = readDev(); if (!env) return Promise.reject(new Error('No device key'));
     return waitLegacy().then(function (b) {
+      if (env.be === 'web') b = webBackend.available() ? webBackend : null;
       if (!b) throw new Error('This device cannot unlock the data');
       return b.decrypt(DEVCTX, env);
     }).then(function (t) { return unb64(t); });
@@ -263,7 +268,9 @@
     };
     var np = el.querySelector('#hs-nopw');
     if (np) np.onclick = function () {
-      np.disabled = true; say('');
+      say('');
+      if (!root.confirm('Continue without a password?\n\nYour data is still encrypted, but the key is kept on this phone and opens automatically. Anyone who can use your unlocked phone can see it. You can add a password later in Settings.')) return;
+      np.disabled = true;
       HS.setupDevice().then(function () { pw.value = ''; if (pw2) pw2.value = ''; el.remove(); done(); }, function (e) { np.disabled = false; say(e && e.message || 'Could not turn on encryption'); });
     };
     var qk = el.querySelector('#hs-quick'), typing = false, quickBusy = false;

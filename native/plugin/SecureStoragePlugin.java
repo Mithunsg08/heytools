@@ -84,7 +84,7 @@ public final class SecureStoragePlugin extends Plugin {
       result.put("data", Base64.encodeToString(encrypted, Base64.NO_WRAP));
       call.resolve(result);
     } catch (Exception error) {
-      call.reject("Could not encrypt this record", error);
+      call.reject("Could not encrypt this record (" + error.getClass().getSimpleName() + ")", error);
     }
   }
 

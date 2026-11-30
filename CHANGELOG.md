@@ -3,6 +3,7 @@
 Format: newest first. Each release lists what changed for users. Build number = GitHub Actions run number shown in Settings.
 
 ## Unreleased
+- "Use no password": warns first, and if the phone Keystore refuses the key it falls back to the app's WebCrypto key instead of stopping with an error.
 - Accessibility pass (axe-core): contrast, labels, focus outlines, landmarks; see ACCESSIBILITY.md.
 - Design system `hey-ui.css` (shared dialog, empty, error and loading states), used first in Focus Timer and Password Generator.
 - First-run welcome moved to `app/onboarding.js`.
