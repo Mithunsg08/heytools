@@ -16,7 +16,7 @@
 <style>
 @font-face{font-family:"Inter";src:url("../app/fonts/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{--bg:#F5F5F7;--panel:#FFFFFF;--panel2:#F2F2F4;--ink:#1D1D1F;--muted:#6E6E73;--line:#E5E5EA;--accent:#0071E3;--accent-ink:#FFFFFF;--ok:#1F9D55;--bad:#D93025;--warn:#B7791F;--r:18px;--blue:var(--accent);--signal:#FFC93C}
-@media (prefers-color-scheme:dark){:root:not([style*="--bg"]){--bg:#000;--panel:#1C1C1E;--panel2:#2C2C2E;--ink:#F5F5F7;--muted:#98989D;--line:#2C2C2E;--accent:#0A84FF;--ok:#32D74B;--bad:#FF453A;--warn:#FFD60A}}
+@media (prefers-color-scheme:dark){:root:not([style*="--bg"]){--bg:#000;--panel:#1C1C1E;--panel2:#2C2C2E;--ink:#F5F5F7;--muted:#98989D;--line:#2C2C2E;--accent:#0A84FF;--accent-ink:#000;--ok:#32D74B;--bad:#FF453A;--warn:#FFD60A}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -63,6 +63,7 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .tot{font-size:2.2rem;font-weight:800}.bar{height:12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ok)}.bar i.over{background:var(--bad)}ul.list{list-style:none;margin:0;padding:0}ul.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}ul.list li:last-child{border:0}.amt{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}.cat{font-size:1.3rem}.sub{color:var(--muted);font-size:.85rem}.cb{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}.cb .bar{margin:0;height:10px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style>
 <script src="../install-prompt.js" defer></script>
 <script src="../heynotify.js"></script>
@@ -78,7 +79,7 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <meta name="twitter:image" content="https://mithunsg08.github.io/heytools/og/expense-tracker.jpg"><style id="hey-a11y">@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <h1>Expense Tracker</h1>
 <p class="lead">Log what you spend, see it by category and stay inside your monthly budget.</p>
 <div class="card"><div class="row" style="margin:0;justify-content:space-between"><div><div class="sub" id="mlabel">This month</div><div class="tot" id="tot">0</div></div><div><label for="month" style="margin:0">Month</label><input id="month" type="month"></div></div>
@@ -96,7 +97,7 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <h2>A simple private expense tracker</h2><p>Add each purchase in a few taps, group spending by category and compare it with a monthly budget. Everything is stored on your device, so it works offline and nothing is uploaded.</p>
 </section>
 <footer>Part of <a href="../" style="color:inherit">HeyTools</a>. Your data stays on this device.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center;opacity:.85"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../habit-tracker/">Habit Tracker</a> · <a href="../focus-timer/">Focus Timer</a> · <a href="../alarm-clock/">Alarm Clock</a> · <a href="../notes-to-do-list/">Notes &amp; To Do</a> · <a href="../world-clock/">World Clock &amp; Stopwatch</a> · <a href="../countdown-timers/">Timers</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<nav class="hey-related" aria-label="More HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a style="color:inherit;text-decoration:underline" href="../habit-tracker/">Habit Tracker</a> · <a style="color:inherit;text-decoration:underline" href="../focus-timer/">Focus Timer</a> · <a style="color:inherit;text-decoration:underline" href="../alarm-clock/">Alarm Clock</a> · <a style="color:inherit;text-decoration:underline" href="../notes-to-do-list/">Notes &amp; To Do</a> · <a style="color:inherit;text-decoration:underline" href="../world-clock/">World Clock &amp; Stopwatch</a> · <a style="color:inherit;text-decoration:underline" href="../countdown-timers/">Timers</a></p><p style="margin:8px 0 0"><a style="color:inherit;text-decoration:underline" href="../">All tools</a> · <a style="color:inherit;text-decoration:underline" href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

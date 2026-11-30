@@ -18,6 +18,7 @@
 <meta name="twitter:description" content="Free advanced password generator. Create strong random passwords, memorable passphrases and PINs with custom length, symbols and entropy score. Runs in your browser – nothing is sent or stored.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%235b3df5'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='monospace' font-weight='700'%3E*%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../hey-ui.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebApplication","name":"Password Generator","url":"https://mithunsg08.github.io/heytools/password-generator/","applicationCategory":"SecurityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Generate strong random passwords, passphrases and PINs in your browser with entropy and crack-time estimates."},
@@ -194,7 +195,7 @@ footer{margin:72px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid 
 </section>
 
 <footer>Free online password generator. Generated passwords exist only in this page and disappear when you close or refresh it.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center;opacity:.85"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../calculator/">Calculator Suite</a> · <a href="../scientific-calculator/">Scientific Calculator</a> · <a href="../unit-converter/">Unit Converter</a> · <a href="../word-counter/">Word Counter</a> · <a href="../qr-scanner/">QR &amp; Barcode Scanner</a> · <a href="../compass/">Compass</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<nav class="hey-related" aria-label="More HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a style="color:inherit;text-decoration:underline" href="../calculator/">Calculator Suite</a> · <a style="color:inherit;text-decoration:underline" href="../scientific-calculator/">Scientific Calculator</a> · <a style="color:inherit;text-decoration:underline" href="../unit-converter/">Unit Converter</a> · <a style="color:inherit;text-decoration:underline" href="../word-counter/">Word Counter</a> · <a style="color:inherit;text-decoration:underline" href="../qr-scanner/">QR &amp; Barcode Scanner</a> · <a style="color:inherit;text-decoration:underline" href="../compass/">Compass</a></p><p style="margin:8px 0 0"><a style="color:inherit;text-decoration:underline" href="../">All tools</a> · <a style="color:inherit;text-decoration:underline" href="../privacy/">Privacy</a></p></nav>
 
 
 </main>
@@ -257,10 +258,23 @@ function run(){
   if(n>1){bk.classList.remove("hidden");$("#list").innerHTML=cur.map(function(p,i){return'<li><span>'+paint(p)+'</span><button class="ghost" data-i="'+i+'" type="button">Copy</button></li>'}).join("")}else bk.classList.add("hidden");
 }
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.id);toast.id=setTimeout(function(){t.classList.remove("on")},1600)}
+function copyFailed(t){
+  var sc=document.createElement("div");sc.className="hey-dialog-scrim";
+  var d=document.createElement("div");d.className="hey-dialog";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");
+  var h=document.createElement("h2");h.className="hey-dialog__title";h.textContent="Could not copy";
+  var p=document.createElement("p");p.className="hey-dialog__body";p.textContent="Your browser blocked copying. Select the text below and copy it by hand.";
+  var i=document.createElement("input");i.className="hey-input";i.readOnly=true;i.value=t;i.setAttribute("aria-label","Generated password");
+  var a=document.createElement("div");a.className="hey-dialog__actions";a.style.marginTop="16px";
+  var b=document.createElement("button");b.type="button";b.className="hey-btn hey-btn--primary";b.textContent="Close";
+  function end(){sc.remove();document.removeEventListener("keydown",kd,true)}
+  function kd(e){if(e.key==="Escape")end()}
+  b.onclick=end;a.appendChild(b);d.appendChild(h);d.appendChild(p);d.appendChild(i);d.appendChild(a);sc.appendChild(d);document.body.appendChild(sc);
+  document.addEventListener("keydown",kd,true);i.focus();i.select();
+}
 function copy(t){
   function ok(){toast("Copied to clipboard")}
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,fb);else fb();
-  function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Copy failed")}a.remove()}
+  function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){copyFailed(t)}a.remove()}
 }
 function setMode(m){
   S.mode=m;var c=cfg[m],r=$("#len");

@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://mithunsg08.github.io/heytools/privacy/">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-:root{--bg:#fff;--panel:#f5f5f7;--ink:#000;--muted:#515154;--line:#d2d2d7;--accent:#0071e3;--ok:#248a3d}
+:root{--bg:#fff;--panel:#f5f5f7;--ink:#000;--muted:#515154;--line:#d2d2d7;--accent:#0066cc;--ok:#248a3d}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{max-width:820px;margin:0 auto;padding:28px 18px 56px}
@@ -65,7 +65,7 @@ small,.muted{color:var(--muted)}
 
   <h2 id="online">2. Information sent only when you use an online feature</h2>
   <p>Nothing here is sent in the background. A request is made only when you open or use that feature. The service receives what it needs to answer (the search words, link, coordinates or file request), plus what any website receives: your IP address, your browser or app type and the time. Those services have their own privacy policies, and HeyTools does not control them.</p>
-  <div class="table-wrap"><table>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1, scrollable"><table>
     <thead><tr><th>Feature</th><th>Who receives the request</th><th>What it receives</th></tr></thead>
     <tbody>
       <tr><td>Music streaming and search (Music Player)</td><td>Audius, Deezer, Google Drive (links you paste), YouTube thumbnails (i.ytimg.com), Apple iTunes search, Openverse, Internet Archive, YouTube, SoundCloud and Apple Music embeds, public Piped servers; Spotify only if you connect it</td><td>Your search words, or the song you open. Spotify uses PKCE; its tokens are held in tab-scoped session storage and cleared when the session ends. Songs on your phone are played locally.</td></tr>
@@ -94,7 +94,7 @@ small,.muted{color:var(--muted)}
 
   <h2>Permissions the Android app may ask for</h2>
   <p>Each permission is asked for only when a tool needs it, and you can refuse or withdraw it in your phone settings.</p>
-  <div class="table-wrap"><table>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2, scrollable"><table>
     <thead><tr><th>Permission</th><th>Used for</th></tr></thead>
     <tbody>
       <tr><td>Notifications</td><td>Alarms, timers and reminders (to-do, water, habits, focus). Created on your phone, never through a server.</td></tr>

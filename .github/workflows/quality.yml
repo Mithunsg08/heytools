@@ -39,3 +39,5 @@ jobs:
         run: node scripts/smoke-browser.mjs
       - name: Open every tool at phone and desktop width (errors, overflow, offline leaks)
         run: node scripts/test-all-tools.mjs
+      - name: Offline test (offline tools precached and render with no network)
+        run: node scripts/test-offline.mjs

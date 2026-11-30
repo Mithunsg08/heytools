@@ -64,6 +64,7 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 
 video{width:100%;max-height:60vh;background:#000;border-radius:12px;display:block;object-fit:cover}.out{word-break:break-all;font-family:ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}.hist{list-style:none;margin:0;padding:0}.hist li{margin:0;padding:10px 0;border-bottom:1px solid var(--line);word-break:break-all}.hist li:last-child{border:0}.hist .t{font-size:.78rem;color:var(--muted)}.hist .v{display:block;font-family:ui-monospace,Menlo,monospace;font-size:.88rem;margin:2px 0 6px}.flags{margin:10px 0 0;padding:0;list-style:none}.flags li{font-size:.88rem;margin:4px 0;color:var(--warn);font-weight:600}.flags li.good{color:var(--ok)}.host{font-size:1.05rem;margin-top:12px;word-break:break-all}
 [hidden]{display:none!important}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style>
 <script src="../install-prompt.js" defer></script>
 <meta property="og:site_name" content="HeyTools">
@@ -77,7 +78,7 @@ video{width:100%;max-height:60vh;background:#000;border-radius:12px;display:bloc
 <meta name="twitter:image" content="https://mithunsg08.github.io/heytools/og/qr-scanner.jpg"><style id="hey-a11y">@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <h1>QR & Barcode Scanner</h1>
 <p class="lead">Point your camera at a QR code or barcode. Nothing is uploaded.</p>
 <div class="card">
@@ -91,7 +92,7 @@ video{width:100%;max-height:60vh;background:#000;border-radius:12px;display:bloc
 <h2>Scan QR codes and barcodes privately</h2><p>This scanner decodes codes inside your browser using your device camera. No image or result is sent to a server. It reads QR codes, EAN, UPC, Code 128 and other common barcode formats where your browser supports the built-in barcode detector.</p>
 </section>
 <footer>Part of <a href="../" style="color:inherit">HeyTools</a>. Runs in your browser. Nothing you enter is uploaded.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center;opacity:.85"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../calculator/">Calculator Suite</a> · <a href="../scientific-calculator/">Scientific Calculator</a> · <a href="../unit-converter/">Unit Converter</a> · <a href="../word-counter/">Word Counter</a> · <a href="../password-generator/">Password Generator</a> · <a href="../compass/">Compass</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<nav class="hey-related" aria-label="More HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a style="color:inherit;text-decoration:underline" href="../calculator/">Calculator Suite</a> · <a style="color:inherit;text-decoration:underline" href="../scientific-calculator/">Scientific Calculator</a> · <a style="color:inherit;text-decoration:underline" href="../unit-converter/">Unit Converter</a> · <a style="color:inherit;text-decoration:underline" href="../word-counter/">Word Counter</a> · <a style="color:inherit;text-decoration:underline" href="../password-generator/">Password Generator</a> · <a style="color:inherit;text-decoration:underline" href="../compass/">Compass</a></p><p style="margin:8px 0 0"><a style="color:inherit;text-decoration:underline" href="../">All tools</a> · <a style="color:inherit;text-decoration:underline" href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

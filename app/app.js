@@ -1410,43 +1410,8 @@
     Promise.all(jobs).then(function () { location.replace(location.pathname); });
   });
 
-  /* first-run: privacy in plain words, notification permission with a reason, and pinning */
-  function startOnboarding() {
-    if (get('heytools.onboarded.v1', false) || (location.hash || '').replace(/^#\/?/, '')) return;
-    var wrap = $('onbWrap'), step = 0, steps = [$('onb1'), $('onb2'), $('onb3')], dots = wrap.querySelectorAll('.onb-dots i');
-    var canAsk = !!(HN && (HN.isNative || typeof Notification !== 'undefined'));
-    $('onbTrack').closest('.mini-row').hidden = !window.HEY_TRACK_URL;
-    function show() {
-      steps.forEach(function (s, i) { s.hidden = i !== step; });
-      for (var i = 0; i < dots.length; i++) dots[i].className = i === step ? 'on' : '';
-      $('onbNext').textContent = step === 0 ? 'Next' : step === 1 ? (canAsk ? 'Allow notifications' : 'Next') : 'Get started';
-      $('onbSkip').hidden = step === 2;
-    }
-    function finish() {
-      put('heytools.onboarded.v1', true);
-      if (window.HEY_TRACK_URL) { try { localStorage.setItem('heytools.track.consent', $('onbTrack').checked ? 'yes' : 'no'); } catch (e) { /* ignore */ } }
-      wrap.hidden = true;
-    }
-    $('onbNext').onclick = function () {
-      if (step === 1 && canAsk) {
-        put('heytools.notif.asked', true);
-        // never wait on the system prompt, so onboarding can not get stuck. Alarms also need "Alarms & reminders", asked right after.
-        try {
-          HN.requestPermission().then(function () {
-            if (!HN.exactPermission || !HN.requestExactPermission) return;
-            return HN.exactPermission().then(function (s) { if (s === 'denied' || s === 'prompt') return HN.requestExactPermission(); });
-          }).catch(function () {});
-        } catch (e) { /* ignore */ }
-        step++; show();
-        return;
-      }
-      if (step < 2) { step++; show(); return; }
-      finish();
-    };
-    $('onbSkip').onclick = finish;
-    wrap.hidden = false; show(); $('onbNext').focus();
-  }
-  startOnboarding();
+  /* first-run welcome lives in onboarding.js (3 short screens, skippable, shown once) */
+  if (window.HeyOnboarding) HeyOnboarding.start({ skipIf: !!(location.hash || '').replace(/^#\/?/, ''), openSettings: openSheet });
 
   window.addEventListener('hashchange', route);
   applyPrefs(); syncFilterButtons(); checkSaved(); resumeLast(); route();

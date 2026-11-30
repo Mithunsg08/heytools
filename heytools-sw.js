@@ -6,7 +6,7 @@
    - Fonts and libraries are shipped with the app. Nothing is fetched from Google or a CDN.
    - Everything else (speed tests, streams, APIs, range requests) goes straight to the network.
    Bump VERSION whenever the app shell or any tool implementation changes. */
-const VERSION = 'heytools-app-v56';
+const VERSION = 'heytools-app-v59';
 const NETWORK_TIMEOUT_MS = 3000;
 
 const TOOLS = [
@@ -26,6 +26,8 @@ const SHELL = [
   './app/app.css',
   './app/theme-init.js',
   './app/app.js',
+  './app/onboarding.js',
+  './hey-ui.css',
   './app/tools.js',
   './app/native.js',
   './app/fonts/inter.woff2',
