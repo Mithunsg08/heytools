@@ -1,6 +1,6 @@
 # HeyTools roadmap (checked against the code, 28 Nov 2026)
 
-Principle: make the 44 web tools (plus the app-only Anti-Theft Guard, 46 entries in the registry including the external OpsReveal link) dependable, private and polished before adding more. Scores and ratings are intentionally not included: they cannot be measured from the code.
+Principle: make the 48 web tools (plus the app-only Anti-Theft Guard, 50 entries in the registry including the external OpsReveal link) dependable, private and polished before adding more. Scores and ratings are intentionally not included: they cannot be measured from the code.
 
 Legend: **Done** = present in code today (still needs on-device confirmation where marked) · **Gap** = not found in code · **Verify** = exists, quality unknown, test on a real phone.
 
@@ -9,7 +9,7 @@ Legend: **Done** = present in code today (still needs on-device confirmation whe
 | Area | Status | Evidence / next step |
 |---|---|---|
 | Background media playback | Done, Verify | `PlaybackService.java`, `MediaLibraryPlugin.java`; Music Player has MediaSession. Test: screen off, app swiped away, headset buttons. |
-| Video Player lock-screen controls | **Gap** | `video-player/index.html` has no MediaSession. Add play/pause/seek/next handlers. |
+| Video Player lock-screen controls | Done, Verify | MediaSession in `video-player/index.html` (play/pause/seek/prev/next, position). Notification/lock-screen buttons come from `PlaybackService` and reach the page via `heytools:media-action` (play/pause/next/previous only; no seek in the native notification). Phone videos up to 250 MB are copied for audio-only Android handoff when the screen goes off; larger files, hls.js live TV and embeds stay in the WebView (kept alive by the service, with the auto-resume guard) and may pause. Not device-tested. |
 | Video resume, subtitles, speed, PiP | Done | Resume, `.srt/.vtt` subtitles, `playbackRate` and PiP present. |
 | Alarms: reboot recovery, ringing | Done, Verify | `AlarmBootReceiver`, `AlarmRingingService`, `AlarmScheduler`, `AlarmRingActivity`. Test on Poco/HyperOS with battery optimisation on, after reboot. One-time dated alarms exist in the UI code. |
 | Recorder and screen recorder | Done, Verify | `ScreenRecordService/Plugin`; encrypted media in app. Test: long recording, app backgrounded, low storage, saved file opens. Add an explicit "saved OK" check after write. |
@@ -19,7 +19,7 @@ Legend: **Done** = present in code today (still needs on-device confirmation whe
 | External request review | Done | Inventory is on the privacy page; keep it in sync when a tool adds a host. Add a CI check that fails when a new host appears in a tool without a privacy-page entry. |
 | Signing key out of the Actions cache | **Needs owner action** | Secrets are set but invalid; follow SIGNING.md, then run `purge`. |
 | Dependency and licence audit | Done | The AGPL library was replaced on 28 Nov 2026 by Apache-2.0 U-2-Net + MIT ONNX Runtime Web, shipped inside the tool. |
-| Test every tool | **Gap** | `scripts/smoke-browser.mjs` exists; extend it to open all 44 tools and fail on console errors. |
+| Test every tool | **Gap** | `scripts/smoke-browser.mjs` exists; extend it to open all 48 tools and fail on console errors. |
 
 ## Phase 2: make it premium
 

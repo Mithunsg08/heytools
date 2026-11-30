@@ -1026,19 +1026,34 @@
   }
 
   /* ---------- back up and restore ----------
-     Saves the things you made (notes, to-dos, habits, expenses, alarms, settings) to a file, so a new install or a new phone can pick up where you stopped. */
-  /* Never written to a backup file or restored from one: login tokens, install ids and notification plumbing. */
-  var SKIP = /^(hs1:|hs2meta|heytools\.(update|notif|perm|iid|last|pending|track|onboarded)|mp_sp|mp_sp_cid|mp_ver|__probe)/;
-  var BACKUP_VERSION = 2, KEY_OK = /^[A-Za-z0-9_.:\-]{1,120}$/, MAX_VALUE = 1500000, MAX_TOTAL = 6000000, MAX_KEYS = 600;
+     Saves the things you made (notes, to-dos, habits, expenses, alarms, settings) to an encrypted file, so a new install or a new phone can pick up where you stopped.
+     The file format, checks, merge/replace and rollback live in ../backup.js (HeyBackup); this part is the screens and the storage adapter.
+     Never included: login tokens, install ids and notification plumbing (HeyBackup.SKIP). */
+  var HB = window.HeyBackup;
   function collectBackup() {
     var data = {};
-    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (KEY_OK.test(k) && !SKIP.test(k)) data[k] = localStorage.getItem(k); }
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (HB.KEY_OK.test(k) && !HB.SKIP.test(k)) data[k] = localStorage.getItem(k); }
     /* private records are stored encrypted on the device; the backup file is encrypted again with the backup password */
     return window.HeySecure.exportAll().then(function (r) {
       Object.keys(r.data).forEach(function (k) { data[k] = r.data[k]; });
-      return { app: 'heytools', v: BACKUP_VERSION, saved: new Date().toISOString(), build: BUILD.run || 0, data: data, unreadable: r.failed };
+      return data;
     });
   }
+  /* The same storage the old restore wrote to: private records through HeySecure, everything else in localStorage. */
+  var backupStore = {
+    read: function (k) {
+      if (window.HeySecure.isSecureKey(k)) return window.HeySecure.getJSON(k, undefined).then(function (v) { return v === undefined ? undefined : JSON.stringify(v); });
+      var v = localStorage.getItem(k); return Promise.resolve(v === null ? undefined : v);
+    },
+    write: function (k, text) {
+      if (window.HeySecure.isSecureKey(k)) { var v; try { v = JSON.parse(text); } catch (e) { return Promise.reject(new Error('bad value')); } return window.HeySecure.setJSON(k, v); }
+      localStorage.setItem(k, text); return Promise.resolve();
+    },
+    remove: function (k) {
+      localStorage.removeItem(k);
+      return window.HeySecure.isSecureKey(k) ? window.HeySecure.remove(k) : Promise.resolve();
+    }
+  };
   function saveTextFile(name, text, mime) {
     mime = mime || 'application/json';
     var b64 = btoa(unescape(encodeURIComponent(text)));
@@ -1050,102 +1065,140 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast('Saving ' + name);
   }
-  function bytesToB64(bytes) {
-    var s = '', step = 0x8000;
-    for (var i = 0; i < bytes.length; i += step) s += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
-    return btoa(s);
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var BK_INPUT = 'width:100%;box-sizing:border-box;margin-top:8px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit';
+  var BK_FORGOT = '<p class="hint" style="margin-top:10px"><b>Forgot your backup password?</b> A backup cannot be opened without its password. Nobody, including HeyTools, can recover it or reset it, because the file is locked on your device and we never see the password. Keep it somewhere safe.</p>';
+  /* One small dialog for both flows. Returns { body, foot, close } */
+  function bkSheet(title) {
+    var wrap = document.createElement('div'); wrap.className = 'sheet-wrap'; wrap.id = 'bkWrap';
+    wrap.innerHTML = '<div class="sheet-scrim"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bkTitle"><div class="sheet-head"><h2 id="bkTitle"></h2></div><div class="sheet-body"><div class="set" id="bkBody"></div></div></div>';
+    wrap.querySelector('#bkTitle').textContent = title;
+    document.body.appendChild(wrap);
+    var busy = false;
+    var api = { body: wrap.querySelector('#bkBody'), busy: function (b) { busy = b; }, close: function () { wrap.remove(); } };
+    wrap.querySelector('.sheet-scrim').addEventListener('click', function () { if (!busy) api.close(); });
+    return api;
   }
-  function b64ToBytes(value) {
-    var raw = atob(value), out = new Uint8Array(raw.length);
-    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-    return out;
-  }
-  function deriveBackupKey(password, salt, iterations) {
-    var subtle = window.crypto && window.crypto.subtle;
-    if (!subtle || !window.crypto.getRandomValues) return Promise.reject(new Error('Secure encryption is not available on this device. Update Android System WebView or use a supported browser.'));
-    return subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']).then(function (base) {
-      return subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iterations, hash: 'SHA-256' }, base,
-        { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  function bkGroups(counts) {
+    var rows = HB.GROUPS.filter(function (g) { return counts[g.id]; }).map(function (g) {
+      return '<div class="mini-row"><label for="bkg-' + g.id + '">' + esc(g.label) + '<small>' + counts[g.id] + (counts[g.id] === 1 ? ' item' : ' items') + '</small></label><input class="switch bk-g" type="checkbox" id="bkg-' + g.id + '" value="' + g.id + '" checked></div>';
     });
+    return rows.join('');
   }
-  function encryptBackup(payload, password) {
-    var iterations = 310000, salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-    return deriveBackupKey(password, salt, iterations).then(function (key) {
-      return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: new TextEncoder().encode('heytools-backup-v1') },
-        key, new TextEncoder().encode(JSON.stringify(payload)));
-    }).then(function (ciphertext) {
-      return JSON.stringify({ app: 'heytools-encrypted-backup', v: 1, cipher: 'AES-256-GCM', kdf: 'PBKDF2-SHA-256',
-        iterations: iterations, salt: bytesToB64(salt), iv: bytesToB64(iv), ciphertext: bytesToB64(new Uint8Array(ciphertext)) });
-    });
+  function bkChosen(root) { return [].slice.call(root.querySelectorAll('.bk-g')).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }); }
+  function bkCounts(data) { var c = {}; Object.keys(data).forEach(function (k) { var g = HB.groupOf(k); c[g] = (c[g] || 0) + 1; }); return c; }
+  var STAGES = { collect: 'Collecting your data', hash: 'Checking your data', encrypt: 'Encrypting', verify: 'Verifying the backup', done: 'Done', write: 'Restoring' };
+
+  function startBackup() {
+    var s = bkSheet('Back up my data'), box = s.body;
+    box.innerHTML = '<p class="set-s">Reading your data…</p>';
+    collectBackup().then(function (data) {
+      Object.keys(data).forEach(function (k) { if (typeof data[k] !== 'string') delete data[k]; });
+      var counts = bkCounts(data);
+      /* step 1: what to include, and the password */
+      box.innerHTML = '<span class="set-l">Step 1 of 2: choose what to include and a password</span>' + bkGroups(counts) +
+        '<label class="set-l" for="bkPw" style="margin-top:14px">Backup password</label><input id="bkPw" type="password" autocomplete="new-password" placeholder="At least 12 characters" style="' + BK_INPUT + '">' +
+        '<input id="bkPw2" type="password" autocomplete="new-password" placeholder="Type it again" aria-label="Confirm backup password" style="' + BK_INPUT + '">' +
+        '<p class="hint" id="bkMsg" role="alert" style="margin-top:8px;color:var(--danger,#c0392b)"></p>' + BK_FORGOT +
+        '<div class="row-btns"><button class="btn primary" id="bkGo" type="button">Create backup</button><button class="btn" id="bkNo" type="button">Cancel</button></div>';
+      var msg = box.querySelector('#bkMsg');
+      box.querySelector('#bkNo').addEventListener('click', s.close);
+      box.querySelector('#bkGo').addEventListener('click', function () {
+        var pw = box.querySelector('#bkPw').value, pw2 = box.querySelector('#bkPw2').value, groups = bkChosen(box);
+        if (!groups.length) { msg.textContent = 'Choose at least one part to back up.'; return; }
+        if (pw.length < 12) { msg.textContent = 'Use a backup password of at least 12 characters.'; return; }
+        if (pw !== pw2) { msg.textContent = 'The two passwords do not match.'; return; }
+        s.busy(true);
+        box.innerHTML = '<span class="set-l">Step 2 of 2: making your backup</span><p class="set-s" id="bkStage" role="status">Starting…</p><progress id="bkBar" max="100" value="0" style="width:100%;margin-top:10px"></progress>';
+        var stage = box.querySelector('#bkStage'), bar = box.querySelector('#bkBar');
+        HB.create({ data: data, password: pw, groups: groups, build: BUILD.run || 0, onProgress: function (st, f) { stage.textContent = STAGES[st] || 'Working'; bar.value = Math.round(f * 100); } }).then(function (r) {
+          pw = ''; pw2 = ''; s.busy(false);
+          var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+          var name = 'heytools-encrypted-backup-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.htbackup', mime = 'application/vnd.heytools.encrypted-backup+json';
+          box.innerHTML = '<span class="set-l" role="status">Backup verified: ' + r.verifiedItems + (r.verifiedItems === 1 ? ' item' : ' items') + '</span>' +
+            '<p class="set-s">We opened the finished file again with your password and checked every item. Save it somewhere safe, and keep the password with it.</p>' +
+            '<div class="row-btns"><button class="btn primary" id="bkSave" type="button">Save to my phone</button><button class="btn" id="bkShare" type="button" hidden>Share</button><button class="btn" id="bkDone" type="button">Done</button></div>' + BK_FORGOT;
+          box.querySelector('#bkSave').addEventListener('click', function () { saveTextFile(name, r.text, mime); });
+          box.querySelector('#bkDone').addEventListener('click', s.close);
+          var file = null; try { file = new File([r.text], name, { type: 'application/octet-stream' }); } catch (e) { /* no File constructor */ }
+          if (file && navigator.canShare && navigator.share) { try { if (navigator.canShare({ files: [file] })) {
+            var sh = box.querySelector('#bkShare'); sh.hidden = false;
+            sh.addEventListener('click', function () { navigator.share({ files: [file], title: 'HeyTools backup' }).catch(function () { /* cancelled */ }); });
+          } } catch (e) { /* sharing unavailable */ } }
+        }, function (e) {
+          pw = ''; pw2 = ''; s.busy(false);
+          box.innerHTML = '<span class="set-l">The backup was not saved</span><p class="set-s" role="alert"></p><div class="row-btns"><button class="btn" id="bkNo2" type="button">Close</button></div>';
+          box.querySelector('[role=alert]').textContent = (e && e.message) || 'Could not create the backup.';
+          box.querySelector('#bkNo2').addEventListener('click', s.close);
+        });
+      });
+    }, function () { box.innerHTML = '<p class="set-s">Could not read your data. Unlock HeyTools and try again.</p><div class="row-btns"><button class="btn" id="bkNo" type="button">Close</button></div>'; box.querySelector('#bkNo').addEventListener('click', s.close); });
   }
-  function decryptBackup(envelope, password) {
-    if (!envelope || envelope.app !== 'heytools-encrypted-backup' || envelope.v !== 1 ||
-        envelope.cipher !== 'AES-256-GCM' || envelope.kdf !== 'PBKDF2-SHA-256' ||
-        !Number.isInteger(envelope.iterations) || envelope.iterations < 200000 || envelope.iterations > 1000000) {
-      return Promise.reject(new Error('Unsupported or invalid encrypted backup'));
+
+  function startRestore(text) {
+    var s = bkSheet('Restore from backup'), box = s.body, encrypted = false;
+    try { encrypted = JSON.parse(text).app === 'heytools-encrypted-backup'; } catch (e) { /* open() explains it */ }
+    function fail(m) {
+      box.innerHTML = '<span class="set-l">Nothing was changed</span><p class="set-s" role="alert"></p><div class="row-btns"><button class="btn" id="bkNo" type="button">Close</button></div>';
+      box.querySelector('[role=alert]').textContent = m; box.querySelector('#bkNo').addEventListener('click', s.close);
     }
-    var salt, iv, data;
-    try { salt = b64ToBytes(envelope.salt); iv = b64ToBytes(envelope.iv); data = b64ToBytes(envelope.ciphertext); }
-    catch (e) { return Promise.reject(new Error('Invalid encrypted backup data')); }
-    if (salt.length !== 16 || iv.length !== 12 || data.length < 16 || data.length > 10 * 1024 * 1024) return Promise.reject(new Error('Invalid encrypted backup size'));
-    return deriveBackupKey(password, salt, envelope.iterations).then(function (key) {
-      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv, additionalData: new TextEncoder().encode('heytools-backup-v1') }, key, data);
-    }).then(function (plain) { return JSON.parse(new TextDecoder().decode(plain)); });
+    function preview(opened) {
+      var pv = HB.preview(opened), counts = {}; pv.groups.forEach(function (g) { counts[g.id] = g.count; });
+      var when = pv.date ? new Date(pv.date) : null, whenTxt = when && !isNaN(when) ? when.toLocaleString() : 'an earlier day';
+      box.innerHTML = '<span class="set-l">Step 2 of 3: check and choose</span>' +
+        '<p class="set-s">Backup from ' + esc(whenTxt) + (pv.build ? ' (app build ' + esc(pv.build) + ')' : '') + ' with ' + pv.total + ' items.</p>' +
+        (opened.legacy ? '<p class="hint" style="margin-top:8px;color:var(--danger,#c0392b)">' + (opened.unencrypted ? 'This is an older, unencrypted backup: anyone who gets the file can read it. It has no integrity check, so it cannot be verified.' : 'This is an older backup without an integrity check, so it cannot be verified.') + '</p>' : '<p class="hint" style="margin-top:8px">Integrity check passed.</p>') +
+        bkGroups(counts) +
+        '<span class="set-l" style="margin-top:14px">How to restore</span>' +
+        '<div class="mini-row"><label for="bkMerge">Merge<small>Keep what is on this device and add what is missing.</small></label><input type="radio" name="bkMode" id="bkMerge" value="merge" checked></div>' +
+        '<div class="mini-row"><label for="bkReplace">Replace<small>Overwrite matching items on this device with the backup.</small></label><input type="radio" name="bkMode" id="bkReplace" value="replace"></div>' +
+        '<p class="hint" style="margin-top:8px">If anything fails, your data is put back exactly as it was.</p>' +
+        '<div class="row-btns"><button class="btn primary" id="bkGo" type="button">Restore</button><button class="btn" id="bkNo" type="button">Cancel</button></div>';
+      box.querySelector('#bkNo').addEventListener('click', s.close);
+      box.querySelector('#bkGo').addEventListener('click', function () {
+        var groups = bkChosen(box), mode = box.querySelector('#bkReplace').checked ? 'replace' : 'merge';
+        if (!groups.length) { toast('Choose at least one part to restore'); return; }
+        if (!confirm((mode === 'replace' ? 'Replace matching data on this device with the backup' : 'Add the missing data from the backup') + '? This cannot be undone from inside the app.')) return;
+        s.busy(true);
+        box.innerHTML = '<span class="set-l">Step 3 of 3: restoring</span><p class="set-s" role="status">Restoring…</p><progress id="bkBar" max="100" value="0" style="width:100%;margin-top:10px"></progress>';
+        var bar = box.querySelector('#bkBar');
+        HB.restore(opened, backupStore, { mode: mode, groups: groups, onProgress: function (st, f) { bar.value = Math.round(f * 100); } }).then(function (r) {
+          s.busy(false);
+          box.innerHTML = '<span class="set-l" role="status">Backup restored</span><p class="set-s">' + r.written + (r.written === 1 ? ' item' : ' items') + ' restored' + (r.kept ? ', ' + r.kept + ' kept as they were on this device' : '') + '.</p><div class="row-btns"><button class="btn primary" id="bkDone" type="button">Done</button></div>';
+          var done = function () { location.reload(); };
+          box.querySelector('#bkDone').addEventListener('click', done);
+        }, function (e) { s.busy(false); fail((e && e.message) || 'Restore failed. Your data was not changed.'); });
+      });
+    }
+    function open(pw) {
+      return HB.open(text, pw).then(function (o) { pw = ''; preview(o); }, function (e) {
+        if (e && e.code === 'wrong-password') { var m = box.querySelector('#bkMsg'); if (m) { m.textContent = e.message; return; } }
+        fail(e && e.message || 'Could not read this file.');
+      });
+    }
+    if (!encrypted) { box.innerHTML = '<p class="set-s">Reading the file…</p>'; open(''); return; }
+    box.innerHTML = '<span class="set-l">Step 1 of 3: enter the backup password</span><input id="bkPw" type="password" autocomplete="current-password" placeholder="Backup password" aria-label="Backup password" style="' + BK_INPUT + '">' +
+      '<p class="hint" id="bkMsg" role="alert" style="margin-top:8px;color:var(--danger,#c0392b)"></p>' + BK_FORGOT +
+      '<div class="row-btns"><button class="btn primary" id="bkGo" type="button">Continue</button><button class="btn" id="bkNo" type="button">Cancel</button></div>';
+    box.querySelector('#bkNo').addEventListener('click', s.close);
+    var go = box.querySelector('#bkGo'), pwEl = box.querySelector('#bkPw');
+    function submit() {
+      if (!pwEl.value) { box.querySelector('#bkMsg').textContent = 'Enter the backup password.'; return; }
+      go.disabled = true; box.querySelector('#bkMsg').textContent = ''; var v = pwEl.value;
+      open(v).then(function () { var g = box.querySelector('#bkGo'); if (g && g === go) { go.disabled = false; pwEl.focus(); } });
+    }
+    go.addEventListener('click', submit);
+    pwEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    pwEl.focus();
   }
-  $('backupBtn').addEventListener('click', function () {
-    var password = prompt('Create a password for this encrypted backup. Use at least 12 characters. HeyTools cannot recover it if you forget it.');
-    if (password === null) return;
-    if (password.length < 12) { toast('Use a backup password of at least 12 characters'); return; }
-    var again = prompt('Enter the backup password again to confirm.');
-    if (again === null) return;
-    if (password !== again) { toast('Passwords do not match. Nothing was saved.'); return; }
-    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
-    collectBackup().then(function (b) { return encryptBackup(b, password); }).then(function (text) {
-      saveTextFile('heytools-encrypted-backup-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.htbackup', text, 'application/vnd.heytools.encrypted-backup+json');
-      password = ''; again = '';
-    }).catch(function (err) { password = ''; again = ''; toast(err && err.message ? err.message : 'Could not encrypt the backup'); });
-  });
+  $('backupBtn').addEventListener('click', startBackup);
   $('restoreBtn').addEventListener('click', function () { $('restoreFile').click(); });
   $('restoreFile').addEventListener('change', function (e) {
     var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
-    if (f.size > 16 * 1024 * 1024) { toast('That file is too large to be a HeyTools backup'); return; }
+    if (f.size > 32 * 1024 * 1024) { toast('That file is too large to be a HeyTools backup'); return; }
     var fr = new FileReader();
-    fr.onload = function () {
-      var j; try { j = JSON.parse(fr.result); } catch (err) { toast('That is not a HeyTools backup'); return; }
-      var ready = Promise.resolve(j);
-      if (j && j.app === 'heytools-encrypted-backup') {
-        var password = prompt('Enter the password for this encrypted HeyTools backup.');
-        if (password === null) return;
-        ready = decryptBackup(j, password).then(function (plain) { password = ''; return plain; }).catch(function () {
-          password = ''; toast('Could not decrypt this backup. Check the password or file.'); return null;
-        });
-      } else if (j && j.app === 'heytools') {
-        if (!confirm('This is an older, unencrypted backup. Its contents can be read by anyone who gets the file. Restore it anyway?')) return;
-      }
-      ready.then(function (backup) {
-        if (!backup) return;
-        if (!backup || backup.app !== 'heytools' || !backup.data || typeof backup.data !== 'object' || Array.isArray(backup.data)) { toast('That is not a valid HeyTools backup'); return; }
-        if (typeof backup.v === 'number' && backup.v > BACKUP_VERSION) { toast('This backup is from a newer HeyTools. Update the app first.'); return; }
-        /* Only plain text values under safe names can be restored; encrypted files are authenticated before this validation. */
-        var keys = Object.keys(backup.data).filter(function (k) { return KEY_OK.test(k) && !SKIP.test(k) && typeof backup.data[k] === 'string' && backup.data[k].length <= MAX_VALUE; });
-        var total = keys.reduce(function (s, k) { return s + backup.data[k].length; }, 0);
-        if (!keys.length) { toast('Nothing to restore in that file'); return; }
-        if (keys.length > MAX_KEYS || total > MAX_TOTAL) { toast('That backup is larger than HeyTools allows'); return; }
-        if (!confirm('Restore ' + keys.length + ' saved items from the backup of ' + (backup.saved ? String(backup.saved).slice(0, 10) : 'an earlier day') + '? This replaces the matching data in this app.')) return;
-        var failed = 0;
-        var jobs = keys.map(function (k) {
-          if (window.HeySecure.isSecureKey(k)) {
-            var v; try { v = JSON.parse(backup.data[k]); } catch (err) { failed++; return Promise.resolve(); }
-            return window.HeySecure.setJSON(k, v).catch(function () { failed++; });
-          }
-          try { localStorage.setItem(k, backup.data[k]); } catch (err) { failed++; }
-          return Promise.resolve();
-        });
-        Promise.all(jobs).then(function () {
-          toast(failed ? 'Restored with ' + failed + ' items skipped' : 'Backup restored'); setTimeout(function () { location.reload(); }, 900);
-        });
-      });
-    };
+    fr.onload = function () { startRestore(String(fr.result)); };
+    fr.onerror = function () { toast('Could not read that file'); };
     fr.readAsText(f);
   });
 

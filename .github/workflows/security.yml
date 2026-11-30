@@ -30,6 +30,8 @@ jobs:
         run: node scripts/validate-repo.js
       - name: Run privacy and security source checks
         run: node scripts/security-check.js
+      - name: Storage audit
+        run: node scripts/audit-storage.js
       - name: Resolve Android dependency lock for audit
         working-directory: native
         run: npm install --package-lock-only --ignore-scripts --no-audit

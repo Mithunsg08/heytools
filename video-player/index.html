@@ -250,7 +250,7 @@ body.mini-on footer{padding-bottom:110px}
 }
 @media(max-width:380px){.mini #mPr{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.eq i{animation:none;transform:scaleY(.6)}}
-</style>
+html{overflow-x:clip}body{overflow-x:clip}.wcol{overflow-x:clip}</style>
 <script src="../install-prompt.js" defer></script>
 <meta property="og:site_name" content="HeyTools">
 <meta property="og:url" content="https://mithunsg08.github.io/heytools/video-player/">
@@ -553,6 +553,8 @@ $('#mBack').onclick=$('#mUp').onclick=()=>revealPlayer();
 $('#mP').onclick=()=>{if(pl.classList.contains('emb'))return revealPlayer();tog()};$('#mPr').onclick=()=>go(-1);$('#mNx').onclick=()=>go(1);
 $('#nPr').onclick=()=>go(-1,true);$('#nNx').onclick=()=>go(1,true);
 addEventListener('resize',syncHH);addEventListener('load',syncHH);syncHH();
+/* Android app: lets the host copy a phone video (up to 250 MB) so its sound can carry on in Android's own player with the screen off */
+const prep=(u,f)=>{try{if(f&&f.size<=250*1024*1024&&window.parent!==window&&window.parent.__heyPrepare)window.parent.__heyPrepare(u,f)}catch{}};
 async function open(it,rv){
   cur=it;teardown();pl.classList.add('has');if(rv)revealPlayer();
   $('#tt').textContent=it.title||'Untitled';$('#mt').textContent=it.meta||'';document.title=(it.title?it.title+' · ':'')+'Video Player';
@@ -564,8 +566,8 @@ async function open(it,rv){
   try{
     if(it.handle){
       try{if(it.handle.queryPermission&&await it.handle.queryPermission({mode:'read'})!=='granted')await it.handle.requestPermission({mode:'read'})}catch{}
-      const f=await it.handle.getFile();src=objU=URL.createObjectURL(f)
-    }else if(it.file)src=objU=URL.createObjectURL(it.file);
+      const f=await it.handle.getFile();src=objU=URL.createObjectURL(f);prep(src,f)
+    }else if(it.file){src=objU=URL.createObjectURL(it.file);prep(src,it.file)}
     if(it.kind==='hls'){
       if(!navigator.onLine)return fail('Live TV needs internet to stream. Your library, history and channel list still work offline.');
       if(location.protocol==='https:'&&/^http:/i.test(src))src='https:'+src.slice(5);   // avoid mixed-content block

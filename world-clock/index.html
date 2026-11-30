@@ -32,8 +32,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .tabs{display:inline-flex;margin:22px 0 6px;padding:5px;border:1px solid var(--bd);background:var(--card);border-radius:99px;backdrop-filter:blur(14px)}
 .tab{border:0;background:none;color:var(--mu);font:inherit;font-weight:600;padding:11px 24px;border-radius:99px;cursor:pointer;transition:.25s}
 .tab[aria-selected=true]{background:var(--ac);color:#fff;box-shadow:0 8px 24px rgba(139,123,255,.35)}
-h1{font-size:clamp(2rem,5.2vw,3.6rem);font-weight:800;letter-spacing:-1.5px;line-height:1.08;margin:18px 0 10px}
-h1 em{font-style:normal;background:var(--ac);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1,.h1like{font-size:clamp(2rem,5.2vw,3.6rem);font-weight:800;letter-spacing:-1.5px;line-height:1.08;margin:18px 0 10px}
+h1 em,.h1like em{font-style:normal;background:var(--ac);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{color:var(--mu);max-width:640px;font-size:1.05rem}
 h2{font-size:1.2rem;margin:34px 0 14px;font-weight:700}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:28px;padding:26px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 60px rgba(0,0,0,.15)}
@@ -138,7 +138,7 @@ footer{text-align:center;color:var(--mu);font-size:.85rem;margin-top:40px}
 </section>
 
 <section id="ps" aria-labelledby="h-s" hidden>
- <h1 id="h-s">A precision <em>stopwatch</em> with lap splits</h1>
+ <h2 class="h1like" id="h-s">A precision <em>stopwatch</em> with lap splits</h2>
  <p class="lead">Smooth to the hundredth of a second, keeps counting in the background, and remembers your session if you reload.</p>
  <div class="sw">
   <div class="card"><div class="ringbox"><svg viewBox="0 0 200 200"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a8b"/><stop offset="1" stop-color="#8b7bff"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="var(--bd)" stroke-width="10"/><circle id="arc" cx="100" cy="100" r="90" fill="none" stroke="url(#gr)" stroke-width="10" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="565.5"/></svg>

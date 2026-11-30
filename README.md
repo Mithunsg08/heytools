@@ -1,6 +1,6 @@
 # HeyTools
 
-45 free, private tools in one app. **No accounts, no ads. Your notes, photos and files stay on your device.**
+49 free, private tools in one app. **No accounts, no ads. Your notes, photos and files stay on your device.**
 
 - Website and installable web app: https://mithunsg08.github.io/heytools/
 - Android app: download the latest APK from the [Releases](https://github.com/Mithunsg08/heytools/releases) page

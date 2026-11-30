@@ -1,0 +1,924 @@
+{
+ "_comment": "Machine-readable storage classification. Source review, not a certification. encrypted: true | false | 'app-only' (hs1 inside the Android app, plain local-only on the public website). highly-sensitive and personal entries that are not fully encrypted must carry an 'exception'. Wildcard-only patterns are rejected by scripts/audit-storage.js.",
+ "version": 1,
+ "classes": {
+  "highly-sensitive": "Encrypted with heysecure hs1 in the app",
+  "personal": "Encrypted with hs1 where the tool holds free-form or financial/health data; otherwise intentionally plain with documented exception",
+  "preferences": "Not encrypted",
+  "temporary": "Short lived, removed after use or when the session ends",
+  "public": "Public, non-user data"
+ },
+ "keys": [
+  {
+   "pattern": "notes-and-todo:v1",
+   "class": "highly-sensitive",
+   "encrypted": "app-only",
+   "tool": "notes-to-do-list",
+   "kind": "web",
+   "why": "Notes and to-dos: free-text private content.",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "heytools.clipboard.v1",
+   "class": "highly-sensitive",
+   "encrypted": "app-only",
+   "tool": "clipboard-manager",
+   "kind": "web",
+   "why": "Clipboard history can hold passwords, OTPs and card numbers (masked in the UI).",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "heytools.expenses.v1",
+   "class": "highly-sensitive",
+   "encrypted": "app-only",
+   "tool": "expense-tracker",
+   "kind": "web",
+   "why": "Personal spending records.",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "heytools.habits.v1",
+   "class": "highly-sensitive",
+   "encrypted": "app-only",
+   "tool": "habit-tracker",
+   "kind": "web",
+   "why": "Habit and routine history.",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "wc-text",
+   "class": "highly-sensitive",
+   "encrypted": "app-only",
+   "tool": "word-counter",
+   "kind": "web",
+   "why": "Draft text the person typed.",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "heytools.markdown.v1",
+   "class": "highly-sensitive",
+   "encrypted": "app-only",
+   "tool": "markdown-editor",
+   "kind": "web",
+   "why": "Documents the person wrote.",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "md-history",
+   "class": "highly-sensitive",
+   "encrypted": "app-only",
+   "tool": "media-downloads",
+   "kind": "web",
+   "why": "Links the person downloaded from; in the website it is deleted rather than stored.",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "heytools.qr.history.v1",
+   "class": "highly-sensitive",
+   "encrypted": "app-only",
+   "tool": "qr-scanner",
+   "kind": "web",
+   "why": "Scanned QR contents (can include URLs, Wi-Fi passwords, tokens).",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "hb:*",
+   "class": "highly-sensitive",
+   "encrypted": "app-only",
+   "tool": "recorder",
+   "kind": "idb-record",
+   "why": "Recording metadata and audio/video blobs sealed with heysecure before IndexedDB.",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "gc:*",
+   "class": "highly-sensitive",
+   "encrypted": "app-only",
+   "tool": "geo-camera",
+   "kind": "idb-record",
+   "why": "Geo Camera photo metadata and blobs sealed with heysecure before IndexedDB.",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "idb:hushbloom",
+   "class": "highly-sensitive",
+   "encrypted": "app-only",
+   "tool": "recorder",
+   "kind": "indexeddb",
+   "why": "IndexedDB of recordings; records are sealed (hb:*) in the app, plain Blobs on the website.",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "idb:geocam",
+   "class": "highly-sensitive",
+   "encrypted": "app-only",
+   "tool": "geo-camera",
+   "kind": "indexeddb",
+   "why": "IndexedDB of geotagged photos; records are sealed (gc:*) in the app, plain on the website.",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "hs1:*",
+   "class": "highly-sensitive",
+   "encrypted": true,
+   "tool": "heysecure",
+   "kind": "web",
+   "why": "The HeySecure ciphertext envelopes themselves (AES-256-GCM).",
+   "manual": true
+  },
+  {
+   "pattern": "hs2meta",
+   "class": "highly-sensitive",
+   "encrypted": true,
+   "tool": "heysecure",
+   "kind": "web",
+   "why": "Password-wrapped data key metadata (salt, wrapped key); useless without the password.",
+   "manual": true
+  },
+  {
+   "pattern": "hs2quick",
+   "class": "highly-sensitive",
+   "encrypted": true,
+   "tool": "heysecure",
+   "kind": "web",
+   "why": "Quick-unlock wrapped key material; protected by Keystore/biometric or WebCrypto non-extractable key.",
+   "manual": true
+  },
+  {
+   "pattern": "hs2dev",
+   "class": "highly-sensitive",
+   "encrypted": true,
+   "tool": "heysecure",
+   "kind": "web",
+   "why": "Device-mode wrapped key; protected by Keystore or WebCrypto non-extractable key.",
+   "manual": true
+  },
+  {
+   "pattern": "idb:heysecure",
+   "class": "highly-sensitive",
+   "encrypted": true,
+   "tool": "heysecure",
+   "kind": "indexeddb",
+   "why": "Non-extractable WebCrypto CryptoKey store (browser fallback backend)."
+  },
+  {
+   "pattern": "mp_sp",
+   "class": "highly-sensitive",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Spotify OAuth access/refresh token.",
+   "exception": "Held in sessionStorage only, so it is cleared when the tab or app session ends; never in localStorage, never backed up. It is a revocable, scope-limited token, not encrypted with hs1."
+  },
+  {
+   "pattern": "heytools.water.v1",
+   "class": "personal",
+   "encrypted": "app-only",
+   "tool": "water-tracker",
+   "kind": "web",
+   "why": "Water intake log (health/finance/life data).",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "heytools.focus.v1",
+   "class": "personal",
+   "encrypted": "app-only",
+   "tool": "focus-timer",
+   "kind": "web",
+   "why": "Focus session log (health/finance/life data).",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "heytools.breath.v1",
+   "class": "personal",
+   "encrypted": "app-only",
+   "tool": "breathing",
+   "kind": "web",
+   "why": "Breathing session log (health/finance/life data).",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "heytools.tally.v1",
+   "class": "personal",
+   "encrypted": "app-only",
+   "tool": "tally-counter",
+   "kind": "web",
+   "why": "Counter names and counts (health/finance/life data).",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "heytools.timers.v1",
+   "class": "personal",
+   "encrypted": "app-only",
+   "tool": "countdown-timers",
+   "kind": "web",
+   "why": "Named countdown timers (health/finance/life data).",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "heytools.wheel.v1",
+   "class": "personal",
+   "encrypted": "app-only",
+   "tool": "spin-wheel",
+   "kind": "web",
+   "why": "Wheel options and history (health/finance/life data).",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "heytools.split.v1",
+   "class": "personal",
+   "encrypted": "app-only",
+   "tool": "split-bills",
+   "kind": "web",
+   "why": "Names and amounts owed (health/finance/life data).",
+   "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
+  },
+  {
+   "pattern": "heytools.typing.v1",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "typing-test",
+   "kind": "web",
+   "why": "Typing speed history; low sensitivity.",
+   "exception": "Typing speed scores only, no text is stored; intentionally plain so the test works without unlocking."
+  },
+  {
+   "pattern": "heytools.alarms.v1",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "alarm-clock",
+   "kind": "web",
+   "why": "Alarm times and labels (web/WebView copy).",
+   "exception": "Intentionally unencrypted: alarms must be readable immediately and by the native scheduler; they contain times and labels only."
+  },
+  {
+   "pattern": "sharedprefs:heytools_native_alarms",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "native",
+   "kind": "sharedprefs",
+   "why": "Native alarm schedule in device-protected storage.",
+   "exception": "Intentionally unencrypted: it must be readable before first unlock after reboot (direct boot) so alarms still ring; times and labels only."
+  },
+  {
+   "pattern": "alarms",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "native",
+   "kind": "sharedprefs",
+   "why": "JSON array key inside heytools_native_alarms.",
+   "exception": "Same as heytools_native_alarms: direct-boot alarm schedule, intentionally unencrypted."
+  },
+  {
+   "pattern": "sharedprefs:heytools_alarm_log",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "native",
+   "kind": "sharedprefs",
+   "why": "Alarm event diagnostic log.",
+   "exception": "Diagnostic log of alarm fire times; no content, intentionally unencrypted so it works at boot."
+  },
+  {
+   "pattern": "sharedprefs:heytools_play_log",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "native",
+   "kind": "sharedprefs",
+   "why": "Playback diagnostic log (track titles may appear).",
+   "exception": "Diagnostic log; intentionally unencrypted, can be cleared from the app."
+  },
+  {
+   "pattern": "heytools.playlog",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "Mirror of the native playback diagnostic log.",
+   "exception": "Diagnostic log; intentionally unencrypted, cleared by the user or Delete all data."
+  },
+  {
+   "pattern": "sharedprefs:heytools_guard",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "charge-guard",
+   "kind": "sharedprefs",
+   "why": "Charge Guard settings and event log.",
+   "exception": "Settings and an alarm event log; intentionally unencrypted so the foreground service can read it."
+  },
+  {
+   "pattern": "mp_hist",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Listening history.",
+   "exception": "Intentionally unencrypted: music library data; user can clear history in the tool."
+  },
+  {
+   "pattern": "mp_q",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Saved play queue (titles, sources).",
+   "exception": "Intentionally unencrypted: music library data needed to restore the queue."
+  },
+  {
+   "pattern": "mp_i",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Index in the saved queue.",
+   "exception": "Intentionally unencrypted: position pointer only."
+  },
+  {
+   "pattern": "mp_position",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Playback position.",
+   "exception": "Intentionally unencrypted: resume position only."
+  },
+  {
+   "pattern": "idb:music-player",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "indexeddb",
+   "why": "Imported audio files.",
+   "exception": "Intentionally unencrypted: media library files; encrypting them would break streaming playback and large-file performance."
+  },
+  {
+   "pattern": "vp4h",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "video-player",
+   "kind": "web",
+   "why": "Watch history.",
+   "exception": "Intentionally unencrypted: video library data; user can clear history in the tool."
+  },
+  {
+   "pattern": "vp4p",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "video-player",
+   "kind": "web",
+   "why": "Played-file markers.",
+   "exception": "Intentionally unencrypted: video library data."
+  },
+  {
+   "pattern": "vp4t*",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "video-player",
+   "kind": "web",
+   "why": "Per-video resume positions.",
+   "exception": "Intentionally unencrypted: video library data, a number per file hash."
+  },
+  {
+   "pattern": "vp5c*",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "video-player",
+   "kind": "web",
+   "why": "Cached channel/stream lists.",
+   "exception": "Intentionally unencrypted: video library data (channels the person added)."
+  },
+  {
+   "pattern": "vp5tv",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "video-player",
+   "kind": "web",
+   "why": "Live TV favourites and recent channels.",
+   "exception": "Intentionally unencrypted: video library data."
+  },
+  {
+   "pattern": "idb:vp3",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "video-player",
+   "kind": "indexeddb",
+   "why": "Video library, saved copies, channels, captions.",
+   "exception": "Intentionally unencrypted: media library files; encrypting would break playback and large-file performance."
+  },
+  {
+   "pattern": "heytools.recent.v1",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "Recently opened tools list.",
+   "exception": "Which tools were opened recently; low sensitivity, intentionally plain for fast startup."
+  },
+  {
+   "pattern": "heytools.last.v1",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "Last opened tool.",
+   "exception": "Low sensitivity, intentionally plain for fast startup."
+  },
+  {
+   "pattern": "heytools.iid",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "heytrack",
+   "kind": "web",
+   "why": "Random install id for optional anonymous download counting.",
+   "exception": "Random id with no personal data; only used when the person opts in to counting."
+  },
+  {
+   "pattern": "is_hist",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "internet-speed",
+   "kind": "web",
+   "why": "Past speed-test results.",
+   "exception": "Speed numbers only; intentionally plain."
+  },
+  {
+   "pattern": "heytools.prefs.v2",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "App theme/layout preferences (read before startup by theme-init.js); no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.layout.v1",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "Home screen tool order, hidden and pinned tools; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.onboarded.v1",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "Onboarding finished flag; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.notif.asked",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "Notification prompt shown flag; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.notif.prefs.v1",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "heynotify",
+   "kind": "web",
+   "why": "Reminder notification preferences; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.update.seen",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "Last update version the person saw; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.update.checked",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "Last update check time; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.perm.*",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "Per-tool permission explainer shown flags; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.applock",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "App lock on/off flag (the lock itself is Android biometric); no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.track.consent",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "privacy-dashboard",
+   "kind": "web",
+   "why": "Download counting consent flag; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.install.dismissed",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "install-prompt",
+   "kind": "web",
+   "why": "Install banner dismissed flag; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.expense.remind",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "expense-tracker",
+   "kind": "web",
+   "why": "Expense reminder on/off and time; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.habits.remind",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "habit-tracker",
+   "kind": "web",
+   "why": "Habit reminder on/off and time; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "calc-theme",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "calculator",
+   "kind": "web",
+   "why": "Theme; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "calc-cur",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "calculator",
+   "kind": "web",
+   "why": "Selected currency; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "emu-theme",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "emulsion",
+   "kind": "web",
+   "why": "Theme; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "md-theme",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "media-downloads",
+   "kind": "web",
+   "why": "Theme; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "wc-theme",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "word-counter",
+   "kind": "web",
+   "why": "Theme; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "rc-theme",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "recorder",
+   "kind": "web",
+   "why": "Theme; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "rc-set",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "recorder",
+   "kind": "web",
+   "why": "Recorder quality and audio settings; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "geocam",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "geo-camera",
+   "kind": "web",
+   "why": "Camera overlay and format settings; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "CYBER_RUSH_DATA_V*",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "cyber-rush",
+   "kind": "web",
+   "why": "Game save: score, upgrades, settings; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "is_theme",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "internet-speed",
+   "kind": "web",
+   "why": "Theme; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "is_unit",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "internet-speed",
+   "kind": "web",
+   "why": "Unit setting; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "is_dur",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "internet-speed",
+   "kind": "web",
+   "why": "Test duration setting; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "is_streams",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "internet-speed",
+   "kind": "web",
+   "why": "Parallel stream setting; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_vol",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Volume; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_lo",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "EQ low; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_hi",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "EQ high; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_auto",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Autoplay setting; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_sort",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Sort order; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_viz",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Visualizer choice; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_reg",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Region setting; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_src",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Last source tab; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_genre",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Genre filter; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_theme",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Theme; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_buddy",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Mascot setting; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_lite",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Lite mode setting; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_stars",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Effect toggle; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_notes",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Effect toggle (animated notes, not user notes); no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_rings",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Effect toggle; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mp_sp_cid",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Spotify public client id the person entered (not a secret); no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "vp4",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "video-player",
+   "kind": "web",
+   "why": "Player settings; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "vp5",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "video-player",
+   "kind": "web",
+   "why": "Player settings v5; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "theme",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "world-clock",
+   "kind": "web",
+   "why": "Theme (world-clock); no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "h12",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "world-clock",
+   "kind": "web",
+   "why": "12/24 hour; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "secs",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "world-clock",
+   "kind": "web",
+   "why": "Show seconds; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "main",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "world-clock",
+   "kind": "web",
+   "why": "Main city; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "mine",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "world-clock",
+   "kind": "web",
+   "why": "Chosen city list; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "sw",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "world-clock",
+   "kind": "web",
+   "why": "Stopwatch state; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "sharedprefs:heytools_prefs",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "native",
+   "kind": "web",
+   "why": "Auto-update switch; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "sharedprefs:heytools_update",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "native",
+   "kind": "web",
+   "why": "Update notified version; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.pending.notification",
+   "class": "temporary",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "One-shot hand-off of a tapped notification to a tool; removed when read."
+  },
+  {
+   "pattern": "heytools.screen.pending",
+   "class": "temporary",
+   "encrypted": false,
+   "tool": "recorder",
+   "kind": "web",
+   "why": "One-shot hand-off of a screen-recording request; removed when read."
+  },
+  {
+   "pattern": "heytools.media.active",
+   "class": "temporary",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "Marks that media is currently playing/recording; short lived."
+  },
+  {
+   "pattern": "__probe",
+   "class": "temporary",
+   "encrypted": false,
+   "tool": "notes-to-do-list",
+   "kind": "web",
+   "why": "Storage availability probe; removed immediately."
+  },
+  {
+   "pattern": "hey.open",
+   "class": "temporary",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "sessionStorage: once-per-session open event guard; cleared when the session ends."
+  },
+  {
+   "pattern": "mp_ver",
+   "class": "temporary",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "sessionStorage: Spotify PKCE code verifier; cleared when the session ends and after login."
+  },
+  {
+   "pattern": "cache:heytools-app-v*",
+   "class": "public",
+   "encrypted": false,
+   "tool": "service-worker",
+   "kind": "cache",
+   "why": "Cache Storage of the public app shell and tool pages (open-source files only, no user data)."
+  },
+  {
+   "pattern": "cache:vp-v*",
+   "class": "public",
+   "encrypted": false,
+   "tool": "video-player",
+   "kind": "cache",
+   "why": "Cache Storage of the public Video Player shell (open-source files only)."
+  }
+ ]
+}

@@ -25,6 +25,10 @@ jobs:
         run: node scripts/test-notifications.js
       - name: Secure storage tests
         run: node scripts/test-heysecure.js
+      - name: Backup and restore tests
+        run: node scripts/test-backup.js
+      - name: Documentation counts match the tool registry
+        run: node scripts/sync-counts.js --check
       - name: Install browser test dependency
         run: npm install --no-save playwright
       - name: Install Chromium
@@ -33,3 +37,5 @@ jobs:
         run: python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/heytools-http.log 2>&1 &
       - name: Smoke test homepage and every local tool page
         run: node scripts/smoke-browser.mjs
+      - name: Open every tool at phone and desktop width (errors, overflow, offline leaks)
+        run: node scripts/test-all-tools.mjs

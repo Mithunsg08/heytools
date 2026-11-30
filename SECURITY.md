@@ -36,6 +36,10 @@ Android only installs an update signed with the same key, so losing it forces ev
 - Libraries in `vendor/` are listed with their source in `vendor/README.md`. Update them deliberately, then run the validator.
 - Tools marked *Needs internet* may load helper code from a CDN (for example Tailwind in Earth ZIP code). Keep those URLs pinned.
 
+## Storage classification
+
+Every key and store HeyTools uses is classified (highly sensitive, personal, application preferences, temporary, public) in [STORAGE_CLASSIFICATION.md](STORAGE_CLASSIFICATION.md), with the machine-readable policy in [storage-policy.json](storage-policy.json). `node scripts/audit-storage.js` runs in CI and fails on any unclassified key or any unencrypted sensitive entry without a documented exception. This is a source review, not a certification.
+
 ## Known limits
 
 - **Anti-Theft Guard cannot stop a hardware force-restart or the power menu.** Android does not let an ordinary app block those without accessibility or device-owner powers, which Play Protect rejects for sideloaded apps. A snatch cannot be detected if the phone is already moving.
