@@ -5,14 +5,14 @@
   "version": "1.0.0",
   "description": "Android wrapper for HeyTools. Adds access to the videos and music stored on the phone.",
   "dependencies": {
-    "@capacitor/android": "6.2.3",
-    "@capacitor/core": "6.2.3",
-    "@capacitor/app": "^6.0.0",
-    "@capacitor/local-notifications": "^6.1.0",
-    "@capacitor/browser": "^6.0.0"
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/browser": "^8.0.5"
   },
   "devDependencies": {
-    "@capacitor/cli": "6.2.3"
+    "@capacitor/cli": "8.6.3"
   },
   "overrides": {
     "glob": "^14.0.2",
