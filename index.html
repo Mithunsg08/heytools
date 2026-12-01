@@ -68,7 +68,8 @@ footer{padding:36px 0 56px;background:var(--panel);color:var(--muted);font-size:
 .center{text-align:center}
 @media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}nav.m a.hide-s{display:none}.feat{grid-template-columns:1fr;text-align:left}.feat .phone{max-width:220px}.shots .phone:nth-child(2){transform:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap bar"><a class="logo" href="">Hey<span>Tools</span></a><nav class="m" aria-label="Main"><a class="hide-s" href="#tools">Tools</a><a href="features/">Features</a><a class="hide-s" href="about/">About</a><a class="hide-s" href="privacy/">Privacy</a><a class="btn pri" style="min-height:42px;padding:8px 16px" href="#get-app">Get the app</a></nav></div></header>
+</style><link rel="stylesheet" href="hey-global.css">
+</head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap bar"><a class="logo" href="">Hey<span>Tools</span></a><nav class="m" aria-label="Main"><a class="hide-s" href="#tools">Tools</a><a href="features/">Features</a><a class="hide-s" href="about/">About</a><a class="hide-s" href="privacy/">Privacy</a><a class="btn pri" style="min-height:42px;padding:8px 16px" href="#get-app">Get the app</a></nav></div></header>
 <main id="main">
 <div class="hero"><div class="wrap hero-g"><div>
   <p class="pill">Free · No account · No ads</p>
@@ -129,4 +130,5 @@ footer{padding:36px 0 56px;background:var(--panel);color:var(--muted);font-size:
 function run(){var t=q.value.trim().toLowerCase(),c=0;cs.forEach(function(e){var ok=(f==='all'||e.dataset.cat===f)&&(!t||e.dataset.q.indexOf(t)>=0);e.hidden=!ok;if(ok)c++});n.hidden=c>0}
 bs.forEach(function(b){b.onclick=function(){f=b.dataset.f;bs.forEach(function(x){x.setAttribute('aria-pressed',x===b)});run()}});q.oninput=run;try{var pq=new URLSearchParams(location.search).get('q');if(pq){q.value=pq;run()}}catch(e){}
 var ua=navigator.userAgent||'',k=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/i.test(ua)?'android':'desktop',c=document.querySelector('[data-for="'+k+'"]');if(c){c.classList.add('is-you');c.parentNode.insertBefore(c,c.parentNode.firstChild)}})();</script>
+<script src="hey-global.js" defer></script>
 </body></html>
