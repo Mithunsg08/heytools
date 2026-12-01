@@ -7,7 +7,7 @@ button{transition:transform .16s ease,filter .16s ease,background-color .16s eas
 button:active{transform:translateY(1px) scale(.985)}
 input,select,textarea{accent-color:var(--hey-accent)}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--hey-accent) 58%,transparent);outline-offset:3px}
-.card,.panel,.tool-card,.feature-card,.stat-card,.result-card,.section-card,.box{border-color:var(--hey-line)}
+.card,.panel,.tool-card,.feature-card,.stat-card,.result-card,.section-card,.box{background:var(--panel,#fff)!important;color:var(--hey-ink)!important;border-color:var(--hey-line)!important}\ninput:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{background:var(--panel2,#f0f2f7)!important;color:var(--hey-ink)!important;border-color:var(--hey-line)!important}\ninput::placeholder,textarea::placeholder{color:var(--hey-muted)!important}
 .hey-reveal{opacity:1;transform:none}
 .hey-motion-ready .hey-reveal{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1)}
 .hey-motion-ready .hey-reveal.hey-in{opacity:1;transform:translateY(0)}
