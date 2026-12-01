@@ -1,0 +1,17 @@
+@font-face{font-family:HeyInter;src:url("./app/fonts/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--hey-bg:var(--bg,#F5F6FA);--hey-ink:var(--ink,#172033);--hey-muted:var(--muted,#647087);--hey-line:var(--line,#E3E8F0);--hey-accent:var(--accent,#4968F5)}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:HeyInter,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;background:var(--hey-bg)!important;color:var(--hey-ink)!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font-family:inherit}
+button{transition:transform .16s ease,filter .16s ease,background-color .16s ease}
+button:active{transform:translateY(1px) scale(.985)}
+input,select,textarea{accent-color:var(--hey-accent)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--hey-accent) 58%,transparent);outline-offset:3px}
+.card,.panel,.tool-card,.feature-card,.stat-card,.result-card,.section-card,.box{border-color:var(--hey-line)}
+.hey-reveal{opacity:1;transform:none}
+.hey-motion-ready .hey-reveal{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1)}
+.hey-motion-ready .hey-reveal.hey-in{opacity:1;transform:translateY(0)}
+.hey-motion-ready .hey-reveal[data-delay="1"]{transition-delay:.08s}
+.hey-motion-ready .hey-reveal[data-delay="2"]{transition-delay:.16s}
+.hey-motion-ready .hey-reveal[data-delay="3"]{transition-delay:.24s}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.hey-motion-ready .hey-reveal{opacity:1;transform:none}}
