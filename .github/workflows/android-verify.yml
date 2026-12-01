@@ -61,9 +61,27 @@ jobs:
           echo "Android Gradle build failed after four attempts."
           exit 1
 
+      - name: Check Android emulator host prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Runner architecture: $(uname -m)"
+          echo "Available disk:"
+          df -h "$GITHUB_WORKSPACE"
+          echo "KVM device:"
+          if [ -e /dev/kvm ]; then ls -l /dev/kvm; else echo "/dev/kvm unavailable; QEMU software emulation will be used."; fi
+          echo "Android SDK: ${ANDROID_HOME:-not set}"
+          command -v adb
+          adb version
+          command -v emulator
+          emulator -version | head -n 2
+
       # Android 15 emulator for focused alarm and locked-screen audio behaviour.
       - name: Run focused alarm and background-audio tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          # GitHub-hosted runners may not expose KVM; permit QEMU TCG fallback.
+          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 35
           system-image-api-level: 35
@@ -72,6 +90,7 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
+          emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash native/scripts/android-emulator-test.sh
       - name: Upload Android emulator diagnostics
@@ -83,6 +102,3 @@ jobs:
             android-instrumentation-logcat.txt
             android-test-diagnostics/
           if-no-files-found: ignore
-        env:
-          # GitHub-hosted Ubuntu runners do not expose KVM; explicitly allow QEMU TCG.
-          ANDROID_I_WANT_MY_TCG: 'yes'
