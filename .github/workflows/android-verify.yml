@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   debug-apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -60,21 +60,6 @@ jobs:
           done
           echo "Android Gradle build failed after four attempts."
           exit 1
-
-      - name: Check Android emulator host prerequisites
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "Runner architecture: $(uname -m)"
-          echo "Available disk:"
-          df -h "$GITHUB_WORKSPACE"
-          echo "KVM device:"
-          if [ -e /dev/kvm ]; then ls -l /dev/kvm; else echo "/dev/kvm unavailable; QEMU software emulation will be used."; fi
-          echo "Android SDK: ${ANDROID_HOME:-not set}"
-          command -v adb
-          adb version
-          command -v emulator
-          emulator -version | head -n 2
 
       # Android 15 emulator for focused alarm and locked-screen audio behaviour.
       - name: Run focused alarm and background-audio tests
