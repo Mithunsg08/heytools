@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   debug-apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
           cache: gradle
           cache-dependency-path: native/package.json
       - name: Install Capacitor dependencies
@@ -64,6 +64,9 @@ jobs:
       # Android 15 emulator for focused alarm and locked-screen audio behaviour.
       - name: Run focused alarm and background-audio tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          # GitHub-hosted runners may not expose KVM; permit QEMU TCG fallback.
+          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 35
           system-image-api-level: 35
@@ -72,6 +75,7 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
+          emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash native/scripts/android-emulator-test.sh
       - name: Upload Android emulator diagnostics
@@ -83,6 +87,3 @@ jobs:
             android-instrumentation-logcat.txt
             android-test-diagnostics/
           if-no-files-found: ignore
-        env:
-          # GitHub-hosted Ubuntu runners do not expose KVM; explicitly allow QEMU TCG.
-          ANDROID_I_WANT_MY_TCG: 'yes'
