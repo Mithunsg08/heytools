@@ -191,10 +191,66 @@ h2{font-size:1.25rem;margin:26px 4px 10px}
 .seo th,.seo td{padding:8px 10px;border-bottom:1px solid var(--card-b);text-align:left}
 .seo th{color:var(--text)}
 footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:30px}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,40px);background:var(--text);color:var(--bg1);padding:12px 18px;border-radius:99px;font-weight:700;font-size:.9rem;opacity:0;transition:all .35s;z-index:200;max-width:90vw;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,40px);background:var(--text);color:var(--bg1);padding:12px 18px;border-radius:99px;font-weight:700;font-size:.9rem;opacity:0;transition:all .35s;z-index:4000;max-width:90vw;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:480px){.seo .grid{grid-template-columns:1fr}.acts button{width:34px;height:34px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- polish layer: 44px targets, hierarchy, states, dialog, waveform ---- */
+:root{--ease:cubic-bezier(.22,1,.36,1)}
+.icon-btn{width:44px;height:44px;transition:transform .2s var(--ease),background .2s}
+.seg button{min-height:44px}
+.chip{min-height:44px;padding:8px 16px;transition:transform .2s var(--ease),background .2s,color .2s}
+.chip:active{transform:scale(.96)}
+.lib-tools input{min-height:44px}
+.srow{min-height:52px;cursor:default}
+.srow:has(input[type=checkbox]){cursor:pointer}
+.srow select{min-height:44px}
+.settings summary{min-height:44px;display:flex;align-items:center;justify-content:space-between}
+.settings summary::after{float:none;transition:transform .25s var(--ease)}
+.settings[open] summary::after{transform:rotate(180deg)}
+.mk button{min-height:44px;padding:6px 14px}
+.timer{transition:color .25s}
+.wave{display:block;width:calc(100% - 28px);height:64px;margin:6px 14px 2px;border-radius:18px;background:rgba(124,92,255,.07);border:1px solid var(--card-b);transition:opacity .3s var(--ease)}
+.wave.idle{opacity:.55}
+body.camopen .wave{display:none}
+.item{transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
+.item .acts{margin-top:12px;justify-content:space-between;gap:8px}
+.item .acts button{flex:1;max-width:72px;width:auto;height:44px;border-radius:14px;font-size:1.05rem;transition:transform .2s var(--ease),background .2s}
+.item .acts button:hover{background:rgba(124,92,255,.18)}
+.item .acts .del:hover{background:rgba(255,77,109,.16)}
+.name{min-height:28px;border-radius:8px;transition:background .2s}
+.name:hover{background:rgba(124,92,255,.08)}
+.badge-t{display:inline-block;font-size:.7rem;font-weight:800;padding:1px 8px;border-radius:99px;background:rgba(124,92,255,.14);color:var(--a);margin-left:6px;vertical-align:1px}
+.empty{padding:34px 18px;line-height:1.5}
+.empty strong{display:block;color:var(--text);font-size:1.05rem;margin-bottom:2px}
+.empty.err{border-color:rgba(255,77,109,.45)}
+.empty.err strong{color:var(--danger)}
+.empty .chip{margin-top:12px}
+.skel{height:92px;margin-bottom:12px;border-radius:22px;background:linear-gradient(100deg,rgba(124,92,255,.07) 30%,rgba(124,92,255,.18) 50%,rgba(124,92,255,.07) 70%);background-size:300% 100%;animation:shim 1.4s linear infinite}
+@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+.dlg-scrim{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,8,24,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadein .2s var(--ease)}
+.dlg{width:100%;max-width:440px;max-height:92vh;overflow:auto;padding:22px 20px 18px;border-radius:26px;background:var(--bg1);color:var(--text);border:1px solid var(--card-b);box-shadow:0 30px 70px -20px rgba(0,0,0,.6);animation:dlgin .32s var(--ease)}
+.dlg:focus{outline:none}
+.dlg h3{margin:0 0 4px;font-size:1.2rem;font-weight:800}
+.dlg .dsub{margin:0 0 14px;color:var(--muted);font-size:.9rem;line-height:1.45;word-break:break-word}
+.dlg .dact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.dlg .chip.danger{background:var(--danger);color:#fff;border-color:transparent}
+.dlg .chip.go{background:linear-gradient(135deg,var(--b),var(--a));color:#fff;border-color:transparent}
+.dlg .chip:disabled{opacity:.5;pointer-events:none}
+.dlg .state{display:flex;align-items:center;justify-content:center;gap:10px;padding:28px 8px;color:var(--muted);text-align:center}
+.dlg .state.err{color:var(--danger);flex-direction:column}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--card-b);border-top-color:var(--a);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes dlgin{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.tpk{display:block;width:100%;height:84px;border-radius:16px;background:rgba(124,92,255,.08);border:1px solid var(--card-b)}
+.trow{display:grid;grid-template-columns:52px 1fr 64px;align-items:center;gap:10px;min-height:44px;font-size:.9rem;font-weight:700}
+.trow output{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted);font-weight:600}
+.trow input[type=range]{width:100%;height:44px;accent-color:var(--a);margin:0}
+.tinfo{text-align:center;color:var(--muted);font-size:.85rem;margin:6px 0 0;font-variant-numeric:tabular-nums}
+body.dlgopen{overflow:hidden}
 
 /* Full-frame video recording mode with distraction-free preview. */
 .app.fs{width:100vw;height:100dvh;display:flex;align-items:center;justify-content:center}
@@ -256,7 +312,8 @@ body.camopen{overflow:hidden}
           <div class="pbadge" id="badge"><i></i><span id="btxt">REC</span></div>
           <div class="cd" id="cd"></div>
         </div>
-        <div class="timer" id="timer" aria-live="polite">00:00</div>
+        <div class="timer" id="timer" role="timer" aria-live="off">00:00</div>
+        <canvas id="wave" class="wave" aria-hidden="true" height="64"></canvas>
         <div class="status" id="status">Tap the button to start</div>
         <div class="controls">
           <button class="side dim" id="pause" aria-label="Pause or resume" title="Pause / resume (P)">⏸</button>
@@ -295,7 +352,7 @@ body.camopen{overflow:hidden}
       </div>
       <div class="meter"><i id="mbar"></i></div>
       <div class="minfo" id="minfo"></div>
-      <div id="list"></div>
+      <div id="list" aria-live="polite"></div>
     </div></div>
 
     <div class="card privacy">🔒 <span>Everything happens on your device. Recordings are stored in this browser and never leave your phone unless you download or share them.</span></div>
@@ -392,7 +449,7 @@ body.camopen{overflow:hidden}
 
 </div>
 <div id="camfs" hidden><button id="camClose" class="cam-x" type="button" aria-label="Close camera">✕</button></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../heysecure.js"></script>
 <script>
@@ -427,6 +484,7 @@ $$('[data-k]').forEach(el=>{
   if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k];
   el.onchange=()=>{S[k]=el.type==='checkbox'?el.checked:(el.dataset.t==='n'?Number(el.value):el.value);saveS()};
 });
+$$('.srow').forEach(r=>{const c=r.querySelector('input[type=checkbox]');if(c)r.addEventListener('click',e=>{if(e.target!==c){c.checked=!c.checked;c.dispatchEvent(new Event('change'))}})});
 async function loadMics(){
   try{
     const d=await navigator.mediaDevices.enumerateDevices(),sel=$('#mic');
@@ -702,6 +760,7 @@ function addMarker(){
 markB.onclick=addMarker;
 addEventListener('beforeunload',e=>{if(state==='rec'||state==='pause'){e.preventDefault();e.returnValue=''}});
 addEventListener('keydown',e=>{
+  if(document.body.classList.contains('dlgopen'))return;
   if(/INPUT|SELECT|TEXTAREA/.test((e.target.tagName||''))||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
   if(k===' '){e.preventDefault();rec.click()}
@@ -734,10 +793,41 @@ const delRec=id=>tx('readwrite',s=>s.delete(id)),clearRecs=()=>tx('readwrite',s=
 
 /* library */
 const urls=new Map(),ICON={voice:'🎙️',video:'🎥',screen:'🖥️'};
-const ext=t=>t.includes('mp4')?'mp4':t.includes('ogg')?'ogg':'webm';
+const ext=t=>t.includes('mp4')?'mp4':t.includes('ogg')?'ogg':t.includes('wav')?'wav':'webm';
+let loadErr=false,loaded=false;
 async function loadAll(){
-  try{cache=(await allRecs()).sort((a,b)=>b.date-a.date)}catch(e){cache=[]}
+  loadErr=false;
+  if(!loaded){listEl.innerHTML='<div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div>';listEl.setAttribute('aria-busy','true')}
+  try{cache=(await allRecs()).sort((a,b)=>b.date-a.date)}catch(e){cache=[];loadErr=true}
+  loaded=true;listEl.removeAttribute('aria-busy');
   renderList();updStorage();
+}
+/* in-page dialogs (replace confirm()), with focus return, Escape and a Tab trap */
+function makeDlg(title,sub,onClose){
+  const sc=document.createElement('div');sc.className='dlg-scrim';const d=document.createElement('div');d.className='dlg';
+  d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.tabIndex=-1;
+  const h=document.createElement('h3');h.id='dlgT'+Math.random().toString(36).slice(2,7);h.textContent=title;d.setAttribute('aria-labelledby',h.id);d.appendChild(h);
+  if(sub){const p=document.createElement('p');p.className='dsub';p.textContent=sub;d.appendChild(p)}
+  sc.appendChild(d);const prev=document.activeElement;document.body.appendChild(sc);document.body.classList.add('dlgopen');
+  let done=false;
+  const close=v=>{if(done)return;done=true;document.removeEventListener('keydown',onk,true);sc.remove();if(!document.querySelector('.dlg-scrim'))document.body.classList.remove('dlgopen');try{prev&&prev.focus&&prev.focus()}catch(e){}onClose&&onClose(v)};
+  function onk(e){
+    if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close(false)}
+    else if(e.key==='Tab'){const f=[...d.querySelectorAll('button,input,select,[tabindex="0"]')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length){e.preventDefault();return}const a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&(document.activeElement===a||document.activeElement===d)){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+  }
+  document.addEventListener('keydown',onk,true);
+  sc.addEventListener('mousedown',e=>{if(e.target===sc)close(false)});
+  setTimeout(()=>d.focus(),0);
+  return{d,close};
+}
+function dBtn(label,cls,fn){const b=document.createElement('button');b.type='button';b.className='chip '+(cls||'');b.textContent=label;b.onclick=fn;return b}
+function confirmD(title,text,okLabel){
+  return new Promise(res=>{
+    const {d,close}=makeDlg(title,text,v=>res(!!v));
+    const a=document.createElement('div');a.className='dact';a.append(dBtn('Cancel','',()=>close(false)),dBtn(okLabel||'Delete','danger',()=>close(true)));d.appendChild(a);
+    a.firstChild.focus();
+  });
 }
 async function updStorage(){
   const total=cache.reduce((a,r)=>a+r.size,0);
@@ -763,35 +853,42 @@ function renderList(){
   const q=$('#q').value.trim().toLowerCase();
   const recs=cache.filter(r=>(filter==='all'||r.kind===filter)&&(!q||r.name.toLowerCase().includes(q)));
   countEl.textContent=cache.length?cache.length+' saved':'';
-  if(!recs.length){listEl.innerHTML='<div class="card empty"><div>🌸</div>'+(cache.length?'No matches.':'No recordings yet.<br>Your first one will bloom here.')+'</div>';return}
+  if(loadErr){listEl.innerHTML='<div class="card empty err" role="alert"><div>⚠️</div><strong>Could not open your recordings</strong>Your browser blocked private storage. Try again, or check that this page is not in a private window.<br><button class="chip" id="retry" type="button">Try again</button></div>';$('#retry').onclick=loadAll;return}
+  if(!recs.length){listEl.innerHTML='<div class="card empty"><div>🌸</div>'+(cache.length?'<strong>No matches</strong>Try another search or filter.':'<strong>No recordings yet</strong>Tap the big button above. Your first one will bloom here.')+'</div>';return}
   listEl.innerHTML='';
   recs.forEach(r=>{
     const el=document.createElement('div');el.className='card item';
     const mk=(r.markers||[]).map((t,i)=>`<button data-t="${t}">🚩 ${i+1} · ${fmt(t)}</button>`).join('');
+    const dt=new Date(r.date);
     el.innerHTML=`<div class="row"><div class="thumb">${ICON[r.kind]||'🎙️'}</div>
-      <div class="meta"><input class="name" aria-label="Recording name"><div class="info">${fmt(r.dur)} · ${size(r.size)} · ${new Date(r.date).toLocaleDateString()}</div></div>
-      <div class="acts"><button class="play" aria-label="Play">▶</button><button class="shr" aria-label="Share">↗</button><button class="dl" aria-label="Download">⬇</button><button class="del" aria-label="Delete">🗑</button></div></div>${mk?'<div class="mk">'+mk+'</div>':''}`;
+      <div class="meta"><input class="name" aria-label="Recording name"><div class="info">${fmt(r.dur||0)} · ${size(r.size||0)} · ${dt.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}, ${dt.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</div></div></div>
+      <div class="acts"><button class="play" aria-label="Play" title="Play">▶</button>${r.kind==='voice'?'<button class="trim" aria-label="Trim" title="Trim">✂️</button>':''}<button class="shr" aria-label="Share" title="Share">↗</button><button class="dl" aria-label="Download" title="Download">⬇</button><button class="del" aria-label="Delete" title="Delete">🗑</button></div>${mk?'<div class="mk">'+mk+'</div>':''}`;
     const inp=el.querySelector('.name');inp.value=r.name;
-    inp.onchange=async()=>{r.name=inp.value.trim()||r.name;await putRec(r);toast('Renamed')};
+    inp.onchange=async()=>{const n=inp.value.trim();if(!n){inp.value=r.name;return}r.name=n;try{await putRec(r);toast('Renamed')}catch(e){toast('Could not rename')}};
+    inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};
     el.querySelector('.play').onclick=()=>{
       const p=el.querySelector('.player');
       if(p){const m=p.querySelector('audio,video');m.pause();p.remove();return}
-      player(el,r);
+      player(el,r).catch(()=>toast('Could not play this recording'));
     };
     el.querySelectorAll('.mk button').forEach(b=>b.onclick=()=>player(el,r,Number(b.dataset.t)));
-    const fname=()=>(r.name.replace(/[^\w\- ]+/g,'').trim()||'recording')+'.'+ext(r.type);
-    el.querySelector('.dl').onclick=async()=>{
+    const tb=el.querySelector('.trim');if(tb)tb.onclick=()=>openTrim(r);
+    const fname=()=>(r.name.replace(/\.(webm|mp4|ogg|wav)$/i,'').replace(/[^\w\- ]+/g,'').trim()||'recording')+'.'+ext(r.type);
+    const download=async()=>{
       const u=URL.createObjectURL(r.blob||await r.getBlob()),a=document.createElement('a');
       a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Downloading…');
     };
+    el.querySelector('.dl').onclick=()=>download().catch(()=>toast('Could not export this recording'));
     el.querySelector('.shr').onclick=async()=>{
-      const f=new File([r.blob||await r.getBlob()],fname(),{type:r.type});
-      try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:r.name});return}}catch(e){if(e.name==='AbortError')return}
-      toast('Sharing not supported here – use download');
+      try{
+        const f=new File([r.blob||await r.getBlob()],fname(),{type:r.type});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:r.name});return}
+      }catch(e){if(e.name==='AbortError')return}
+      toast('Sharing is not available here. Downloading instead.');download().catch(()=>{});
     };
     el.querySelector('.del').onclick=async()=>{
-      if(!confirm('Delete this recording?'))return;
-      await delRec(r.id);if(urls.has(r.id))URL.revokeObjectURL(urls.get(r.id));toast('Deleted');loadAll();
+      if(!await confirmD('Delete this recording?','“'+r.name+'” will be removed from this device. This cannot be undone.','Delete'))return;
+      try{await delRec(r.id);if(urls.has(r.id)){URL.revokeObjectURL(urls.get(r.id));urls.delete(r.id)}toast('Deleted')}catch(e){toast('Could not delete')}loadAll();
     };
     listEl.appendChild(el);
   });
@@ -800,10 +897,105 @@ $('#q').oninput=renderList;
 $$('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;$$('[data-f]').forEach(x=>x.classList.toggle('on',x===b));renderList()});
 $('#clear').onclick=async()=>{
   if(!cache.length)return toast('Nothing to clear');
-  if(!confirm('Delete ALL recordings? This cannot be undone.'))return;
+  if(!await confirmD('Delete all recordings?','All '+cache.length+' recordings will be removed from this device. This cannot be undone.','Delete all'))return;
   await clearRecs();urls.forEach(u=>URL.revokeObjectURL(u));urls.clear();toast('All recordings deleted');loadAll();
 };
 loadAll();
+
+
+/* ---- trim: decode with WebAudio, pick start/end, save the selection as a new 16-bit WAV ---- */
+const TRIM_MAX=1800;                                      // seconds; decoded audio is held in memory
+function wavFromBuffer(buf,a,b){
+  const ch=Math.min(2,buf.numberOfChannels),sr=buf.sampleRate,i0=Math.floor(a*sr),n=Math.max(1,Math.min(buf.length,Math.floor(b*sr))-i0);
+  const out=new ArrayBuffer(44+n*ch*2),v=new DataView(out),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*ch*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*ch*2,true);
+  const d=[];for(let c=0;c<ch;c++)d.push(buf.getChannelData(c));
+  let o=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const x=Math.max(-1,Math.min(1,d[c][i0+i]||0));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}
+  return new Blob([out],{type:'audio/wav'});
+}
+async function openTrim(r){
+  const {d,close:closeD}=makeDlg('Trim recording',r.name,()=>cleanup());
+  let tctx=null,src=null,raf=0,buf=null,peaks=null,playing=false;
+  const body=document.createElement('div');d.appendChild(body);
+  const stopPlay=()=>{playing=false;cancelAnimationFrame(raf);if(src){try{src.onended=null;src.stop()}catch(e){}src=null}};
+  function cleanup(){stopPlay();if(tctx){tctx.close().catch(()=>{});tctx=null}buf=null}
+  const state=(txt,err)=>{body.innerHTML='';const x=document.createElement('div');x.className='state'+(err?' err':'');x.setAttribute('role',err?'alert':'status');if(!err){const sp=document.createElement('i');sp.className='spin';x.appendChild(sp)}const t=document.createElement('span');t.textContent=txt;x.appendChild(t);body.appendChild(x);
+    const a=document.createElement('div');a.className='dact';a.appendChild(dBtn('Close','',()=>closeD()));body.appendChild(a);a.firstChild.focus()};
+  state('Decoding audio…');
+  try{
+    if((r.dur||0)>TRIM_MAX)throw new Error('long');
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('noaudio');
+    tctx=new AC();const ab=await (r.blob||await r.getBlob()).arrayBuffer();
+    buf=await new Promise((ok,no)=>{const p=tctx.decodeAudioData(ab,ok,no);p&&p.catch&&p.catch(no)});
+    if(!tctx)return;                                      // dialog closed while decoding
+    if(buf.duration>TRIM_MAX)throw new Error('long');
+  }catch(e){if(!tctx&&!buf&&!document.body.contains(d))return;state(e&&e.message==='long'?'This recording is longer than 30 minutes, which is too long to trim in the browser.':'This recording could not be decoded, so it cannot be trimmed.',true);return}
+  const dur=buf.duration,ch0=buf.getChannelData(0),N=160;peaks=new Float32Array(N);
+  const step=Math.max(1,Math.floor(ch0.length/N));
+  for(let i=0;i<N;i++){let m=0;for(let k=i*step,e=Math.min(ch0.length,k+step);k<e;k+=Math.max(1,step>>6)){const x=Math.abs(ch0[k]);if(x>m)m=x}peaks[i]=m}
+  const mx=Math.max(.02,...peaks);
+  body.innerHTML='<canvas class="tpk" aria-hidden="true"></canvas><div class="trow"><label for="tS">Start</label><input type="range" id="tS" min="0" step="0.01"><output id="tSo"></output></div><div class="trow"><label for="tE">End</label><input type="range" id="tE" min="0" step="0.01"><output id="tEo"></output></div><p class="tinfo" id="tInfo"></p><div class="dact"></div>';
+  const cv=body.querySelector('canvas'),tS=body.querySelector('#tS'),tE=body.querySelector('#tE'),act=body.querySelector('.dact'),ti=body.querySelector('#tInfo');
+  const gap=Math.min(.2,dur/2);let head=-1;
+  tS.max=tE.max=dur;tS.value=0;tE.value=dur;
+  const t2=x=>fmt(x).replace(/^(\d\d):(\d\d)$/,'$1:$2')+'.'+String(Math.floor(x%1*10));
+  function paint(){
+    const dp=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.max(1,w*dp);cv.height=Math.max(1,h*dp);
+    const c=cv.getContext('2d');c.scale(dp,dp);c.clearRect(0,0,w,h);
+    const a=+tS.value/dur,b=+tE.value/dur,bw=w/N,col=getComputedStyle(document.documentElement).getPropertyValue('--a').trim()||'#7c5cff';
+    for(let i=0;i<N;i++){const x=i*bw,mid=(i+.5)/N,inside=mid>=a&&mid<=b,bh=Math.max(2,peaks[i]/mx*(h-14));
+      c.globalAlpha=inside?1:.25;c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(x+1,(h-bh)/2,Math.max(1,bw-2),bh,2):c.rect(x+1,(h-bh)/2,Math.max(1,bw-2),bh);c.fill()}
+    c.globalAlpha=1;c.fillStyle='#ff7ab8';c.fillRect(a*w-1,0,2,h);c.fillRect(b*w-1,0,2,h);
+    if(head>=0){c.fillStyle='#fff';c.fillRect(head/dur*w-1,0,2,h)}
+  }
+  function upd(){
+    body.querySelector('#tSo').textContent=t2(+tS.value);body.querySelector('#tEo').textContent=t2(+tE.value);
+    ti.textContent='Selection '+t2(+tE.value-+tS.value)+' of '+t2(dur);paint();
+  }
+  tS.oninput=()=>{if(+tS.value>+tE.value-gap)tS.value=+tE.value-gap;stopPlay();setPlayUi();upd()};
+  tE.oninput=()=>{if(+tE.value<+tS.value+gap)tE.value=+tS.value+gap;stopPlay();setPlayUi();upd()};
+  const pv=dBtn('▶ Preview','',()=>{if(playing){stopPlay();head=-1;setPlayUi();paint();return}
+    if(tctx.state==='suspended')tctx.resume();
+    const a=+tS.value,b=+tE.value;src=tctx.createBufferSource();src.buffer=buf;src.connect(tctx.destination);const t0=tctx.currentTime;src.start(0,a,b-a);playing=true;setPlayUi();
+    src.onended=()=>{stopPlay();head=-1;setPlayUi();paint()};
+    const loop=()=>{if(!playing)return;head=Math.min(b,a+tctx.currentTime-t0);paint();raf=requestAnimationFrame(loop)};loop();
+  });
+  function setPlayUi(){pv.textContent=playing?'■ Stop':'▶ Preview'}
+  const sv=dBtn('Save as new','go',async()=>{
+    sv.disabled=true;pv.disabled=true;sv.textContent='Saving…';stopPlay();
+    try{
+      const a=+tS.value,b=+tE.value,blob=wavFromBuffer(buf,a,b),base=r.name.replace(/\.(webm|mp4|ogg|wav)$/i,'');
+      await addRec({name:base+' (trimmed).wav',kind:'voice',type:'audio/wav',blob,dur:b-a,size:blob.size,date:Date.now(),markers:[]});
+      toast('Saved a trimmed copy');closeD();loadAll();
+    }catch(e){sv.disabled=false;pv.disabled=false;sv.textContent='Save as new';toast('Could not save. Storage may be full.')}
+  });
+  act.append(dBtn('Cancel','',()=>closeD()),pv,sv);
+  upd();tS.focus();
+  const ro=new ResizeObserver(()=>{if(cv.isConnected)paint()});ro.observe(cv);
+}
+
+/* ---- live waveform strip (time-domain peaks scroll right to left) ---- */
+const wv=$('#wave'),wx=wv.getContext('2d');let wbuf=null,wpk=[],wlast=0;
+function drawWave(){
+  const dp=Math.min(devicePixelRatio||1,2),w=wv.clientWidth,h=wv.clientHeight;if(!w||!h)return;
+  if(wv.width!==Math.round(w*dp)||wv.height!==Math.round(h*dp)){wv.width=Math.round(w*dp);wv.height=Math.round(h*dp)}
+  const live=state==='rec'&&analyser;
+  if(live){
+    if(!wbuf||wbuf.length!==analyser.fftSize)wbuf=new Uint8Array(analyser.fftSize);
+    const now=performance.now();
+    if(now-wlast>45){wlast=now;analyser.getByteTimeDomainData(wbuf);let m=0;for(let i=0;i<wbuf.length;i++){const x=Math.abs(wbuf[i]-128)/128;if(x>m)m=x}wpk.push(Math.min(1,m*1.6))}
+  }else if(state==='idle'||state==='busy'||state==='count'){wpk.length=0}
+  wv.classList.toggle('idle',!live&&state!=='pause');
+  wx.setTransform(dp,0,0,dp,0,0);wx.clearRect(0,0,w,h);
+  const bw=4,gap=2,n=Math.floor(w/(bw+gap)),col=getComputedStyle(root).getPropertyValue('--a').trim()||'#7c5cff';
+  while(wpk.length>n)wpk.shift();
+  for(let i=0;i<n;i++){
+    const k=wpk.length-n+i,v=k>=0?wpk[k]:0,bh=Math.max(3,v*(h-10)),x=i*(bw+gap)+gap;
+    wx.fillStyle=i>n-4&&live?'#ff7ab8':col;wx.globalAlpha=k>=0?.9:.3;
+    wx.beginPath();wx.roundRect?wx.roundRect(x,(h-bh)/2,bw,bh,2):wx.rect(x,(h-bh)/2,bw,bh);wx.fill();
+  }
+  wx.globalAlpha=1;
+}
 
 /* 3D-style orb */
 const cv=$('#orb'),cx=cv.getContext('2d');let W,H,dpr;
@@ -813,6 +1005,7 @@ new ResizeObserver(sz).observe(cv);sz();
 let t=0;
 function draw(){
   requestAnimationFrame(draw);
+  try{drawWave()}catch(e){}
   const paused=state==='pause';
   t+=paused?.003:.012;
   let target;

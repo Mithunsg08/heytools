@@ -928,6 +928,23 @@
    "tool": "video-player",
    "kind": "cache",
    "why": "Cache Storage of the public Video Player shell (open-source files only)."
+  },
+  {
+   "pattern": "mp_pl",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Saved playlists (names and titles/sources of tracks).",
+   "exception": "Intentionally unencrypted: music library data needed to restore playlists."
+  },
+  {
+   "pattern": "mp_eq",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "music-player",
+   "kind": "web",
+   "why": "Equaliser bands, preset and bass boost; no personal content, intentionally unencrypted."
   }
  ]
 }
