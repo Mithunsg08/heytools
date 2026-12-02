@@ -28,6 +28,7 @@
 {"@type":"Question","name":"How do I compress an image to 100 KB?","acceptedAnswer":{"@type":"Answer","text":"Add your image, type 100 in the size box, and press Compress. The tool lowers quality and, if needed, dimensions until the file fits."}},
 {"@type":"Question","name":"Can I compress a video to a specific size?","acceptedAnswer":{"@type":"Answer","text":"Yes. The video is re-encoded in your browser at a bitrate calculated from your target size. It takes about as long as the video itself, and the result is a close match to the target."}}]}]}
 </script>
+<link rel="stylesheet" href="../hey-ui.css">
 <style>
 :root{--bg:#eef2f6;--sf:#fff;--tx:#0d1b2a;--mu:#5b6b7d;--bd:#d5dde6;--ac:#2547ff;--acs:#e4e9ff;--wn:#e8530e;--ok:#0f9d6b;--r:20px}
 @media(prefers-color-scheme:dark){:root{--bg:#09111b;--sf:#101a28;--tx:#e9eef6;--mu:#93a3b6;--bd:#223247;--ac:#7f95ff;--acs:#1a2547;--wn:#ff8a52;--ok:#3ddc9d}}
@@ -109,12 +110,33 @@ h2{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:700;margin-bottom:18px}
 .how p,.about p{color:var(--mu)}
 .about{max-width:70ch}.about p+p{margin-top:12px}
 details{border-bottom:1px solid var(--bd);padding:16px 0}
-summary{cursor:pointer;font-weight:600;font-size:1.05rem}
+summary{cursor:pointer;font-weight:600;font-size:1.05rem;padding:9px 0}
 details p{color:var(--mu);margin-top:8px;max-width:70ch}
 .cta{margin-top:64px;background:var(--tx);color:var(--bg);border-radius:28px;padding:clamp(24px,5vw,44px);display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
 .cta h2{margin:0;font-size:clamp(1.5rem,3.5vw,2rem)}.cta p{opacity:.75;margin-top:6px}
 .cta .btn{background:var(--bg);color:var(--tx)}
 footer{padding:44px 0;color:var(--mu);font-size:.9rem}
+/* polish: 44px targets, pane transitions, states */
+.tabs button{min-height:44px}
+.chips button{min-height:44px;padding:9px 16px}
+.files button{min-width:44px;min-height:44px;border-radius:10px;transition:background .15s,color .15s}
+.files button:hover{background:var(--acs);color:var(--tx)}
+.btn{min-height:44px;transition:transform .12s,filter .15s,background .2s}
+.btn:hover:not(:disabled){filter:brightness(1.07)}.btn:active:not(:disabled){transform:scale(.97)}
+.btn.sm{min-height:44px}
+select{min-height:44px}
+.pane{animation:paneIn .28s ease-out both}
+.res li,.files li{animation:paneIn .25s ease-out both}
+@keyframes paneIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.st b{transition:background .25s,border-color .25s,color .25s}
+.drop{min-height:260px}
+.drop::before{content:"";width:56px;height:56px;border-radius:18px;background:var(--acs) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232547ff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/26px no-repeat;margin-bottom:6px}
+#pickErr{margin-top:14px}
+.hey-error{background:transparent}
+.res li.fail{border:1px solid color-mix(in srgb,var(--wn) 50%,var(--bd))}
+.res .working{display:flex;align-items:center;gap:10px}
+.res .working .hey-spinner{width:1.1rem;height:1.1rem;border-width:2px;flex:none}
+.bar i{background:linear-gradient(90deg,var(--ac),var(--ok))}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:560px){.steps .st span{display:none}.pdf span{display:none}}
@@ -159,6 +181,7 @@ footer{padding:44px 0;color:var(--mu);font-size:.9rem}
       <span id="ds">or click to choose · JPG, PNG, WebP, HEIC and more</span>
       <input type="file" id="fi" accept="image/*" multiple hidden>
     </label>
+    <div class="hey-error" id="pickErr" role="alert" hidden><p class="hey-error__title">Those files cannot be used</p><p class="hey-error__text" id="pickTxt"></p></div>
   </div>
 
   <div class="pane" data-s="2" hidden>
@@ -227,6 +250,7 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 $('#yr').textContent=new Date().getFullYear();
 
 function go(n){
+  $('#pickErr').hidden=true;
   $$('.pane').forEach(p=>p.hidden=p.dataset.s!=n);
   $$('.st').forEach(s=>{const i=+s.dataset.i;s.classList.toggle('on',i===n);s.classList.toggle('done',i<n)});
 }
@@ -247,7 +271,7 @@ function addFiles(list){
   // some phone pickers give files an empty type, so the extension decides when the type is missing
   const EXT={image:/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i,video:/\.(mp4|m4v|mov|webm|mkv|3gp|avi)$/i};
   const ok=[...list].filter(f=>f.type.startsWith(mode+'/')||(!f.type&&EXT[mode].test(f.name)));
-  if(!ok.length){alert('Please choose '+(mode==='image'?'image':'video')+' files.');return}
+  const pe=$('#pickErr');if(!ok.length){$('#pickTxt').textContent='Please choose '+(mode==='image'?'image':'video')+' files. Switch the tab above if you meant the other type.';pe.hidden=false;return}pe.hidden=true;
   files=mode==='video'?ok:ok;renderFiles();check();go(2);
 }
 function renderFiles(){
@@ -405,7 +429,7 @@ $('#go').onclick=async()=>{
   clearResults();again.hidden=true;go(3);document.body.dataset.busy='true';
   for(const f of files){
     const li=document.createElement('li');
-    li.innerHTML=`<div class="meta"><span class="nm">${esc(f.name)}</span><div class="bar"><i></i></div><small>Compressing…</small></div>`;
+    li.innerHTML=`<div class="meta"><span class="nm">${esc(f.name)}</span><div class="bar"><i></i></div><small class="working"><span class="hey-spinner" aria-hidden="true"></span>Compressing…</small></div>`;
     out.append(li);
     const bar=li.querySelector('i'),sm=li.querySelector('small'),meta=li.querySelector('.meta');
     try{
@@ -420,7 +444,7 @@ $('#go').onclick=async()=>{
       let note=blob===f?'Already under your target, so it was left as is.':blob.size>target*1.02?'Closest size reached for this file.':'';
       li.innerHTML=`${thumb}<div class="meta"><span class="nm">${esc(name)}</span><small>${fmt(f.size)} to <span class="ok">${fmt(blob.size)}</span>${pct?` (${pct}% smaller)`:''}</small>${note?`<small>${note}</small>`:''}</div>${mode==='image'&&blob!==f?'<button class="btn ghost sm" data-cmp="'+results.length+'" type="button" aria-expanded="false">Compare</button>':''}<a class="btn sm" href="${url}" download="${esc(name)}">Download</a>`;
       results.push({name,blob,orig:f,url,li})
-    }catch(e){meta.innerHTML=`<span class="nm">${esc(f.name)}</span><small style="color:var(--wn)">${esc(e.message||'Could not compress this file.')}</small>`}
+    }catch(e){li.classList.add('fail');meta.innerHTML=`<span class="nm">${esc(f.name)}</span><small style="color:var(--wn)">${esc(e.message||'Could not compress this file.')} Try a different file or a larger size.</small>`}
   }
   again.hidden=false;document.body.dataset.busy='false';
   const okN=results.length,tot=results.reduce((a,r)=>a+r.orig.size,0),now=results.reduce((a,r)=>a+r.blob.size,0);

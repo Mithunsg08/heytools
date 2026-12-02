@@ -12,6 +12,7 @@
 <meta property="og:title" content="Free QR Code &amp; Barcode Scanner – Scan with Your Camera, Private">
 <meta property="og:description" content="Scan QR codes and barcodes with your phone camera or an image. Results stay on your device. Works offline after the first load.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2314213D'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E📷%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../hey-ui.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"QR & Barcode Scanner","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Scan QR codes and barcodes with your phone camera or an image. Results stay on your device. Works offline after the first load."}</script>
 <style>
 @font-face{font-family:"Inter";src:url("../app/fonts/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
@@ -64,6 +65,30 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 
 video{width:100%;max-height:60vh;background:#000;border-radius:12px;display:block;object-fit:cover}.out{word-break:break-all;font-family:ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}.hist{list-style:none;margin:0;padding:0}.hist li{margin:0;padding:10px 0;border-bottom:1px solid var(--line);word-break:break-all}.hist li:last-child{border:0}.hist .t{font-size:.78rem;color:var(--muted)}.hist .v{display:block;font-family:ui-monospace,Menlo,monospace;font-size:.88rem;margin:2px 0 6px}.flags{margin:10px 0 0;padding:0;list-style:none}.flags li{font-size:.88rem;margin:4px 0;color:var(--warn);font-weight:600}.flags li.good{color:var(--ok)}.host{font-size:1.05rem;margin-top:12px;word-break:break-all}
 [hidden]{display:none!important}
+/* polish: stage, states, 44px targets, motion */
+button,.b{min-height:44px}
+button.x{min-height:44px;padding:8px 14px}
+.hist li{padding:14px 0}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:60vh;width:100%}
+.stage video{position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:0}
+.stage .frame{position:absolute;inset:18% 18%;pointer-events:none;opacity:0;transition:opacity .3s}
+.stage.live .frame{opacity:1}
+.frame i{position:absolute;width:26px;height:26px;border:4px solid var(--signal);border-radius:6px}
+.frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.frame i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.frame i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.frame i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.stage.hit .frame i{border-color:var(--ok)}
+.stage .idle{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:8px;text-align:center;padding:20px;background:linear-gradient(160deg,#1b2a4a,#0e1626);color:#e8ecf6;transition:opacity .3s}
+.stage .idle .hey-empty__title{color:#fff}.stage .idle .hey-empty__text{color:#b8c1d6}
+.stage.live .idle,.stage.busy .idle{opacity:0;pointer-events:none}
+.stage .busyx{position:absolute;inset:0;display:none;place-items:center;background:rgba(0,0,0,.55);color:#fff}
+.stage.busy .busyx{display:grid}
+.hey-error{margin-top:12px;text-align:left;justify-items:start}
+.hey-error .hey-btn{margin-top:6px}
+#outBox:not([hidden]){animation:qin .3s ease-out}
+.hist li{animation:qin .25s ease-out both}
+@keyframes qin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hist li.hey-empty{display:grid;border:0;padding:var(--hey-s-5) 0}
+
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style>
 <script src="../install-prompt.js" defer></script>
@@ -82,12 +107,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 <h1>QR & Barcode Scanner</h1>
 <p class="lead">Point your camera at a QR code or barcode. Nothing is uploaded.</p>
 <div class="card">
-<video id="vid" playsinline muted aria-label="Camera preview"></video>
+<div class="stage" id="stage"><video id="vid" playsinline muted aria-label="Camera preview"></video><div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="idle hey-empty" id="idle"><p class="hey-empty__title">Camera is off</p><p class="hey-empty__text">Tap Start camera and point it at a QR code or barcode, or scan from an image.</p></div>
+<div class="busyx hey-loading" role="status"><span class="hey-spinner" aria-hidden="true"></span><span>Starting camera…</span></div></div>
+<div id="err" hidden></div>
 <div class="row"><button id="go" class="sig" type="button">Start camera</button><button id="stop" class="alt" type="button" hidden>Stop</button><button id="pic" class="alt" type="button">Scan from image</button><input id="file" type="file" accept="image/*" hidden></div>
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
 <div id="outBox" hidden><div class="host hide" id="host"></div><ul class="flags hide" id="flags"></ul><div class="out" id="out"></div><div class="row"><button id="copy" type="button">Copy</button><button id="share" class="alt" type="button" hidden>Share</button><a id="open" class="alt" target="_blank" rel="noopener noreferrer" style="padding:10px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600" hidden>Open link</a></div><p class="sub" id="openNote" hidden style="margin:8px 0 0">Links are never opened automatically. Check the address above, then tap Open link.</p></div>
 </div>
-<div class="card"><div class="row" style="margin:0;justify-content:space-between"><h2 style="margin:0">Scan history</h2><button id="clr" class="alt x" type="button" hidden>Clear all</button></div><p class="sub" style="margin:4px 0 0">Last 50 scans, saved privately on this device.</p><ol class="hist" id="hist"><li>Nothing scanned yet.</li></ol></div>
+<div class="card"><div class="row" style="margin:0;justify-content:space-between"><h2 style="margin:0">Scan history</h2><button id="clr" class="alt x" type="button" hidden>Clear all</button></div><p class="sub" style="margin:4px 0 0">Last 50 scans, saved privately on this device.</p><ol class="hist" id="hist"><li class="hey-empty"><p class="hey-empty__title">No scans yet</p><p class="hey-empty__text">Scanned codes appear here, newest first.</p></li></ol></div>
 <section class="seo">
 <h2>Scan QR codes and barcodes privately</h2><p>This scanner decodes codes inside your browser using your device camera. No image or result is sent to a server. It reads QR codes, EAN, UPC, Code 128 and other common barcode formats where your browser supports the built-in barcode detector.</p>
 </section>
@@ -100,9 +128,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 <script>
 (async function(){
 const $=id=>document.getElementById(id);let stream=null,det=null,raf=0,last='';
-const msg=t=>$('msg').textContent=t;
+const msg=t=>{$('msg').textContent=t};
+function fail(title,text,retry){const e=$('err');e.hidden=false;e.textContent='';e.className='hey-error';e.setAttribute('role','alert');
+ const a=document.createElement('p');a.className='hey-error__title';a.textContent=title;const b=document.createElement('p');b.className='hey-error__text';b.textContent=text;e.appendChild(a);e.appendChild(b);
+ if(retry){const r=document.createElement('button');r.type='button';r.className='hey-btn hey-btn--secondary';r.textContent='Try again';r.onclick=retry;e.appendChild(r)}}
+const clearFail=()=>{$('err').hidden=true};
+const stageSet=c=>{const s=$('stage');['live','busy','hit'].forEach(k=>s.classList.toggle(k,k===c||(c==='hit'&&k==='live')))};
 async function init(){
- if(!('BarcodeDetector' in window)){msg('This browser cannot read codes yet. Use Chrome on Android or a recent desktop Chrome or Edge.');$('go').disabled=true;$('pic').disabled=true;return false}
+ if(!('BarcodeDetector' in window)){fail('Scanning is not supported here','This browser cannot read codes yet. Use Chrome on Android or a recent desktop Chrome or Edge.');$('go').disabled=true;$('pic').disabled=true;return false}
  let f;try{f=await BarcodeDetector.getSupportedFormats()}catch(e){f=['qr_code']}
  det=new BarcodeDetector({formats:f});return true}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -133,7 +166,7 @@ function show(v,noAdd){
  if(!noAdd&&v!==last){last=v;if(!(hist[0]&&hist[0].v===v)){hist.unshift({v,t:Date.now()});hist=hist.slice(0,50);saveH();drawH()}if(navigator.vibrate)navigator.vibrate(60)}}
 function drawH(){
  $('clr').hidden=!hist.length;
- $('hist').innerHTML=hist.length?hist.map((x,i)=>'<li><span class="t">'+esc(new Date(x.t).toLocaleString())+'</span><span class="v">'+esc(x.v.length>200?x.v.slice(0,200)+'…':x.v)+'</span><div class="row" style="margin:0"><button class="alt x" data-a="view" data-i="'+i+'" type="button">View</button><button class="alt x" data-a="copy" data-i="'+i+'" type="button">Copy</button>'+(navigator.share?'<button class="alt x" data-a="share" data-i="'+i+'" type="button">Share</button>':'')+'<button class="d x" data-a="del" data-i="'+i+'" type="button" aria-label="Delete this scan">Delete</button></div></li>').join(''):'<li>Nothing scanned yet.</li>'}
+ $('hist').innerHTML=hist.length?hist.map((x,i)=>'<li><span class="t">'+esc(new Date(x.t).toLocaleString())+'</span><span class="v">'+esc(x.v.length>200?x.v.slice(0,200)+'…':x.v)+'</span><div class="row" style="margin:0"><button class="alt x" data-a="view" data-i="'+i+'" type="button">View</button><button class="alt x" data-a="copy" data-i="'+i+'" type="button">Copy</button>'+(navigator.share?'<button class="alt x" data-a="share" data-i="'+i+'" type="button">Share</button>':'')+'<button class="d x" data-a="del" data-i="'+i+'" type="button" aria-label="Delete this scan">Delete</button></div></li>').join(''):'<li class="hey-empty"><p class="hey-empty__title">No scans yet</p><p class="hey-empty__text">Scanned codes appear here, newest first.</p></li>'}
 const copyT=t=>navigator.clipboard.writeText(t).then(()=>msg('Copied.'),()=>msg('Copy failed.'));
 const shareT=t=>navigator.share({text:t}).catch(e=>{if(e&&e.name!=='AbortError')msg('Share failed.')});
 $('hist').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.dataset.i,x=hist[i];if(!x)return;
@@ -146,18 +179,19 @@ $('share').onclick=()=>shareT($('out').textContent);
 drawH();
 async function loop(){
  if(!stream)return;
- try{const r=await det.detect($('vid'));if(r.length){show(r[0].rawValue);msg('Code found.')}}catch(e){}
+ try{const r=await det.detect($('vid'));if(r.length){show(r[0].rawValue);msg('Code found.');stageSet('hit');setTimeout(()=>{if(stream)stageSet('live')},900)}}catch(e){}
  raf=requestAnimationFrame(()=>setTimeout(loop,150))}
 async function start(){
- if(!det&&!(await init()))return;
+ clearFail();stageSet('busy');$('go').disabled=true;
+ if(!det&&!(await init())){stageSet('');$('go').disabled=true;return}
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-  $('vid').srcObject=stream;await $('vid').play();$('go').hidden=true;$('stop').hidden=false;msg('Scanning…');loop()}
- catch(e){msg('Camera blocked. Allow camera access in your browser or phone settings, or scan from an image.')}}
-function stop(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('vid').srcObject=null;$('go').hidden=false;$('stop').hidden=true;msg('Camera stopped.')}
+  $('vid').srcObject=stream;await $('vid').play();$('go').hidden=true;$('go').disabled=false;$('stop').hidden=false;stageSet('live');msg('Scanning…');loop()}
+ catch(e){stageSet('');$('go').disabled=false;msg('');fail('Camera unavailable','Allow camera access in your browser or phone settings, or scan from an image instead.',start)}}
+function stop(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('vid').srcObject=null;stageSet('');$('go').hidden=false;$('stop').hidden=true;msg('Camera stopped.')}
 $('go').onclick=start;$('stop').onclick=stop;
 $('pic').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!det&&!(await init()))return;
- try{const b=await createImageBitmap(f);const r=await det.detect(b);if(r.length){show(r[0].rawValue);msg('Code found.')}else msg('No code found in that image.')}catch(err){msg('Could not read that image.')}};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;clearFail();if(!det&&!(await init()))return;
+ try{const b=await createImageBitmap(f);const r=await det.detect(b);if(r.length){show(r[0].rawValue);msg('Code found.')}else{msg('');fail('No code found','Try a sharper, closer image where the whole code is visible.')}}catch(err){fail('Could not read that image','Choose a PNG, JPG or WebP file.')}};
 $('copy').onclick=()=>copyT($('out').textContent);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)stop()});
 init();

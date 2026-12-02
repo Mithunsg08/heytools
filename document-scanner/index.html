@@ -32,6 +32,7 @@
 {"@type":"Question","name":"How do I scan several pages into one PDF?","acceptedAnswer":{"@type":"Answer","text":"Add a page, adjust it, then use Add page on the last step to scan the next one. Reorder pages with the arrow buttons and press Download PDF."}},
 {"@type":"Question","name":"What does the Black and white filter do?","acceptedAnswer":{"@type":"Answer","text":"It uses an adaptive threshold that compares each pixel with its surroundings, so text stays dark and the page turns white even with uneven lighting."}}]}]}
 </script>
+<link rel="stylesheet" href="../hey-ui.css">
 <style>
 :root{--bg:#f6f6f4;--sf:#fff;--tx:#0b0b0c;--mu:#62666d;--bd:#e2e2de;--ac:#0b0b0c;--ai:#fff;--soft:#efefec;--wn:#c2410c;--r:22px}
 @media(prefers-color-scheme:dark){:root{--bg:#0b0b0c;--sf:#151517;--tx:#f4f4f2;--mu:#a1a5ac;--bd:#2a2a2e;--ac:#f4f4f2;--ai:#0b0b0c;--soft:#202023;--wn:#fb923c}}
@@ -112,9 +113,25 @@ h2{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:700;margin-bottom:16px}
 .how p,.about p{color:var(--mu)}
 .about{max-width:70ch}.about p+p{margin-top:12px}
 details{border-bottom:1px solid var(--bd);padding:16px 0}
-summary{cursor:pointer;font-weight:600;font-size:1.05rem}
+summary{cursor:pointer;font-weight:600;font-size:1.05rem;padding:9px 0}
 details p{color:var(--mu);margin-top:8px;max-width:70ch}
 footer.f{padding:40px 0 10px;color:var(--mu);font-size:.9rem}
+/* polish: transitions, hey-ui states, 44px targets */
+.pane{animation:paneIn .28s ease-out both}
+.card{animation:paneIn .25s ease-out both}
+@keyframes paneIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn{transition:transform .12s,border-color .2s,filter .15s}
+.btn:hover:not(:disabled){filter:brightness(1.1)}
+.seg button{min-height:44px;transition:background .2s,color .2s}
+.chips button{transition:background .2s,color .2s,border-color .2s}
+.st b{transition:background .25s,border-color .25s,color .25s}
+.drop:hover{border-color:var(--tx)}
+.busy{animation:fadeIn .15s ease-out}
+.busy div{display:flex;align-items:center;gap:12px;background:var(--sf);color:var(--tx);border:1px solid var(--bd);box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.busy .hey-spinner{flex:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.hey-error{margin:12px 0;background:transparent;text-align:left;justify-items:start}
+.hey-empty{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:420px){.st span{display:none}.st.on span{display:inline}.btn{padding:10px 14px}}
 </style>
@@ -257,10 +274,11 @@ function show(n){
   var s=document.querySelectorAll('.st');
   for(i=0;i<s.length;i++){var k=+s[i].dataset.i;s[i].classList.toggle('on',k===n);s[i].classList.toggle('done',k<n)}
 }
-function busy(t){var b=$('busy');if(!b){b=document.createElement('div');b.id='busy';b.className='busy';b.setAttribute('role','status');b.innerHTML='<div></div>';document.body.appendChild(b)}b.firstChild.textContent=t||'Working...';b.hidden=false}
+function busy(t){var b=$('busy');if(!b){b=document.createElement('div');b.id='busy';b.className='busy';b.setAttribute('role','status');b.innerHTML='<div class="hey-loading" style="padding:0"><span class="hey-spinner" aria-hidden="true"></span><span></span></div>';document.body.appendChild(b)}b.firstChild.lastChild.textContent=t||'Working...';b.hidden=false}
 function unbusy(){var b=$('busy');if(b)b.hidden=true}
 function tick(){return new Promise(function(r){setTimeout(r,30)})}
-function err(id,t){var e=$(id);e.textContent=t||'';e.hidden=!t}
+function err(id,t){var e=$(id);e.textContent='';e.hidden=!t;e.className=t?'hey-error':'msg';if(!t)return;
+  var a=document.createElement('p');a.className='hey-error__title';a.textContent=id==='err3'?'Could not finish':'Could not add that';var b=document.createElement('p');b.className='hey-error__text';b.textContent=t;e.appendChild(a);e.appendChild(b)}
 function mk(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
 
@@ -520,6 +538,7 @@ function goExport(){
 }
 function drawGrid(){
   var g=$('grid');g.innerHTML='';
+  if(!pages.length){g.innerHTML='<li class="hey-empty"><p class="hey-empty__title">No pages yet</p><p class="hey-empty__text">Add a page with the camera or from your gallery.</p></li>';return}
   pages.forEach(function(p,i){
     var o=render(p),li=document.createElement('li');li.className='card';
     var th=document.createElement('div');th.className='th';
