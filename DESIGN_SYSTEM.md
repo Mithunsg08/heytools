@@ -18,3 +18,6 @@ Use it from a tool with `<link rel="stylesheet" href="../hey-ui.css">`. The tool
 2. Build dialog text with `textContent`, never `innerHTML` with user data.
 3. No fonts, images or scripts are loaded by the stylesheet.
 4. Tools using it so far: `focus-timer` (dialogs, empty state), `password-generator` (copy-failed dialog).
+
+## App shell (app/app.css)
+The shell has its own polish layer at the end of `app/app.css`: type scale (`--fs-*`), easing (`--ease`, `--ease-spring`), depth (`--lift`, `--hair`), a shared focus ring (`--ring`), 44px minimum touch targets, entrance animations (cards, toast, settings sheet, tool opening), a shimmer loading overlay and a dashed empty state. All motion is switched off under `prefers-reduced-motion`. Themes keep working through the existing `--bg/--panel/--ink/--accent` tokens.

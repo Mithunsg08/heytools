@@ -82,6 +82,22 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .bulk .ghost{padding:3px 12px;font-size:13px;flex:none}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;font-weight:600;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.tool{box-shadow:0 1px 0 var(--line),0 24px 60px -32px rgba(60,40,160,.35)}
+.vault{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 7%,var(--panel)),var(--panel))}
+.btn,.ghost,.tabs button,.meter span{transition:filter .18s,transform .18s,background .25s,color .18s,border-color .18s}
+.btn:active,.ghost:active{transform:scale(.97)}
+.btn{min-height:44px}.ghost{min-height:44px}.bulk .ghost{min-height:36px;padding:6px 14px}
+.opt{min-height:48px}.opt input{width:24px;height:24px}
+.guide{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15px;line-height:1.5;color:var(--mute)}
+.guide b{color:var(--ink)}.guide ul{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+.clip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+.clip .bar{flex:1 1 120px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.clip .bar i{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left;transition:transform 1s linear}
+.clip .ghost{min-height:36px;padding:4px 14px}
+.stats b{font-variant-numeric:tabular-nums}
+.pw{transition:filter .25s}
+.vault{animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 main section{margin-top:64px}
 h2{font-size:clamp(1.6rem,3.5vw,2.3rem);letter-spacing:-.025em;line-height:1.1;margin:0 0 16px}
 h3{margin:0 0 6px;font-size:1.1rem}
@@ -122,12 +138,14 @@ footer{margin:72px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid 
         <div class="pw" id="pw" aria-live="polite" aria-label="Generated password"></div>
         <button class="btn alt icon" id="eye" type="button" aria-label="Show or hide password" title="Show or hide">👁</button>
       </div>
-      <div class="meter" id="meter" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="meter" id="meter" role="img" aria-label="Password strength meter"><span></span><span></span><span></span><span></span><span></span></div>
       <div class="stats" aria-live="polite">
         <span>Strength: <b id="sLabel">–</b></span>
         <span>Entropy: <b id="sBits">–</b></span>
         <span>Time to crack: <b id="sTime">–</b></span>
       </div>
+      <div class="guide" id="guide" aria-live="polite"></div>
+      <div class="clip hidden" id="clip" role="status"><span id="clipTxt"></span><span class="bar" aria-hidden="true"><i id="clipBar"></i></span><button class="ghost" id="clipNow" type="button">Clear now</button></div>
       <div class="acts">
         <button class="btn" id="copy" type="button">Copy password</button>
         <button class="btn alt" id="regen" type="button">Generate new</button>
@@ -249,13 +267,33 @@ function run(){
   var n=+$("#count").value;cur=[];var first=null;
   for(var i=0;i<n;i++){var r=one();if(!r){cur=[];break}cur.push(r.t);if(!first)first=r}
   var pw=$("#pw");
-  if(!first){pw.textContent="Select at least one character type";["#sLabel","#sBits","#sTime"].forEach(function(s){$(s).textContent="–"});document.querySelectorAll("#meter span").forEach(function(m){m.style.background=""});$("#bulk").classList.add("hidden");return}
+  if(!first){pw.textContent="Select at least one character type";["#sLabel","#sBits","#sTime"].forEach(function(s){$(s).textContent="–"});document.querySelectorAll("#meter span").forEach(function(m){m.style.background=""});$("#bulk").classList.add("hidden");$("#guide").textContent="Turn on at least one character type to generate a password.";return}
   pw.innerHTML=paint(first.t);
-  var L=level(first.bits);
+  var L=level(first.bits);guidance(first);
   $("#sLabel").textContent=L[1];$("#sBits").textContent=Math.round(first.bits)+" bits";$("#sTime").textContent=fmtTime(first.bits);
   document.querySelectorAll("#meter span").forEach(function(m,i){m.style.background=i<L[0]?L[2]:""});
   var bk=$("#bulk");
   if(n>1){bk.classList.remove("hidden");$("#list").innerHTML=cur.map(function(p,i){return'<li><span>'+paint(p)+'</span><button class="ghost" data-i="'+i+'" type="button">Copy</button></li>'}).join("")}else bk.classList.add("hidden");
+}
+function guidance(r){
+  var b=r.bits,L=level(b),n=+$("#len").value,tips=[];
+  var head=b<40?"Too easy to crack. Do not use this for anything important.":b<60?"Fine for a throwaway account, weak for anything that matters.":b<80?"Good for most accounts.":b<100?"Very good. Suitable for email, banking and your password manager.":"Excellent. Beyond any realistic offline attack.";
+  if(S.mode==="random"){
+    if(n<16)tips.push("Make it 16 or more characters.");
+    if(!$("#up").checked||!$("#lo").checked)tips.push("Mix upper and lower case letters.");
+    if(!$("#nu").checked)tips.push("Add numbers.");
+    if(!$("#sy").checked&&n<20)tips.push("Add symbols, or lengthen it, to gain more bits.");
+    if($("#exc").value.length>6)tips.push("Excluding many characters shrinks the pool.");
+  }else if(S.mode==="phrase"){
+    if(n<5)tips.push("Use 5 or more words for a strong passphrase.");
+    if(!$("#pnum").checked&&b<80)tips.push("Add a number or another word.");
+  }else{
+    tips.push(n<6?"Use at least 6 digits.":"PINs are only safe when the service limits wrong attempts.");
+    tips.push("Never reuse a PIN across cards or devices.");
+  }
+  if(b>=80&&!tips.length)tips.push("Store it in a password manager and turn on two-factor authentication.");
+  var g=$("#guide");g.textContent="";var bb=document.createElement("b");bb.textContent=L[1]+". ";g.appendChild(bb);g.appendChild(document.createTextNode(head));
+  if(tips.length){var u=document.createElement("ul");tips.forEach(function(t){var li=document.createElement("li");li.textContent=t;u.appendChild(li)});g.appendChild(u)}
 }
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.id);toast.id=setTimeout(function(){t.classList.remove("on")},1600)}
 function copyFailed(t){
@@ -271,8 +309,26 @@ function copyFailed(t){
   b.onclick=end;a.appendChild(b);d.appendChild(h);d.appendChild(p);d.appendChild(i);d.appendChild(a);sc.appendChild(d);document.body.appendChild(sc);
   document.addEventListener("keydown",kd,true);i.focus();i.select();
 }
+var CLR=30,clip={t:null,left:0,timer:null};
+function clipStop(){clearInterval(clip.timer);clip.timer=null;clip.t=null;$("#clip").classList.add("hidden")}
+function clipDraw(){$("#clipTxt").textContent="Clipboard clears in "+clip.left+"s";$("#clipBar").style.transform="scaleX("+(clip.left/CLR)+")"}
+function clipClear(){
+  var t=clip.t;if(t==null)return;
+  function wipe(){navigator.clipboard.writeText("").then(function(){clipStop();toast("Clipboard cleared")},function(){clip.left=0;$("#clipTxt").textContent="Could not clear automatically. Copy something else to replace it.";$("#clipBar").style.transform="scaleX(0)";clearInterval(clip.timer);clip.timer=null;clip.pending=true})}
+  if(!(navigator.clipboard&&window.isSecureContext&&navigator.clipboard.writeText)){clipStop();return}
+  if(navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(cur){if(cur===t)wipe();else{clipStop();toast("Clipboard changed, left as is")}},wipe);
+  }else wipe();
+}
+function clipStart(t){
+  if(!(navigator.clipboard&&window.isSecureContext))return;
+  clearInterval(clip.timer);clip.t=t;clip.left=CLR;clip.pending=false;$("#clip").classList.remove("hidden");clipDraw();
+  clip.timer=setInterval(function(){clip.left--;if(clip.left<=0){clip.left=0;clipDraw();clearInterval(clip.timer);clip.timer=null;clipClear()}else clipDraw()},1000);
+}
+$("#clipNow").addEventListener("click",clipClear);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&clip.pending){clip.pending=false;clipClear()}});
 function copy(t){
-  function ok(){toast("Copied to clipboard")}
+  function ok(){toast("Copied. Clipboard clears in "+CLR+"s");clipStart(t)}
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,fb);else fb();
   function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){copyFailed(t)}a.remove()}
 }

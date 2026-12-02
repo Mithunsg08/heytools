@@ -11,6 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Free Spin the Wheel – Random Picker for Decisions, Games &amp; Raffles">
 <meta property="og:description" content="Add your options and spin a colourful wheel to pick a random winner. Free, fair and works offline.">
+<link rel="stylesheet" href="../hey-ui.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231D1D1F'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E🎡%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Spin Wheel","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Add your options and spin a colourful wheel to pick a random winner. Free, fair and works offline."}</script>
 <style>
@@ -76,6 +77,21 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 #ops{min-height:180px;background:var(--panel2);border-radius:18px}
 .list li{padding:13px 8px}
 @media(prefers-reduced-motion:reduce){#spin{transition:none}}
+button,.chip,input,select,textarea{min-height:44px}
+button.x{min-height:44px;min-width:44px}
+.chip{transition:background .2s,color .2s,transform .12s,box-shadow .2s}
+.chip[aria-pressed=true]{box-shadow:0 6px 16px -8px var(--accent)}
+.card{animation:cardin .4s ease-out both}.card:nth-of-type(2){animation-delay:.05s}.card:nth-of-type(3){animation-delay:.1s}
+@keyframes cardin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.win{transition:opacity .25s}
+.sw{display:inline-flex;gap:0;border-radius:99px;overflow:hidden;width:44px;height:14px;flex:none;border:1px solid var(--line)}.sw i{flex:1}
+.saved li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved li .nm b{display:block;overflow:hidden;text-overflow:ellipsis}
+.hist-t{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.hh h2{margin:0}
+.nameRow{display:flex;gap:10px}.nameRow input{flex:1;min-width:0}
+.hey-empty{padding:18px 8px}
+@media(prefers-reduced-motion:reduce){.card{animation:none}.chip{transition:none}}
 </style>
 <script src="../install-prompt.js" defer></script>
 <meta property="og:site_name" content="HeyTools">
@@ -96,8 +112,13 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <div class="win" id="win" aria-live="polite">Ready to spin</div><div class="sub" id="sub">Tap spin to pick a winner.</div>
 <div class="row" style="justify-content:center"><button id="spin" type="button" style="min-width:150px;padding:14px 26px;font-size:1.05rem">Spin</button><button id="rm" class="g hide" type="button">Remove winner</button></div></div>
 <div class="card"><h2>Options</h2><label for="ops" style="margin-top:0">One per line (up to 30)</label><textarea id="ops" spellcheck="false"></textarea>
-<div class="chips" id="pre" style="margin-top:12px"></div></div>
-<div class="card"><h2>Recent results</h2><ul class="list" id="hist"><li class="muted">No spins yet.</li></ul></div>
+<div class="chips" id="pre" style="margin-top:12px"></div>
+<div class="lbl" style="margin-top:16px" id="thl">Wheel colours</div><div class="chips" id="themes" role="group" aria-labelledby="thl"></div></div>
+<div class="card"><h2>Saved wheels</h2><label for="wname" style="margin-top:0">Save the current options and colours as</label>
+<div class="nameRow"><input id="wname" maxlength="40" placeholder="e.g. Friday dinner" autocomplete="off"><button id="wsave" type="button">Save</button></div>
+<div class="msg" id="wmsg" role="status"></div>
+<ul class="list saved" id="saved"></ul></div>
+<div class="card"><div class="hh"><h2>History</h2><button id="hclr" class="g x hide" type="button">Clear</button></div><ul class="list" id="hist"></ul></div>
 <section class="seo">
 <h2>Spin the wheel</h2><p>Type your options, spin the wheel and get a fair random pick. Use it to choose what to eat, who goes first, a raffle winner or a team name. Presets give you a quick start.</p>
 </section>
@@ -113,25 +134,43 @@ let locked=false;const SAVE=(k,v)=>{if(locked)return;HeySecure.setJSON(k,v).catc
 const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),K='heytools.wheel.v1';
 const PRE={'Yes / No':'Yes\nNo','Dinner':'Pizza\nBurger\nSushi\nPasta\nSalad\nTacos\nBiryani\nNoodles','Truth or dare':'Truth\nDare','1 to 10':'1\n2\n3\n4\n5\n6\n7\n8\n9\n10','Coin flip':'Heads\nTails'};
 $('pre').innerHTML=Object.keys(PRE).map(k=>'<button class="chip" type="button" data-k="'+k+'">'+k+'</button>').join('');
-let ops=[],rot=0,spinning=false,hist=[];
-try{const s=await HeySecure.getJSON(K,null);if(s){$('ops').value=s.ops||'';hist=s.hist||[]}}catch(e){LOCK()}
+const PAL={rainbow:{n:'Rainbow',h:0,sp:360,s:78},ocean:{n:'Ocean',h:175,sp:75,s:72},sunset:{n:'Sunset',h:345,sp:75,s:82},forest:{n:'Forest',h:75,sp:90,s:56},candy:{n:'Candy',h:285,sp:90,s:74},mono:{n:'Mono',h:215,sp:0,s:12}};
+const colAt=(t,i,n)=>{const p=PAL[t]||PAL.rainbow;if(t==='mono')return'hsl(215,'+(8+(i%3)*4)+'%,'+(34+(i%3)*10)+'%)';return'hsl('+(((p.h+i*p.sp/n+(i%2?0:12))%360+360)%360)+','+p.s+'%,'+(i%2?56:62)+'%)'};
+const swatch=t=>'<span class="sw" aria-hidden="true">'+[0,1,2,3,4].map(i=>'<i style="background:'+colAt(t,i,5)+'"></i>').join('')+'</span>';
+let ops=[],rot=0,spinning=false,hist=[],theme='rainbow',saved=[];
+const esc=s=>String(s).replace(/[&<>"]/g,'');
+try{const s=await HeySecure.getJSON(K,null);if(s){$('ops').value=s.ops||'';hist=(s.hist||[]).map(h=>typeof h==='string'?{w:h}:h).filter(h=>h&&h.w);if(PAL[s.theme])theme=s.theme;saved=Array.isArray(s.saved)?s.saved.filter(w=>w&&w.name&&typeof w.ops==='string').slice(0,30):[]}}catch(e){LOCK()}
 if(!$('ops').value)$('ops').value=PRE['Dinner'];
 const read=()=>{ops=$('ops').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,30)};
-const save=()=>SAVE(K,{ops:$('ops').value,hist:hist.slice(0,8)});
+const save=()=>SAVE(K,{ops:$('ops').value,hist:hist.slice(0,30),theme,saved});
 function draw(){const W=cv.width,R=W/2-8,n=Math.max(ops.length,1),seg=Math.PI*2/n;c.clearRect(0,0,W,W);c.save();c.translate(W/2,W/2);c.rotate(rot);
- for(let i=0;i<n;i++){const a0=i*seg-Math.PI/2,a1=a0+seg;c.beginPath();c.moveTo(0,0);c.arc(0,0,R,a0,a1);c.closePath();c.fillStyle=ops.length?'hsl('+((i*360/n+ (i%2?0:12))%360)+',78%,'+(i%2?56:62)+'%)':'#ccc';c.fill();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.stroke();
+ for(let i=0;i<n;i++){const a0=i*seg-Math.PI/2,a1=a0+seg;c.beginPath();c.moveTo(0,0);c.arc(0,0,R,a0,a1);c.closePath();c.fillStyle=ops.length?colAt(theme,i,n):'#ccc';c.fill();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.stroke();
   if(ops.length){c.save();c.rotate(a0+seg/2);c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=4;c.textAlign='right';c.textBaseline='middle';const fs=Math.max(22,Math.min(46,R*0.9*seg*0.5,520/Math.max(n,6)*2));c.font='700 '+fs+'px Inter,system-ui,sans-serif';let t=ops[i];while(c.measureText(t).width>R*0.72&&t.length>3)t=t.slice(0,-2);if(t!==ops[i])t+='…';c.fillText(t,R-26,0);c.restore()}}
  c.beginPath();c.arc(0,0,38,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.restore()}
 function winner(){const n=ops.length,seg=Math.PI*2/n,a=((-rot)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);return Math.min(n-1,Math.floor(a/seg))}
 function spin(){read();if(ops.length<2){$('win').textContent='Add at least 2 options';return}if(spinning)return;spinning=true;$('spin').disabled=true;$('rm').classList.add('hide');$('win').textContent='Spinning…';$('sub').textContent='';
  const start=rot,extra=(Math.PI*2)*(5+Math.random()*3)+Math.random()*Math.PI*2,dur=matchMedia('(prefers-reduced-motion:reduce)').matches?900:4600,t0=performance.now();let last=-1;
  (function frame(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3.4);rot=start+extra*e;draw();const w=winner();if(w!==last){last=w;if(p<1&&navigator.vibrate)navigator.vibrate(8)}
-  if(p<1)requestAnimationFrame(frame);else{spinning=false;$('spin').disabled=false;const win=ops[winner()];$('win').textContent=win;$('sub').textContent='The wheel has spoken.';$('rm').classList.remove('hide');hist.unshift(win);save();showHist();if(navigator.vibrate)navigator.vibrate([60,40,60])}})(t0)}
-function showHist(){$('hist').innerHTML=hist.length?hist.slice(0,8).map((h,i)=>'<li><b style="flex:1">'+h.replace(/[&<>]/g,'')+'</b><span class="muted">#'+(hist.length-i)+'</span></li>').join(''):'<li class="muted">No spins yet.</li>'}
+  if(p<1)requestAnimationFrame(frame);else{spinning=false;$('spin').disabled=false;const win=ops[winner()];$('win').textContent=win;$('sub').textContent='The wheel has spoken.';$('rm').classList.remove('hide');hist.unshift({w:win,t:Date.now()});hist=hist.slice(0,30);save();showHist();if(navigator.vibrate)navigator.vibrate([60,40,60])}})(t0)}
+function showHist(){const L=$('hist');$('hclr').classList.toggle('hide',!hist.length);
+ if(!hist.length){L.innerHTML='<li class="hey-empty" style="display:grid"><p class="hey-empty__title">No spins yet</p><p class="hey-empty__text">Your results will appear here, newest first.</p></li>';return}
+ L.innerHTML=hist.slice(0,12).map((h,i)=>'<li><b style="flex:1;min-width:0;overflow-wrap:anywhere">'+esc(h.w)+'</b><span class="hist-t">'+(h.t?new Date(h.t).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'#'+(hist.length-i))+'</span></li>').join('')}
+function showThemes(){$('themes').innerHTML=Object.keys(PAL).map(k=>'<button class="chip" type="button" data-t="'+k+'" aria-pressed="'+(k===theme)+'" style="display:inline-flex;gap:8px;align-items:center">'+swatch(k)+PAL[k].n+'</button>').join('')}
+function showSaved(){const L=$('saved');if(!saved.length){L.innerHTML='<li class="hey-empty" style="display:grid"><p class="hey-empty__title">No saved wheels</p><p class="hey-empty__text">Name your current wheel and save it to reuse later.</p></li>';return}
+ L.innerHTML=saved.map((w,i)=>'<li>'+swatch(w.theme)+'<span class="nm"><b>'+esc(w.name)+'</b><span class="sub">'+w.ops.split('\n').filter(x=>x.trim()).length+' options</span></span><button class="g x" type="button" data-l="'+i+'" aria-label="Load '+esc(w.name)+'">Load</button><button class="d x" type="button" data-d="'+i+'" aria-label="Delete '+esc(w.name)+'">Delete</button></li>').join('')}
+const wmsg=(t,ok)=>{const m=$('wmsg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')};
 $('spin').onclick=spin;$('rm').onclick=()=>{const w=winner();ops.splice(w,1);$('ops').value=ops.join('\n');$('rm').classList.add('hide');$('win').textContent='Removed';save();draw()};
 $('ops').addEventListener('input',()=>{read();if(!spinning)draw();save()});
 $('pre').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;$('ops').value=PRE[b.dataset.k];read();draw();save()};
-read();draw();showHist();
+$('themes').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;theme=b.dataset.t;showThemes();draw();save()};
+$('wsave').onclick=()=>{const name=$('wname').value.trim();read();if(!name){wmsg('Give the wheel a name first.');return}if(ops.length<2){wmsg('Add at least 2 options before saving.');return}
+ const e={name:name.slice(0,40),ops:$('ops').value,theme},i=saved.findIndex(w=>w.name.toLowerCase()===e.name.toLowerCase());if(i>=0)saved[i]=e;else{if(saved.length>=30){wmsg('You can keep up to 30 wheels. Delete one first.');return}saved.unshift(e)}
+ $('wname').value='';wmsg(i>=0?'Updated "'+esc(e.name)+'".':'Saved "'+esc(e.name)+'".',1);showSaved();save()};
+$('saved').onclick=e=>{const l=e.target.closest('[data-l]'),d=e.target.closest('[data-d]');
+ if(l){const w=saved[+l.dataset.l];if(!w||spinning)return;$('ops').value=w.ops;theme=PAL[w.theme]?w.theme:'rainbow';$('wname').value=w.name;read();showThemes();draw();save();$('win').textContent='Loaded "'+esc(w.name)+'"';$('rm').classList.add('hide');wmsg('')}
+ if(d){const w=saved[+d.dataset.d];if(w&&confirm('Delete the saved wheel "'+w.name+'"?')){saved.splice(+d.dataset.d,1);showSaved();save();wmsg('')}}};
+$('hclr').onclick=()=>{if(hist.length&&confirm('Clear all spin history?')){hist=[];showHist();save()}};
+read();draw();showHist();showThemes();showSaved();
 })();
 </script>
 

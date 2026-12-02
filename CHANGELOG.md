@@ -3,6 +3,7 @@
 Format: newest first. Each release lists what changed for users. Build number = GitHub Actions run number shown in Settings.
 
 ## Unreleased
+- Design polish and new features: Notes folders/labels/search/recurring tasks; Alarm Clock, Expense, Habit, Focus polish; Password Generator, Spin Wheel, Calculator, Geo Camera, Background Removal updates (in progress); shared shell styles.
 - Fixed "Could not encrypt this record": the Keystore plugin now lets Android choose the nonce (fingerprint unlock and device-key encryption work).
 - Restore: device-key and fingerprint entries (hs2*) are never written to or restored from a backup; failure message now includes the cause.
 - Reinstall: "Restore from a backup" on the first screen restores data and reuses the backup password.

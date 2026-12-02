@@ -13,6 +13,7 @@
 <meta property="og:description" content="Track daily expenses by category, set a monthly budget, see where your money goes and export to CSV. Free, private, works offline.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2314213D'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E💸%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Expense Tracker","applicationCategory":"LifestyleApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Track daily expenses by category, set a monthly budget, see where your money goes and export to CSV. Free, private, works offline."}</script>
+<link rel="stylesheet" href="../hey-ui.css">
 <style>
 @font-face{font-family:"Inter";src:url("../app/fonts/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{--bg:#F5F5F7;--panel:#FFFFFF;--panel2:#F2F2F4;--ink:#1D1D1F;--muted:#6E6E73;--line:#E5E5EA;--accent:#0071E3;--accent-ink:#FFFFFF;--ok:#1F9D55;--bad:#D93025;--warn:#B7791F;--r:18px;--blue:var(--accent);--signal:#FFC93C}
@@ -64,6 +65,27 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 
 .tot{font-size:2.2rem;font-weight:800}.bar{height:12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ok)}.bar i.over{background:var(--bad)}ul.list{list-style:none;margin:0;padding:0}ul.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}ul.list li:last-child{border:0}.amt{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}.cat{font-size:1.3rem}.sub{color:var(--muted);font-size:.85rem}.cb{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}.cb .bar{margin:0;height:10px}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* polish: hierarchy, motion, touch targets */
+:root{--hey-accent:var(--accent);--hey-accent-ink:var(--accent-ink);--hey-bg:var(--bg);--hey-surface:var(--panel);--hey-surface-2:var(--panel2);--hey-ink:var(--ink);--hey-muted:var(--muted);--hey-line:var(--line);--hey-danger:var(--bad);--hey-danger-ink:#fff;--hey-font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
+html{scroll-behavior:smooth}
+h1{background:linear-gradient(120deg,var(--ink) 55%,var(--accent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.card{border-radius:22px;animation:heyIn .4s cubic-bezier(.2,.8,.2,1) both;transition:box-shadow .25s,transform .25s}
+.card:nth-of-type(2){animation-delay:.04s}.card:nth-of-type(3){animation-delay:.08s}.card:nth-of-type(4){animation-delay:.12s}.card:nth-of-type(5){animation-delay:.16s}.card:nth-of-type(n+6){animation-delay:.2s}
+@keyframes heyIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes heyPop{from{opacity:0;transform:scale(.96)}}
+button,.b{min-height:44px;-webkit-tap-highlight-color:transparent}
+button.x{min-width:44px;padding:6px 11px}
+.chip{min-height:44px;display:inline-flex;align-items:center}
+input,select{min-height:44px}
+input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
+h2{font-weight:720}
+.bar i{transition:width .5s cubic-bezier(.2,.8,.2,1),background .3s}
+.hey-empty{padding:18px 8px}.hey-empty__text{margin:0}
+li.hey-empty{display:grid;justify-items:center;border:0}
+.undo-toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483100;display:flex;align-items:center;gap:6px;max-width:92vw;padding:4px 6px 4px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;font-size:.9rem;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);animation:heyIn .25s ease-out both}
+.undo-toast button{background:transparent;color:var(--bg);text-decoration:underline;min-height:44px;padding:0 14px}
+@media (prefers-reduced-motion:reduce){.card,.undo-toast{animation:none!important}html{scroll-behavior:auto}}
 </style>
 <script src="../install-prompt.js" defer></script>
 <script src="../heynotify.js"></script>
@@ -103,10 +125,21 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 </div>
 <script>
 (async function(){
+const heyDialog=(title,body,okLabel,cancelLabel,danger)=>new Promise(res=>{const prev=document.activeElement,sc=document.createElement('div');sc.className='hey-dialog-scrim';
+ const d=document.createElement('div');d.className='hey-dialog';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');d.tabIndex=-1;
+ const h=document.createElement('h2');h.className='hey-dialog__title';h.textContent=title;const p=document.createElement('p');p.className='hey-dialog__body';p.textContent=body;
+ const a=document.createElement('div');a.className='hey-dialog__actions';
+ const end=v=>{sc.remove();document.removeEventListener('keydown',kd,true);if(prev&&prev.focus)prev.focus();res(v)};
+ const kd=e=>{if(e.key==='Escape'){e.preventDefault();end(false)}};
+ if(cancelLabel){const c=document.createElement('button');c.type='button';c.className='hey-btn hey-btn--secondary';c.textContent=cancelLabel;c.onclick=()=>end(false);a.appendChild(c)}
+ const o=document.createElement('button');o.type='button';o.className='hey-btn '+(danger?'hey-btn--danger':'hey-btn--primary');o.textContent=okLabel;o.onclick=()=>end(true);a.appendChild(o);
+ d.append(h,p,a);sc.appendChild(d);document.body.appendChild(sc);document.addEventListener('keydown',kd,true);o.focus()});
+const undoToast=(msg,fn)=>{const old=document.querySelector('.undo-toast');if(old)old.remove();const t=document.createElement('div');t.className='undo-toast';t.setAttribute('role','status');const s=document.createElement('span');s.textContent=msg;const b=document.createElement('button');b.type='button';b.textContent='Undo';t.append(s,b);document.body.appendChild(t);
+ const tm=setTimeout(()=>t.remove(),6000);b.onclick=()=>{clearTimeout(tm);t.remove();fn()}};
 const $=id=>document.getElementById(id),K='heytools.expenses.v1';
 const CATS=[['🍽️','Food'],['🛒','Groceries'],['🚌','Transport'],['🏠','Home & bills'],['🛍️','Shopping'],['🎬','Fun'],['💊','Health'],['📚','Learning'],['✨','Other']];
-let st,locked=false;try{st=(await HeySecure.getJSON(K,{}))||{}}catch(e){st={};locked=true;setTimeout(()=>alert('Your expenses could not be unlocked, so changes will not be saved to avoid overwriting them. Please restart the app.'),300)}st.items=st.items||[];st.budget=st.budget||'';st.cur=st.cur||'₹';st.alerts=st.alerts||{};
-const save=()=>{if(locked)return;HeySecure.setJSON(K,st).catch(e=>{HeySecure.onError(e);if(!save.warned){save.warned=1;alert('Could not save securely: '+(e&&e.message))}})};
+let st,locked=false;try{st=(await HeySecure.getJSON(K,{}))||{}}catch(e){st={};locked=true;setTimeout(()=>heyDialog('Your expenses are locked','Your expenses could not be unlocked, so changes will not be saved to avoid overwriting them. Please restart the app.','OK'),300)}st.items=st.items||[];st.budget=st.budget||'';st.cur=st.cur||'₹';st.alerts=st.alerts||{};
+const save=()=>{if(locked)return;HeySecure.setJSON(K,st).catch(e=>{HeySecure.onError(e);if(!save.warned){save.warned=1;heyDialog('Could not save','Could not save securely: '+(e&&e.message),'OK')}})};
 const today=()=>new Date().toISOString().slice(0,10),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=n=>st.cur+(+n).toLocaleString(undefined,{maximumFractionDigits:2});
 $('cat').innerHTML=CATS.map(c=>`<option>${c[0]} ${c[1]}</option>`).join('');$('date').value=today();$('month').value=today().slice(0,7);$('budget').value=st.budget;$('cur').value=st.cur;
@@ -125,14 +158,14 @@ function draw(){
  $('tot').textContent=money(tot);const b=+st.budget;
  if(b>0){const p=tot/b*100;$('bud').style.width=Math.min(100,p)+'%';$('bud').className=p>100?'over':'';$('budtxt').textContent=p>100?'Over budget by '+money(tot-b):money(b-tot)+' left of '+money(b)+' ('+Math.round(p)+'% used)'}else{$('bud').style.width='0';$('budtxt').textContent='Set a monthly budget to track progress.'}
  const by={};rows.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);const mx=Math.max(1,...Object.values(by));
- $('cats').innerHTML=Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="cb"><span>${esc(c)}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><b>${money(v)}</b></div>`).join(''):'<p class="sub">No expenses this month.</p>';
- $('topm').textContent='· '+m;$('top').innerHTML=rows.length?rows.slice().sort((a,b)=>b.a-a.a||b.d.localeCompare(a.d)).slice(0,5).map((x,i)=>`<li><span class="sub" style="width:1.4em">${i+1}</span><span class="cat">${esc(x.c.split(' ')[0])}</span><div><div>${esc(x.n||x.c.split(' ').slice(1).join(' '))}</div><div class="sub">${esc(x.d)}</div></div><span class="amt">${money(x.a)}</span></li>`).join(''):'<li class="sub">No expenses this month.</li>';
- $('list').innerHTML=rows.length?rows.map(x=>`<li><span class="cat">${esc(x.c.split(' ')[0])}</span><div><div>${esc(x.n||x.c.split(' ').slice(1).join(' '))}</div><div class="sub">${esc(x.d)}</div></div><span class="amt">${money(x.a)}</span><button class="alt x" data-d="${x.id}" aria-label="Delete expense">✕</button></li>`).join(''):'<li class="sub">Nothing added yet.</li>'}
+ $('cats').innerHTML=Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="cb"><span>${esc(c)}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><b>${money(v)}</b></div>`).join(''):'<div class="hey-empty"><p class="hey-empty__title">Nothing spent yet</p><p class="hey-empty__text">Add an expense above and it will be grouped here.</p></div>';
+ $('topm').textContent='· '+m;$('top').innerHTML=rows.length?rows.slice().sort((a,b)=>b.a-a.a||b.d.localeCompare(a.d)).slice(0,5).map((x,i)=>`<li><span class="sub" style="width:1.4em">${i+1}</span><span class="cat">${esc(x.c.split(' ')[0])}</span><div><div>${esc(x.n||x.c.split(' ').slice(1).join(' '))}</div><div class="sub">${esc(x.d)}</div></div><span class="amt">${money(x.a)}</span></li>`).join(''):'<li class="hey-empty"><p class="hey-empty__title">No expenses this month</p><p class="hey-empty__text">Enter an amount above and tap Add expense.</p></li>';
+ $('list').innerHTML=rows.length?rows.map(x=>`<li><span class="cat">${esc(x.c.split(' ')[0])}</span><div><div>${esc(x.n||x.c.split(' ').slice(1).join(' '))}</div><div class="sub">${esc(x.d)}</div></div><span class="amt">${money(x.a)}</span><button class="alt x" data-d="${x.id}" aria-label="Delete expense">✕</button></li>`).join(''):'<li class="hey-empty"><p class="hey-empty__title">No expenses this month</p><p class="hey-empty__text">Enter an amount above and tap Add expense.</p></li>'}
 $('add').onclick=()=>{const a=parseFloat($('amt').value);if(!(a>0)){$('msg').textContent='Enter an amount above 0.';return}
  st.items.push({id:Date.now(),a,c:$('cat').value,n:$('note').value.trim(),d:$('date').value||today()});save();$('amt').value='';$('note').value='';$('msg').textContent='Added.';$('month').value=($('date').value||today()).slice(0,7);draw();budgetAlerts()};
-$('list').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;st.items=st.items.filter(x=>x.id!=b.dataset.d);save();draw()};
-$('month').oninput=draw;$('budget').oninput=e=>{st.budget=e.target.value;save();draw()};$('budget').onchange=budgetAlerts;$('cur').oninput=e=>{st.cur=e.target.value||'₹';save();draw()};
-$('clr').onclick=()=>{if(confirm('Delete every expense in this month?')){const m=$('month').value;st.items=st.items.filter(x=>!x.d.startsWith(m));save();draw()}};
+$('list').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const gone=st.items.find(x=>x.id==b.dataset.d);st.items=st.items.filter(x=>x.id!=b.dataset.d);save();draw();if(gone)undoToast('Expense deleted',()=>{st.items.push(gone);save();draw()})};
+['amt','note'].forEach(i=>$(i).onkeydown=e=>{if(e.key==='Enter')$('add').click()});$('month').oninput=draw;$('budget').oninput=e=>{st.budget=e.target.value;save();draw()};$('budget').onchange=budgetAlerts;$('cur').oninput=e=>{st.cur=e.target.value||'₹';save();draw()};
+$('clr').onclick=()=>{const m=$('month').value,n=st.items.filter(x=>x.d.startsWith(m)).length;if(!n){$('msg').textContent='Nothing to clear this month.';return}heyDialog('Clear '+m+'?','This deletes '+n+(n===1?' expense':' expenses')+' from this month. It cannot be undone.','Delete','Cancel',true).then(ok=>{if(ok){st.items=st.items.filter(x=>!x.d.startsWith(m));save();draw()}})};
 const cell=v=>{v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
 function exportCsv(rows,name){if(!rows.length){$('msg').textContent='Nothing to export.';return}
  rows=rows.slice().sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);

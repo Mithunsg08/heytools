@@ -61,6 +61,7 @@
 <meta name="description" content="Geo Camera takes photos stamped with the place, time, weather and a satellite map. Free, private and works in your browser.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://mithunsg08.github.io/heytools/geo-camera/">
+<link rel="stylesheet" href="../hey-ui.css">
 <style id="premium">
   /* refined, camera-style look: pure black, clear type, soft glass controls */
   :root{--bg:#000;--panel:#1C1C1E;--panel2:#2C2C2E;--ink:#F5F5F7;--mute:#98989D;--accent:#FFD60A;--warn:#FF9F0A;--line:#38383A}
@@ -108,6 +109,23 @@
   #preview{max-width:720px;margin:18px auto 0}
   #gallery{padding-top:16px}
   @media(min-width:760px){body{max-width:920px;margin:0 auto}.stage{min-height:640px}}
+  /* polish: touch targets, motion, states */
+  .chip,.side,.row button,.row a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:0;font-family:inherit}
+  .row a{display:flex}.row button,.row a{flex:1}
+  .chip:active,.side:active,.row button:active,.row a:active{transform:scale(.96)}
+  .chip:disabled{opacity:.45;cursor:not-allowed}
+  .chip,.side,.row button{transition:background .2s,color .2s,transform .12s}
+  #shot.cd{background:#FF453A;box-shadow:0 0 0 3px #FF453A}
+  #count{animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{50%{transform:scale(1.08);opacity:.85}}
+  #panel,#preview,#gallery{animation:fadein .3s ease-out}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  #panel select,#panel input[type=text]{min-height:44px}
+  #panel input[type=checkbox]{width:24px;height:24px}
+  #panel .hint{margin:2px 0 4px;color:var(--mute);font-size:.8rem;line-height:1.4}
+  #msg .hey-error{background:transparent;border:0;max-width:300px;--hey-ink:#F5F5F7;--hey-muted:#98989D;--hey-danger:#FF9F0A}
+  #gallery .empty{border:1px dashed var(--line);border-radius:16px;padding:28px 16px}
+  @media(prefers-reduced-motion:reduce){#count,#panel,#preview,#gallery{animation:none}}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HeyTools">
@@ -134,15 +152,16 @@
 <div id="zoomrow"><span>Zoom</span><input type="range" id="zoom" aria-label="Zoom"><span id="zv">1x</span></div>
 
 <div class="controls">
-  <button class="side" id="flip">Flip</button>
+  <button class="side" id="flip" type="button" aria-label="Switch camera">Back</button>
   <button id="shot" aria-label="Take photo" disabled></button>
   <button class="side" id="galbtn">Gallery</button>
 </div>
 <div class="chips">
   <button class="chip" id="langbtn">Language: English</button>
   <button class="chip" id="timer">Timer: off</button>
-  <button class="chip" id="torch" style="display:none">Flash</button>
-  <button class="chip" id="gridbtn">Grid</button>
+  <button class="chip" id="torch" type="button" disabled aria-pressed="false" title="Flash is not available on this camera">Flash n/a</button>
+  <button class="chip" id="gridbtn" type="button" aria-pressed="false">Grid</button>
+  <button class="chip" id="privbtn" type="button" title="Choose how much location the photo shows">Location: exact</button>
   <button class="chip" id="retry">Location</button>
   <button class="chip" id="setbtn">Card style</button>
 </div>
@@ -158,6 +177,9 @@
   <label>Transparency <input type="range" data-k="alpha" min="30" max="100"></label>
   <label>Corner roundness <input type="range" data-k="radius" min="0" max="40"></label>
   <label>Card position <select data-k="pos"><option value="bottom">Bottom</option><option value="top">Top</option></select></label>
+  <h2>Privacy</h2>
+  <label>Location in the photo <select data-k="priv"><option value="exact">Exact (coordinates, map, address)</option><option value="round">Rounded (about 1 km, city only)</option><option value="hide">Hidden (time and caption only)</option></select></label>
+  <p class="hint" id="privhint"></p>
   <h2>Card details</h2>
   <label>Satellite map <input type="checkbox" data-k="map"></label>
   <label>Country flag <input type="checkbox" data-k="flag"></label>
@@ -195,7 +217,7 @@
   const presets = {Dark:['#101418','#ffffff','#7fe3f0'], Light:['#ffffff','#10161a','#0a7385'], Ocean:['#06323a','#ffffff','#ffd166'],
                    Forest:['#10301f','#f2fff6','#9be37f'], Sunset:['#4a1d2e','#fff4ee','#ffb36b'], Violet:['#2a1a4a','#ffffff','#c7a6ff']};
   const defaults = {lang:'en', cbg:'#101418', cfg:'#ffffff', cac:'#7fe3f0', alpha:72, radius:22, pos:'bottom', map:true, flag:true, addr:true,
-                    weather:true, alt:true, compass:true, tz:true, coords:'dec', h12:'12', caption:'', res:'max', autosave:true, grid:false, timer:0};
+                    weather:true, alt:true, compass:true, tz:true, coords:'dec', h12:'12', caption:'', res:'max', autosave:true, grid:false, timer:0, priv:'exact'};
   let st = {...defaults};
   try { st = {...defaults, ...JSON.parse(localStorage.getItem('geocam') || '{}')}; } catch (e) {}
   const save = () => { try { localStorage.setItem('geocam', JSON.stringify(st)); } catch (e) {} };
@@ -210,6 +232,10 @@
   function applyUI() {
     $('grid').style.display = st.grid ? 'block' : 'none'; $('gridbtn').classList.toggle('act', st.grid);
     $('timer').textContent = 'Timer: ' + (st.timer ? st.timer + 's' : 'off'); $('timer').classList.toggle('act', !!st.timer);
+    $('timer').setAttribute('aria-label', 'Self timer: ' + (st.timer ? st.timer + ' seconds' : 'off')); $('gridbtn').setAttribute('aria-pressed', !!st.grid);
+    $('privbtn').textContent = 'Location: ' + st.priv; $('privbtn').classList.toggle('act', st.priv !== 'exact');
+    $('privhint').textContent = st.priv === 'hide' ? 'Nothing about where you are is drawn on the photo.' : st.priv === 'round' ? 'Coordinates are rounded and the street address, map and altitude are left out.' : 'The full card is drawn on the photo.';
+    $('flip').textContent = facing === 'user' ? 'Front' : 'Back'; $('flip').setAttribute('aria-label', 'Switch camera. Now using the ' + (facing === 'user' ? 'front' : 'back') + ' camera');
     $('langbtn').textContent = 'Language: ' + (st.lang === 'en' ? 'English' : 'Native'); $('langbtn').classList.toggle('act', st.lang !== 'en');
   }
   const setStatus = (t, c) => { $('status').textContent = t; $('status').className = c || ''; };
@@ -217,7 +243,7 @@
   /* ---------- Camera, zoom, flash ---------- */
   async function startCamera() {
     if (stream) stream.getTracks().forEach(t => t.stop());
-    torchOn = false; $('torch').classList.remove('act');
+    torchOn = false; $('torch').classList.remove('act'); $('torch').setAttribute('aria-pressed', 'false');
     try {
       stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing, width:{ideal:1280}, height:{ideal:960}, frameRate:{ideal:30, max:30}}, audio:false});
       video.srcObject = stream; track = stream.getVideoTracks()[0];
@@ -225,15 +251,16 @@
       const c = track.getCapabilities ? track.getCapabilities() : {}, z = $('zoom');
       if (c.zoom) { z.min = c.zoom.min; z.max = c.zoom.max; z.step = c.zoom.step || .1; z.value = c.zoom.min; $('zoomrow').style.display = 'flex'; $('zv').textContent = '1x'; }
       else $('zoomrow').style.display = 'none';
-      $('torch').style.display = c.torch ? '' : 'none';
+      const tb = $('torch'); tb.disabled = !c.torch; tb.textContent = c.torch ? 'Flash' : 'Flash n/a'; tb.title = c.torch ? 'Turn the flash on or off' : 'Flash is not available on this camera';
     } catch (e) {
       $('msg').style.display = 'flex';
-      $('msg').textContent = 'Camera is blocked or unavailable. Allow camera access in your browser settings, then reload. (Camera needs https or a local file.)';
+      $('msg').innerHTML = '<div class="hey-error" role="alert"><p class="hey-error__title">Camera unavailable</p><p class="hey-error__text">Allow camera access in your browser settings, then try again. The camera needs https or a local file.</p><button class="hey-btn hey-btn--primary" id="camretry" type="button">Try again</button></div>';
+      $('camretry').onclick = () => { $('msg').style.display = 'none'; startCamera(); };
       shot.disabled = true;
     }
   }
   $('zoom').oninput = e => { track.applyConstraints({advanced:[{zoom:+e.target.value}]}).catch(()=>{}); $('zv').textContent = (+e.target.value).toFixed(1) + 'x'; };
-  $('torch').onclick = () => { torchOn = !torchOn; track.applyConstraints({advanced:[{torch:torchOn}]}).catch(()=>{}); $('torch').classList.toggle('act', torchOn); };
+  $('torch').onclick = () => { if (!track) return; torchOn = !torchOn; track.applyConstraints({advanced:[{torch:torchOn}]}).catch(()=>{}); $('torch').classList.toggle('act', torchOn); $('torch').setAttribute('aria-pressed', torchOn); };
 
   /* ---------- Compass ---------- */
   function onOri(e) {
@@ -325,18 +352,20 @@
 
   /* ---------- Card content ---------- */
   const dms = (v, p, n) => { const a = Math.abs(v), d = Math.floor(a), m = Math.floor((a - d) * 60), s = ((a - d) * 60 - m) * 60; return `${d}°${m}'${s.toFixed(1)}" ${v >= 0 ? p : n}`; };
+  const dmsR = (v, p, n) => { const a = Math.abs(v), d = Math.floor(a), m = Math.floor((a - d) * 60); return `~${d}°${m}' ${v >= 0 ? p : n}`; };
+  const decR = (v, p, n) => '~' + Math.abs(v).toFixed(2) + '° ' + (v >= 0 ? p : n);
   const dec = (v, p, n) => Math.abs(v).toFixed(6) + '° ' + (v >= 0 ? p : n);
   function buildLines() {
-    const nat = st.lang === 'native' && geo.nat, T = nat ? geo.nat : geo.en, loc = nat ? geo.locale : 'en-GB', d = new Date(timeOK() ? trustedNow() : 0), f = st.coords === 'dms' ? dms : dec;
+    const pv = st.priv, nat = st.lang === 'native' && geo.nat, T = nat ? geo.nat : geo.en, loc = nat ? geo.locale : 'en-GB', d = new Date(timeOK() ? trustedNow() : 0), f = pv === 'round' ? (st.coords === 'dms' ? dmsR : decR) : st.coords === 'dms' ? dms : dec;
     const z = timeOK() ? geo.tz : 'UTC', time = d.toLocaleTimeString(loc, {timeZone:z, hour:'2-digit', minute:'2-digit', hour12:st.h12 === '12', timeZoneName:st.tz ? 'short' : undefined});
     const day = d.toLocaleDateString(loc, {timeZone:z, weekday:'long'}), date = d.toLocaleDateString(loc, {timeZone:z, day:'2-digit', month:'2-digit', year:'numeric'});
-    const info = [{t:`Lat ${f(geo.lat,'N','S')}  Long ${f(geo.lon,'E','W')}`, a:1}, {t:timeOK() ? `${day}, ${date} ${time}` : 'Verifying real time…', a:1}];
-    if (st.alt) info.push({t:`Alt ${geo.alt != null ? Math.round(geo.alt) + ' m' : 'n/a'}   ±${Math.round(geo.acc)} m`});
+    const info = [...(pv === 'hide' ? [] : [{t:`Lat ${f(geo.lat,'N','S')}  Long ${f(geo.lon,'E','W')}`, a:1}]), {t:timeOK() ? `${day}, ${date} ${time}` : 'Verifying real time…', a:1}];
+    if (st.alt && pv === 'exact') info.push({t:`Alt ${geo.alt != null ? Math.round(geo.alt) + ' m' : 'n/a'}   ±${Math.round(geo.acc)} m`});
     const ex = [];
     if (st.weather && geo.temp != null) ex.push(`${geo.temp}°C` + (nat ? '' : ' ' + geo.wx));
     if (st.compass && heading != null) ex.push(`${Math.round(heading)}° ${dirName(heading)}`);
     if (ex.length) info.push({t:ex.join('   ')});
-    return {title:T.title, addr:st.addr ? T.addr : '', info, caption:st.caption.trim()};
+    return {title:pv === 'hide' ? 'Location hidden' : T.title, addr:st.addr && pv === 'exact' ? T.addr : '', info, caption:st.caption.trim()};
   }
   const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
   function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -364,11 +393,11 @@
   /* The card: map, place, flag, address, coordinates and date all sit inside one rounded box */
   function drawStamp(c, w, h, blur) {
     const L = buildLines(), u = Math.max(12, Math.round(w / 38)), m = u * .9, p = u * .85, gap = u * .85, lh = u * 1.38, cw = w - 2 * m, rad = st.radius * u / 22;
-    const hasMap = st.map && mapCanvas, ms = hasMap ? cw * .27 : 0, tx = m + p + (hasMap ? ms + gap : 0), maxW = m + cw - p - tx;
+    const hasMap = st.map && mapCanvas && st.priv === 'exact', ms = hasMap ? cw * .27 : 0, tx = m + p + (hasMap ? ms + gap : 0), maxW = m + cw - p - tx;
     c.textBaseline = 'top';
     c.font = `700 ${u * 1.35}px ${FONT}`; const title = wrap(c, L.title, maxW).slice(0, 2);
     c.font = `400 ${u * .95}px ${FONT}`; const addr = L.addr ? wrap(c, L.addr, maxW).slice(0, 3) : [];
-    const fw = st.flag && flagImg ? u * 2.6 : 0, fh = fw ? fw * flagImg.naturalHeight / flagImg.naturalWidth : 0;
+    const fw = st.flag && flagImg && st.priv !== 'hide' ? u * 2.6 : 0, fh = fw ? fw * flagImg.naturalHeight / flagImg.naturalWidth : 0;
     const th = title.length * lh * 1.12 + (fh ? fh + u * .4 : 0) + addr.length * lh + L.info.length * lh + (L.caption ? lh * 1.1 : 0);
     const ch = Math.max(th, hasMap ? ms * .85 : 0) + 2 * p, y0 = st.pos === 'top' ? m : h - m - ch;
     c.save(); rr(c, m, y0, cw, ch, rad);
@@ -428,11 +457,14 @@
       current = {id:Date.now(), name, blob, thumb}; await dbAdd(current); await loadList(); showPreview(current, true);
     } finally { busy = false; shot.disabled = false; }
   }
+  let cdIv = null;
+  function cdStop() { clearInterval(cdIv); cdIv = null; $('count').style.display = 'none'; shot.classList.remove('cd'); shot.setAttribute('aria-label', 'Take photo'); }
   async function countdown() {
+    if (cdIv) { cdStop(); return; }                      // tap again to cancel the timer
     enableCompass(); if (geoState === 'granted' && !timeOK()) await syncTime();
     if (!st.timer) return capture();
-    let n = st.timer; shot.disabled = true; const c = $('count'); c.style.display = 'flex'; c.textContent = n;
-    const iv = setInterval(() => { n--; if (n > 0) c.textContent = n; else { clearInterval(iv); c.style.display = 'none'; shot.disabled = false; capture(); } }, 1000);
+    let n = st.timer; const c = $('count'); c.style.display = 'flex'; c.textContent = n; shot.classList.add('cd'); shot.setAttribute('aria-label', 'Cancel timer');
+    cdIv = setInterval(() => { n--; if (n > 0) c.textContent = n; else { cdStop(); capture(); } }, 1000);
   }
 
   /* ---------- Preview, share, delete ---------- */
@@ -515,11 +547,12 @@
 
   /* ---------- Wiring ---------- */
   shot.onclick = countdown;
-  $('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; video.style.transform = facing === 'user' ? 'scaleX(-1)' : ''; startCamera(); };
+  $('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; video.style.transform = facing === 'user' ? 'scaleX(-1)' : ''; applyUI(); startCamera(); };
   $('retry').onclick = requestLocation; $('galbtn').onclick = openGallery;
   $('setbtn').onclick = () => { const p = $('panel'); p.style.display = p.style.display === 'block' ? 'none' : 'block'; };
   $('gridbtn').onclick = () => { st.grid = !st.grid; save(); applyUI(); };
-  $('timer').onclick = () => { st.timer = st.timer === 0 ? 3 : st.timer === 3 ? 10 : 0; save(); applyUI(); };
+  $('timer').onclick = () => { st.timer = st.timer === 0 ? 3 : st.timer === 3 ? 5 : st.timer === 5 ? 10 : 0; save(); applyUI(); };
+  $('privbtn').onclick = () => { st.priv = st.priv === 'exact' ? 'round' : st.priv === 'round' ? 'hide' : 'exact'; save(); syncInputs(); applyUI(); redraw(); };
   $('langbtn').onclick = () => { st.lang = st.lang === 'en' ? 'native' : 'en'; save(); syncInputs(); applyUI(); redraw(); };
 
   document.addEventListener('visibilitychange', () => {

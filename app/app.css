@@ -271,3 +271,104 @@ body.editing .pin{display:none}
 
 .nowp-play{min-width:46px;font-size:1.05rem;padding-inline:12px}
 .nowp-t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Shell polish v2: type scale, depth, motion, 44px targets ---------- */
+:root{
+  --ease:cubic-bezier(.2,.8,.2,1);--ease-spring:cubic-bezier(.34,1.4,.64,1);
+  --fs-xs:.75rem;--fs-sm:.875rem;--fs-md:1rem;--fs-lg:1.125rem;--fs-xl:1.5rem;
+  --ring:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent);
+  --lift:0 1px 0 rgba(255,255,255,.5) inset,0 2px 6px rgba(0,0,0,.05),0 22px 40px -24px rgba(0,0,0,.28);
+  --hair:color-mix(in srgb,var(--line) 70%,transparent);
+}
+:root[data-tone=dark]{--lift:0 1px 0 rgba(255,255,255,.05) inset,0 2px 6px rgba(0,0,0,.4),0 22px 40px -22px rgba(0,0,0,.8)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;box-shadow:var(--ring)}
+.searchbox:focus-within :focus-visible{box-shadow:none;outline:0}
+.btn:focus-visible,.chip-btn:focus-visible,.icon-btn:focus-visible,.pin:focus-visible{border-radius:999px}
+.tool-main:focus-visible{box-shadow:none}
+
+/* touch targets */
+.btn,.chip-btn{min-height:44px}
+.icon-btn{width:44px;height:44px}
+.pin{width:44px;height:44px;top:8px;right:6px}
+.nav-item{min-height:44px;padding:6px 10px}
+.link{min-height:44px;padding:4px 10px}
+.seg button{min-height:44px}
+.searchbox{height:48px;border-radius:16px;background:color-mix(in srgb,var(--panel2) 80%,var(--panel));box-shadow:inset 0 0 0 1px var(--hair);transition:box-shadow .2s var(--ease),background .2s}
+.searchbox input{height:44px}
+.searchbox:focus-within{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--accent),var(--ring)}
+.set.row{min-height:64px}
+.switch{}
+.mini-row{min-height:48px}
+.theme{min-height:44px}
+.tray-item{min-height:44px}
+.handle,.eye{height:44px}.handle{width:44px}
+.time{min-height:44px}
+
+/* type scale */
+.home-title{font-size:clamp(2rem,5.2vw,3rem);line-height:1.04}
+.home-sub{font-size:var(--fs-md)}
+.name{font-size:var(--fs-lg);line-height:1.22}
+.desc{font-size:var(--fs-sm);line-height:1.45}
+.status{font-size:var(--fs-xs);letter-spacing:.005em}
+.sec-head h3{font-size:var(--fs-lg);font-weight:700}
+.sheet-head h2{font-size:var(--fs-xl);font-weight:700}
+.chip-btn{font-size:var(--fs-sm)}
+.top{border-bottom-color:var(--hair)}
+.top-brand{font-size:var(--fs-lg)}
+
+/* cards: soft depth + hover lift */
+.tool{box-shadow:var(--lift);border-color:var(--hair);transition:transform .28s var(--ease),box-shadow .28s var(--ease),border-color .2s}
+.tool:hover{transform:translateY(-3px);box-shadow:var(--lift),0 18px 36px -22px color-mix(in srgb,var(--accent) 45%,transparent)}
+.tool:active{transform:scale(.985)}
+.tool .ico{transition:transform .3s var(--ease-spring)}
+.tool:hover .ico{transform:scale(1.07) rotate(-3deg)}
+.ico{border-radius:16px}
+.rcard{border:1px solid var(--hair);transition:transform .22s var(--ease),box-shadow .22s;min-height:56px}
+.rcard:hover{transform:translateY(-2px)}
+.rcard:active{transform:scale(.97)}
+.chip-btn{box-shadow:inset 0 0 0 1px var(--hair);background:var(--panel)}
+.chip-btn:hover{background:var(--panel2)}
+.chip-btn[aria-pressed=true],.cats .chip-btn[aria-selected=true]{box-shadow:0 6px 14px -8px var(--ink)}
+.btn{box-shadow:inset 0 0 0 1px var(--hair)}
+.btn.primary{box-shadow:0 8px 18px -10px var(--accent)}
+.note{border:1px solid var(--hair);background:color-mix(in srgb,var(--accent) 5%,var(--panel2))}
+.set{border:1px solid var(--hair);border-radius:20px}
+.nav-item{transition:background .15s}
+.nav-item[aria-current=page]{box-shadow:inset 3px 0 0 var(--accent)}
+.side{background:color-mix(in srgb,var(--panel) 92%,var(--bg))}
+
+/* motion: entrances */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translate(-50%,14px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes sheetIn{from{transform:translateY(32px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes openTool{from{opacity:0;transform:scale(.975) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shimmer{to{background-position:-200% 0}}
+.grid>.tool{animation:rise .45s var(--ease) both}
+.grid>.tool:nth-child(2){animation-delay:.04s}.grid>.tool:nth-child(3){animation-delay:.08s}.grid>.tool:nth-child(4){animation-delay:.12s}.grid>.tool:nth-child(n+5){animation-delay:.16s}
+.editing .grid>.tool{animation:none}
+.toast{animation:pop .3s var(--ease-spring) both;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 34px -12px rgba(0,0,0,.45)}
+.sheet-wrap:not([hidden]) .sheet{animation:sheetIn .34s var(--ease) both}
+.sheet-wrap:not([hidden]) .sheet-scrim{animation:fade .25s ease both}
+.frame-wrap:not([hidden]){animation:openTool .32s var(--ease) both}
+.gate-card{animation:rise .35s var(--ease) both}
+.sheet{box-shadow:0 -10px 60px -20px rgba(0,0,0,.45);border:1px solid var(--hair)}
+.sheet-head{border-bottom:1px solid transparent}
+.switch,.switch::after{transition:background .22s var(--ease),transform .25s var(--ease-spring)}
+
+/* loading skeleton: shimmering shell behind the spinner */
+.loading{background:linear-gradient(100deg,var(--bg) 30%,color-mix(in srgb,var(--panel2) 80%,var(--bg)) 50%,var(--bg) 70%) 0 0/200% 100%;animation:shimmer 1.6s linear infinite}
+.skeleton{border-radius:12px;background:linear-gradient(100deg,var(--panel2) 30%,var(--panel) 50%,var(--panel2) 70%) 0 0/200% 100%;animation:shimmer 1.4s linear infinite;min-height:1em}
+
+/* empty state */
+.empty{margin:28px auto 0;max-width:420px;padding:36px 24px;border:1.5px dashed var(--line);border-radius:24px;background:color-mix(in srgb,var(--panel) 60%,transparent);font-size:var(--fs-md);animation:rise .35s var(--ease) both}
+.empty::before{content:"\1F50D";display:block;font-size:2rem;margin-bottom:8px;opacity:.7}
+
+/* scroll polish */
+.home{scroll-behavior:smooth}
+.home-inner{padding-top:32px}
+@media(max-width:700px){.home-inner{padding-top:22px}.top-brand{font-size:var(--fs-md)}.nowp{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .tool:hover,.tool:hover .ico,.rcard:hover{transform:none}
+}

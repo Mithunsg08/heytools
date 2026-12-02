@@ -74,6 +74,30 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 footer{margin-top:24px;font-size:.85rem;color:var(--muted)}
 @media (display-mode:standalone){.seo,footer{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* polish: hierarchy, motion, touch targets */
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
+html{scroll-behavior:smooth}
+h1{background:linear-gradient(120deg,var(--ink) 55%,var(--accent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+@keyframes aIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes aSheet{from{transform:translateY(40px);opacity:0}}
+@keyframes aFade{from{opacity:0}}
+.next{animation:aIn .4s var(--ease) both}
+.al{animation:aIn .35s var(--ease) both}
+.al:nth-child(2){animation-delay:.04s}.al:nth-child(3){animation-delay:.08s}.al:nth-child(n+4){animation-delay:.12s}
+.al.off{opacity:.78}
+.scrim{animation:aFade .2s ease both}.sheet{animation:aSheet .32s var(--ease) both}
+.btn{min-height:44px;transition:transform .15s var(--ease),filter .15s,box-shadow .2s}.btn:active{transform:scale(.97)}.btn:hover{filter:brightness(1.06)}
+.t{min-height:44px;transition:opacity .15s}.t:active{opacity:.6}
+.sw::before{content:"";position:absolute;inset:-7px -4px}
+.days button{min-height:40px;min-width:40px;transition:background .15s,transform .15s}.days button:active{transform:scale(.92)}
+.tone{min-height:48px;transition:background .15s}.tone:hover{background:var(--bg)}
+.tone button{width:44px;height:44px;transition:transform .15s}.tone button:active{transform:scale(.9)}
+.field{transition:box-shadow .2s}.field:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+.field input,.field select{min-height:36px}
+.empty{border:1.5px dashed var(--line);border-radius:22px;margin:0 0 16px;animation:aIn .4s var(--ease) both}
+.empty b{display:block;color:var(--ink);font-size:1.05rem;margin-bottom:2px}
+.perm{animation:aIn .3s var(--ease) both}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.next,.al,.scrim,.sheet,.empty,.perm{animation:none!important}}
 </style>
 <script src="../install-prompt.js" defer></script>
 <meta property="og:site_name" content="HeyTools">
@@ -93,7 +117,7 @@ footer{margin-top:24px;font-size:.85rem;color:var(--muted)}
   <div class="next" id="next" aria-live="polite"><b id="nextT">No alarm set</b><span id="nextS">Tap New alarm to add one.</span></div>
   <div class="perm" id="perm" hidden><span id="permTxt">Allow notifications so alarms can ring.</span><button class="btn" id="permBtn" type="button">Allow</button></div>
   <ul id="list" aria-label="Alarms"></ul>
-  <p class="empty" id="empty">No alarms yet.</p>
+  <p class="empty" id="empty"><b>No alarms yet</b>Tap New alarm, then pick a time, an optional date and a tone.</p>
   <section class="seo">
     <h2>A simple alarm clock with 14 tones</h2>
     <p>Set one-time or repeating alarms, choose from 14 built-in tones and snooze when you need five more minutes. In the HeyTools Android app, alarms are scheduled with the phone so they ring even when the app is closed. In a browser, alarms ring while this page is open.</p>

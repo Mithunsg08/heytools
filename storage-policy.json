@@ -553,6 +553,15 @@
    "why": "Theme; no personal content, intentionally unencrypted."
   },
   {
+   "pattern": "calc-hist",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "calculator",
+   "kind": "web",
+   "why": "Last 30 calculator expressions and results, so history survives a reload.",
+   "exception": "Numeric expressions only, kept local in the browser with a visible Clear history button; intentionally plain because the tool holds no free-form text."
+  },
+  {
    "pattern": "calc-cur",
    "class": "preferences",
    "encrypted": false,

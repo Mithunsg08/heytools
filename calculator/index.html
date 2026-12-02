@@ -157,6 +157,17 @@ input[type=date]{color-scheme:inherit}
 .hist button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;transition:.15s}
 .hist button:hover{background:var(--surface2)}
 .hist b{color:var(--ink)}
+.hist .hr{display:flex;align-items:stretch;gap:2px;border-radius:12px;animation:hin .25s ease-out both}
+.hist .hr:hover{background:var(--surface2)}
+.hist .hr button{min-height:44px;align-items:center}
+.hist .hr .he{flex:1;min-width:0;overflow:hidden}.hist .hr .he span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hist .hr .hv{flex:none;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist .hx{all:unset;cursor:pointer;align-self:flex-start;padding:8px 14px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;color:var(--accent);font-weight:600;border-radius:12px}
+.hist .hx:hover{background:var(--surface2)}
+.hist button:focus-visible,.key:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hist .hint{padding:8px 12px;font-size:.82rem}
+@keyframes hin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.hist .hr{animation:none}}
 .donut{width:128px;height:128px;border-radius:50%;margin:0 auto 16px;position:relative}
 .donut::after{content:"";position:absolute;inset:20px;background:var(--card-solid);border-radius:50%;box-shadow:0 0 0 1px var(--line)}
 .legend{display:flex;gap:18px;justify-content:center;font-size:.8rem;color:var(--muted);margin-bottom:16px}
@@ -237,7 +248,7 @@ footer{padding:30px 0 48px;text-align:center;color:var(--muted);font-size:.88rem
           </div>
         </div>
         <div>
-          <div class="result"><div class="k">Recent</div><div class="hist" id="hist"><span>Your calculations appear here.</span></div></div>
+          <div class="result"><div class="k">History</div><div class="hist" id="hist" aria-live="polite"><span>Your calculations appear here.</span></div></div>
           <p class="note">Tip: type 50% for 0.5, or 200+10% to add ten percent.</p>
         </div>
       </div>
@@ -493,7 +504,9 @@ $$(".chips").forEach(function(box){
 function syncChips(){$$(".chips").forEach(function(box){var v=parseFloat(id(box.getAttribute("data-for")).value);Array.prototype.forEach.call(box.children,function(c){c.classList.toggle("on",parseFloat(c.getAttribute("data-v"))===v)})})}
 
 /* ---------- scientific calculator ---------- */
-var deg=true,hist=[];
+var deg=true,hist=[],HK="calc-hist";
+try{var hs=JSON.parse(localStorage.getItem(HK)||"[]");if(Array.isArray(hs))hist=hs.filter(function(x){return Array.isArray(x)&&typeof x[0]==="string"&&typeof x[1]==="number"}).slice(0,30)}catch(e){}
+function saveHist(){try{localStorage.setItem(HK,JSON.stringify(hist))}catch(e){}}
 function calcEval(src){
   var s=src.replace(/×/g,"*").replace(/÷/g,"/").replace(/[−–]/g,"-").replace(/π/g,"pi").replace(/√/g,"sqrt").replace(/\s+/g,"").toLowerCase();
   var i=0;
@@ -519,8 +532,11 @@ function calcEval(src){
 }
 var cin=id("c-in"),cout=id("c-out");
 function preview(){var t=cin.value.trim();if(!t){cout.textContent="";return}try{cout.textContent="= "+num(calcEval(t),10)}catch(e){cout.textContent=""}}
-function commit(){var t=cin.value.trim();if(!t)return;try{var r=calcEval(t);hist.unshift([t,r]);hist=hist.slice(0,6);cin.value=String(r);cout.textContent="";renderHist()}catch(e){cout.textContent="Check your expression"}}
-function renderHist(){var h=id("hist");h.innerHTML="";if(!hist.length){h.innerHTML="<span>Your calculations appear here.</span>";return}hist.forEach(function(x){var b=document.createElement("button");var a=document.createElement("span");a.textContent=x[0];var c=document.createElement("b");c.textContent=num(x[1],10);b.appendChild(a);b.appendChild(c);b.onclick=function(){cin.value=String(x[1]);preview()};h.appendChild(b)})}
+function commit(){var t=cin.value.trim();if(!t)return;try{var r=calcEval(t);hist.unshift([t,r]);hist=hist.slice(0,30);saveHist();cin.value=String(r);cout.textContent="";renderHist()}catch(e){cout.textContent="Check your expression"}}
+function renderHist(){var h=id("hist");h.innerHTML="";if(!hist.length){h.innerHTML="<span>Your calculations appear here.</span>";return}
+  hist.slice(0,12).forEach(function(x){var row=document.createElement("div");row.className="hr";var b=document.createElement("button");b.className="he";b.type="button";b.setAttribute("aria-label","Reuse result "+num(x[1],10)+" of "+x[0]);var a=document.createElement("span");a.textContent=x[0];var c=document.createElement("b");c.className="hv";c.textContent="= "+num(x[1],10);b.appendChild(a);b.appendChild(c);b.onclick=function(){cin.value=String(x[1]);preview();cin.focus()};row.appendChild(b);h.appendChild(row)});
+  var n=document.createElement("div");n.className="hint";n.textContent="Tap a line to reuse its result.";h.appendChild(n);
+  var cl=document.createElement("button");cl.className="hx";cl.type="button";cl.textContent="Clear history";cl.onclick=function(){hist=[];saveHist();renderHist()};h.appendChild(cl)}
 $("#p-calc").addEventListener("click",function(e){
   var b=e.target.closest(".key");if(!b)return;
   if(b.id==="deg"){deg=!deg;b.textContent=deg?"DEG":"RAD";b.setAttribute("aria-pressed",deg);preview();return}

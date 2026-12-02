@@ -16,6 +16,7 @@
 <meta name="theme-color" content="#e5266a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E✂️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../hey-ui.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"BG Removal","url":"https://mithunsg08.github.io/heytools/background-removal/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Browser-based background removal tool. Images are processed on your device."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is my photo uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Background removal runs entirely in your browser, so your image never leaves your device."}},{"@type":"Question","name":"Is BG Removal free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is free with no sign-up, no watermark and no limit on images."}},{"@type":"Question","name":"What format is the download?","acceptedAnswer":{"@type":"Answer","text":"You get a PNG with a transparent background, or a PNG with the solid color you choose."}},{"@type":"Question","name":"Which images work best?","acceptedAnswer":{"@type":"Answer","text":"Clear subjects such as people, products, pets and logos. Use the Solid background mode for images with a plain backdrop."}}]}]}</script>
 <style>
 :root{--bg:#f1f4ef;--surface:#fff;--ink:#16211b;--mute:#5b6a61;--line:#cdd6cf;--cut:#e5266a;--cut-ink:#fff}
@@ -85,6 +86,33 @@ details p{margin-top:.5rem;max-width:68ch}
 footer{padding:2rem 0 2.6rem;color:var(--mute);font-size:.95rem;border-top:1px solid var(--line)}
 @media (max-width:820px){.work.on{grid-template-columns:1fr}.steps,.cols{grid-template-columns:1fr}nav{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.btn{min-height:46px;transition:filter .2s,transform .15s,background .2s,box-shadow .2s}
+.btn:hover:not(:disabled){filter:brightness(1.06);box-shadow:0 8px 20px -10px var(--cut)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn.sm{width:100%;font-size:.9rem;min-height:44px}
+.seg button{min-height:44px;transition:background .2s,border-color .2s}
+.sw button,.sw input{width:2.75rem;height:2.75rem}
+.panel h3 small{font:500 .78rem "Instrument Sans",sans-serif;color:var(--mute);margin-left:.4rem}
+.rl{display:flex;justify-content:space-between}
+label.r input{height:32px}
+.panel,.stage,.drop{box-shadow:0 18px 40px -30px rgba(20,40,30,.45)}
+.work.on{animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.strip{display:flex;gap:.55rem;overflow-x:auto;padding:.7rem .15rem .4rem;scroll-snap-type:x proximity}
+.strip:empty{display:none}
+.th{position:relative;flex:none;width:64px;height:64px;border-radius:14px;border:2px solid var(--line);padding:0;background:var(--surface);overflow:hidden;cursor:pointer;scroll-snap-align:start;transition:border-color .2s,transform .15s}
+.th:active{transform:scale(.95)}
+.th[aria-selected="true"]{border-color:var(--cut);box-shadow:0 0 0 2px color-mix(in srgb,var(--cut) 30%,transparent)}
+.th canvas{width:100%;height:100%;display:block}
+.th .st{position:absolute;right:3px;bottom:3px;min-width:18px;height:18px;border-radius:9px;background:var(--surface);color:var(--ink);font:700 .7rem/18px sans-serif;text-align:center;border:1px solid var(--line)}
+.th.ok .st{background:var(--cut);color:var(--cut-ink);border-color:var(--cut)}
+.th.work .st{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.drop:hover{border-color:color-mix(in srgb,var(--cut) 70%,var(--ink))}
+.drop:focus-visible{outline-offset:4px}
+.hey-error[hidden]{display:none}
+.busy .hey-spinner{margin-bottom:.4rem}
+@media (prefers-reduced-motion:reduce){.work.on,.th.work .st{animation:none}}
 </style>
 <script src="../install-prompt.js" defer></script>
 <meta property="og:site_name" content="HeyTools">
@@ -99,7 +127,7 @@ footer{padding:2rem 0 2.6rem;color:var(--mute);font-size:.95rem;border-top:1px s
 <div class="wrap">
 <header class="top">
   <a class="logo" href="/" aria-label="BG Removal home"><i>✂</i>BG Removal</a>
-  <nav aria-label="Main"><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="heytools/image-compress">Image Compress</a></nav>
+  <nav aria-label="Main"><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="../image-compress/">Image Compress</a></nav>
 </header>
 
 <main>
@@ -113,12 +141,13 @@ footer{padding:2rem 0 2.6rem;color:var(--mute);font-size:.95rem;border-top:1px s
   <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an image to remove its background">
     <div>
       <h2>Drop an image here</h2>
-      <p>or paste from your clipboard. JPG, PNG and WebP.</p>
+      <p>or paste from your clipboard. JPG, PNG and WebP. Add up to 8 images at once.</p>
       <button class="btn" type="button" id="pick">Choose image</button>
-      <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <input type="file" id="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
     </div>
   </div>
 
+  <div class="hey-error" id="err" role="alert" hidden style="margin-top:1rem"><p class="hey-error__title" id="errT">Could not open that file</p><p class="hey-error__text" id="errX"></p></div>
   <div class="work" id="work">
     <div>
       <div class="seg" role="group" aria-label="View" style="max-width:280px">
@@ -127,8 +156,9 @@ footer{padding:2rem 0 2.6rem;color:var(--mute);font-size:.95rem;border-top:1px s
       </div>
       <div class="stage checker" id="stage">
         <canvas id="cv" aria-label="Image preview"></canvas>
-        <div class="busy" id="busy" role="status"><div><span id="msg">Removing background…</span><div class="bar"><b id="prog"></b></div></div></div>
+        <div class="busy" id="busy" role="status"><div><span class="hey-spinner" aria-hidden="true"></span><br><span id="msg">Removing background…</span><div class="bar"><b id="prog"></b></div></div></div>
       </div>
+      <div class="strip" id="strip" role="listbox" aria-label="Your images"></div>
     </div>
     <aside class="panel" aria-label="Options">
       <h3>Method</h3>
@@ -138,6 +168,11 @@ footer{padding:2rem 0 2.6rem;color:var(--mute);font-size:.95rem;border-top:1px s
       </div>
       <div id="tolBox" hidden><label class="r">Sensitivity<input type="range" id="tol" min="8" max="120" value="48"></label></div>
       <p class="note" id="note">Smart mode finds people, products and pets automatically.</p>
+      <h3>Edges <small>all images</small></h3>
+      <label class="r"><span class="rl">Edge size <output id="shiftv">0</output></span><input type="range" id="shift" min="-100" max="100" value="0" aria-describedby="edgehelp"></label>
+      <label class="r"><span class="rl">Edge softness <output id="softv">0</output></span><input type="range" id="soft" min="0" max="10" value="0" aria-describedby="edgehelp"></label>
+      <p class="note" id="edgehelp">Move left to trim a halo, right to keep more of the edge. Softness blends the cut-out into any background.</p>
+      <button class="btn alt sm" type="button" id="edgeReset">Reset edges</button>
       <h3>Background</h3>
       <div class="sw" id="sw">
         <button type="button" class="t" data-c="" aria-pressed="true" aria-label="Transparent"></button>
@@ -146,7 +181,10 @@ footer{padding:2rem 0 2.6rem;color:var(--mute);font-size:.95rem;border-top:1px s
         <input type="color" id="col" value="#e5266a" aria-label="Custom color">
       </div>
       <button class="btn" type="button" id="dl" disabled>Download PNG</button>
-      <button class="btn alt" type="button" id="again">New image</button>
+      <button class="btn" type="button" id="dlAll" hidden disabled>Download all (ZIP)</button>
+      <button class="btn alt" type="button" id="addMore">Add more images</button>
+      <button class="btn alt" type="button" id="rmOne" hidden>Remove this image</button>
+      <button class="btn alt" type="button" id="again">Start over</button>
     </aside>
   </div>
 </div>
@@ -189,7 +227,7 @@ footer{padding:2rem 0 2.6rem;color:var(--mute);font-size:.95rem;border-top:1px s
 (function(){
 var $=function(i){return document.getElementById(i)};
 var drop=$('drop'),file=$('file'),work=$('work'),cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
-var orig=null,cut=null,bgc='',view='res',mode='ai',aiFail=false,token=0;
+var bgc='',view='res',mode='ai',aiFail=false;
 $('yr').textContent=new Date().getFullYear();
 
 /* keep the screen on while working, and tell the HeyTools app a long job is running so it keeps this page alive in the background */
@@ -242,36 +280,100 @@ function removeBg(canvas,onProgress){
 }
 function pressed(btns,el){btns.forEach(function(b){b.setAttribute('aria-pressed',b===el)})}
 
-function load(f){
-  if(!f||!(/^image\//.test(f.type)||(!f.type&&/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name))))return;
+/* ---------- batch state ---------- */
+var MAX=8,items=[],cur=null,gen=0,pumping=false,shiftV=0,softV=0;
+var errBox=$('err');
+function showErr(t,x){$('errT').textContent=t;$('errX').textContent=x||'';errBox.hidden=false}
+function hideErr(){errBox.hidden=true}
+function isImg(f){return f&&(/^image\//.test(f.type)||(!f.type&&/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name)))}
+function decode(f){return new Promise(function(res,rej){
   var url=URL.createObjectURL(f),img=new Image();
   img.onload=function(){
-    var s=Math.min(1,2000/Math.max(img.width,img.height));
-    orig=document.createElement('canvas');orig.width=Math.round(img.width*s);orig.height=Math.round(img.height*s);
-    orig.getContext('2d').drawImage(img,0,0,orig.width,orig.height);
-    URL.revokeObjectURL(url);
+    var s=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c)};
+  img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('decode'))};
+  img.src=url})}
+function baseName(n){return (n||'image').replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'_').slice(0,40)||'image'}
+
+function load(list){
+  list=[].slice.call(list||[]);if(!list.length)return;
+  hideErr();
+  var good=list.filter(isImg),bad=list.length-good.length,room=MAX-items.length,over=Math.max(0,good.length-room);
+  good=good.slice(0,Math.max(0,room));
+  if(!good.length){showErr(bad?'That is not an image':'Image limit reached',bad?'Choose JPG, PNG or WebP files.':'You can work on up to '+MAX+' images at once. Remove one or start over.');return}
+  var failed=0;
+  Promise.all(good.map(function(f){return decode(f).then(function(c){return {name:f.name||'pasted-image',orig:c,raw:null,cut:null,key:'',state:'pending',msg:'',prog:0}},function(){failed++;return null})})).then(function(arr){
+    arr=arr.filter(Boolean);
+    if(failed||bad||over){var p=[];if(failed)p.push(failed+' file'+(failed>1?'s':'')+' could not be read');if(bad)p.push(bad+' not an image');if(over)p.push(over+' over the limit of '+MAX);showErr('Some files were skipped',p.join(', ')+'.')}
+    if(!arr.length)return;
+    var first=!items.length;items=items.concat(arr);
     drop.style.display='none';work.classList.add('on');
-    run();
-  };
-  img.src=url;
+    if(first||!cur)select(arr[0]);else renderStrip();
+    pump();updateUI();
+  });
 }
 
-function run(){
-  var t=++token;cut=null;$('dl').disabled=true;draw();
+/* ---------- processing queue (one image at a time) ---------- */
+function process(it){
+  var g=gen;it.state='work';it.msg='Loading the AI model…';it.prog=5;refreshBusy();
+  var p;
   if(mode==='ai'&&!aiFail){
-    busy(true,'Loading the AI model…',5);
-    removeBg(orig,function(k,c,tot){if(t===token)busy(true,k==='model'?'Loading the AI model…':'Removing background…',tot?Math.round(c/tot*100):30)}).then(function(big){
-      if(t!==token)return;
-      cut=big;done();
-    }).catch(function(){
-      aiFail=true;$('note').textContent='The AI model could not run on this device, so Solid background mode was used instead.';
-      setMode('col');
-    });
-  }else{colorCut();done()}
+    p=removeBg(it.orig,function(k,c,tot){if(g!==gen)return;it.msg=k==='model'?'Loading the AI model…':'Removing background…';it.prog=tot?Math.round(c/tot*100):30;refreshBusy()});
+  }else p=Promise.resolve(colorCut(it.orig));
+  return p.then(function(big){
+    if(g!==gen)return;
+    it.raw=big;it.key='';it.cut=null;it.state='ok';
+    if(it===cur)draw();
+  },function(){
+    if(g!==gen)return;
+    if(mode==='ai'&&!aiFail){aiFail=true;$('note').textContent='The AI model could not run on this device, so Solid background mode was used instead.';setMode('col');return}
+    it.state='err';
+  }).then(function(){renderStrip();updateUI()});
+}
+function pump(){
+  if(pumping)return;
+  var next=(cur&&cur.state==='pending')?cur:items.filter(function(i){return i.state==='pending'})[0];
+  if(!next){working(false);refreshBusy();updateUI();return}
+  pumping=true;working(true);var pg=gen;
+  process(next).then(function(){if(pg===gen){pumping=false;pump()}});
+}
+function resetAll(){gen++;pumping=false;items.forEach(function(i){i.raw=i.cut=null;i.key='';i.state='pending'});renderStrip();draw();refreshBusy();pump()}
+
+/* ---------- edge refinement: shrink/grow + feather, applied to the alpha channel ---------- */
+function slide(src,dst,N,L,step,stride,r,isMax){
+  var dq=new Int32Array(N+1);
+  for(var l=0;l<L;l++){
+    var b=l*step,h=0,t=0;
+    for(var i=0;i<N+r;i++){
+      if(i<N){var v=src[b+i*stride];while(t>h){var u=src[b+dq[t-1]*stride];if(isMax?u<=v:u>=v)t--;else break}dq[t++]=i}
+      var o=i-r;if(o>=0){while(dq[h]<o-r)h++;dst[b+o*stride]=src[b+dq[h]*stride]}
+    }
+  }
+}
+function morph(a,w,h,r,isMax){var t=new Uint8Array(a.length),o=new Uint8Array(a.length);slide(a,t,w,h,w,1,r,isMax);slide(t,o,h,w,1,w,r,isMax);return o}
+function boxBlur(a,w,h,r){
+  var t=new Float32Array(a.length),o=new Uint8Array(a.length),x,y,s,k,d=2*r+1;
+  for(y=0;y<h;y++){s=0;for(k=-r;k<=r;k++)s+=a[y*w+Math.min(w-1,Math.max(0,k))];for(x=0;x<w;x++){t[y*w+x]=s/d;s+=a[y*w+Math.min(w-1,x+r+1)]-a[y*w+Math.max(0,x-r)]}}
+  for(x=0;x<w;x++){s=0;for(k=-r;k<=r;k++)s+=t[Math.min(h-1,Math.max(0,k))*w+x];for(y=0;y<h;y++){o[y*w+x]=Math.round(s/d);s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}
+  return o;
+}
+function refined(it){
+  if(!it.raw)return null;
+  var key=shiftV+'|'+softV;if(it.cut&&it.key===key)return it.cut;
+  if(!shiftV&&!softV){it.cut=it.raw;it.key=key;return it.cut}
+  var w=it.raw.width,h=it.raw.height,m=Math.max(w,h),rd=it.raw.getContext('2d').getImageData(0,0,w,h).data,n=w*h,a=new Uint8Array(n),i;
+  for(i=0;i<n;i++)a[i]=rd[i*4+3];
+  if(shiftV){var r=Math.max(1,Math.round(Math.abs(shiftV)/100*0.012*m));a=morph(a,w,h,r,shiftV>0)}
+  if(softV){var b=Math.max(1,Math.round(softV/10*0.008*m));a=boxBlur(a,w,h,b);a=boxBlur(a,w,h,b)}
+  var od=it.orig.getContext('2d').getImageData(0,0,w,h);
+  for(i=0;i<n;i++)od.data[i*4+3]=a[i];
+  var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(od,0,0);
+  it.cut=c;it.key=key;return c;
 }
 
-
-function colorCut(){
+/* ---------- colour (solid background) mode ---------- */
+function colorCut(orig){
   var w=orig.width,h=orig.height,d=orig.getContext('2d').getImageData(0,0,w,h),px=d.data,tol=+$('tol').value;
   var r=0,g=0,b=0,n=0,i,x,y;
   function add(p){r+=px[p];g+=px[p+1];b+=px[p+2];n++}
@@ -290,49 +392,118 @@ function colorCut(){
   for(y=1;y<h-1;y++)for(x=1;x<w-1;x++){i=y*w+x;
     px[i*4+3]=Math.round(255*(a[i]*4+a[i-1]+a[i+1]+a[i-w]+a[i+w])/8)}
   for(i=0;i<a.length;i++)if(seen[i])px[i*4+3]=0;
-  cut=document.createElement('canvas');cut.width=w;cut.height=h;cut.getContext('2d').putImageData(d,0,0);
+  var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(d,0,0);return c;
 }
 
-function done(){busy(false);$('dl').disabled=false;draw()}
-
+/* ---------- view ---------- */
 function draw(){
-  var src=(view==='org'||!cut)?orig:cut;if(!src)return;
+  if(!cur)return;
+  var c=refined(cur),src=(view==='org'||!c)?cur.orig:c;
   cv.width=src.width;cv.height=src.height;ctx.clearRect(0,0,cv.width,cv.height);
-  if(view==='res'&&cut&&bgc){ctx.fillStyle=bgc;ctx.fillRect(0,0,cv.width,cv.height)}
+  if(view==='res'&&c&&bgc){ctx.fillStyle=bgc;ctx.fillRect(0,0,cv.width,cv.height)}
   ctx.drawImage(src,0,0);
   stage.classList.toggle('checker',view==='res'&&!bgc);
 }
-
+function refreshBusy(){
+  var on=!!cur&&(cur.state==='pending'||cur.state==='work');
+  $('busy').classList.toggle('on',on);
+  if(on){$('msg').textContent=cur.state==='work'?cur.msg:'Waiting for the other images…';$('prog').style.width=(cur.state==='work'?cur.prog:0)+'%'}
+}
+function updateUI(){
+  var ok=cur&&cur.state==='ok',allOk=items.length&&items.every(function(i){return i.state==='ok'||i.state==='err'})&&items.some(function(i){return i.state==='ok'});
+  $('dl').disabled=!ok;
+  $('dlAll').hidden=items.length<2;$('dlAll').disabled=!allOk;
+  $('rmOne').hidden=items.length<2;
+  $('addMore').disabled=items.length>=MAX;
+  $('addMore').textContent=items.length>=MAX?'Image limit reached ('+MAX+')':'Add more images ('+items.length+'/'+MAX+')';
+}
+function renderStrip(){
+  var s=$('strip');s.innerHTML='';
+  if(items.length<2)return;
+  items.forEach(function(it,ix){
+    var b=document.createElement('button');b.type='button';b.className='th'+(it.state==='ok'?' ok':it.state==='work'?' work':'');
+    b.setAttribute('role','option');b.setAttribute('aria-selected',it===cur);
+    b.setAttribute('aria-label','Image '+(ix+1)+', '+(it.state==='ok'?'done':it.state==='err'?'failed':it.state==='work'?'processing':'waiting'));
+    var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d'),src=it.cut||it.raw||it.orig,sc=Math.max(128/src.width,128/src.height);
+    x.drawImage(src,(128-src.width*sc)/2,(128-src.height*sc)/2,src.width*sc,src.height*sc);
+    var st=document.createElement('span');st.className='st';st.textContent=it.state==='ok'?'✓':it.state==='err'?'!':it.state==='work'?'…':(ix+1);
+    b.appendChild(c);b.appendChild(st);b.onclick=function(){select(it)};s.appendChild(b);
+  });
+}
+function select(it){cur=it;renderStrip();draw();refreshBusy();updateUI();if(cur.state==='pending')pump()}
 function setMode(m){
   mode=m;pressed([$('mAI'),$('mCol')],m==='ai'?$('mAI'):$('mCol'));
   $('tolBox').hidden=m!=='col';
   if(m==='col'&&!aiFail)$('note').textContent='Best for logos and products on a plain backdrop. Adjust sensitivity until the edges look clean.';
   if(m==='ai'&&!aiFail)$('note').textContent='Smart mode finds people, products and pets automatically.';
-  if(orig)run();
+  if(items.length)resetAll();
 }
 
+/* ---------- export ---------- */
+function compose(it){
+  var c=refined(it),o=document.createElement('canvas');o.width=c.width;o.height=c.height;var x=o.getContext('2d');
+  if(bgc){x.fillStyle=bgc;x.fillRect(0,0,o.width,o.height)}x.drawImage(c,0,0);return o;
+}
+function toPng(it){return new Promise(function(res){compose(it).toBlob(res,'image/png')})}
+function save(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+var CRC=(function(){var t=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+/* minimal "stored" ZIP writer (PNG is already compressed) */
+function zip(files){
+  var parts=[],cd=[],off=0,d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF,enc=new TextEncoder();
+  files.forEach(function(f){
+    var nm=enc.encode(f.name),crc=crc32(f.data),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,f.data.length,true);h.setUint32(22,f.data.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(h.buffer,nm,f.data);
+    var c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,f.data.length,true);c.setUint32(24,f.data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cd.push(c.buffer,nm);off+=30+nm.length+f.data.length;
+  });
+  var cs=0;cd.forEach(function(x){cs+=x.byteLength||x.length});
+  var e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob(parts.concat(cd,[e.buffer]),{type:'application/zip'});
+}
+function uniqueName(it,used){var b=baseName(it.name)+'-no-bg',n=b,i=2;while(used[n])n=b+'-'+(i++);used[n]=1;return n+'.png'}
+
+/* ---------- wiring ---------- */
 $('pick').onclick=function(e){e.stopPropagation();file.click()};
 drop.onclick=function(){file.click()};
 drop.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}};
-file.onchange=function(){load(file.files[0])};
+file.onchange=function(){load(file.files);file.value=''};
 ['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')})});
 ['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over')})});
-drop.addEventListener('drop',function(e){load(e.dataTransfer.files[0])});
-document.addEventListener('paste',function(e){var it=[].slice.call(e.clipboardData.items).filter(function(i){return i.type.indexOf('image')===0})[0];if(it)load(it.getAsFile())});
+drop.addEventListener('drop',function(e){load(e.dataTransfer.files)});
+document.addEventListener('dragover',function(e){e.preventDefault()});
+document.addEventListener('drop',function(e){if(e.target.closest&&e.target.closest('#drop'))return;e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)load(e.dataTransfer.files)});
+document.addEventListener('paste',function(e){var its=[].slice.call(e.clipboardData.items).filter(function(i){return i.type.indexOf('image')===0});if(its.length)load(its.map(function(i){return i.getAsFile()}))});
 $('mAI').onclick=function(){setMode('ai')};
 $('mCol').onclick=function(){setMode('col')};
-var tm;$('tol').oninput=function(){clearTimeout(tm);tm=setTimeout(function(){if(orig&&mode==='col'){colorCut();done()}},120)};
+var tm;$('tol').oninput=function(){clearTimeout(tm);tm=setTimeout(function(){if(items.length&&mode==='col')resetAll()},160)};
+var em;
+function edgeInput(){shiftV=+$('shift').value;softV=+$('soft').value;$('shiftv').textContent=(shiftV>0?'+':'')+shiftV;$('softv').textContent=softV;
+  clearTimeout(em);em=setTimeout(function(){draw();renderStrip();updateUI()},50)}
+$('shift').oninput=edgeInput;$('soft').oninput=edgeInput;
+$('edgeReset').onclick=function(){$('shift').value=0;$('soft').value=0;edgeInput()};
 $('vRes').onclick=function(){view='res';pressed([$('vRes'),$('vOrg')],$('vRes'));draw()};
 $('vOrg').onclick=function(){view='org';pressed([$('vRes'),$('vOrg')],$('vOrg'));draw()};
 var sws=[].slice.call($('sw').querySelectorAll('button'));
 sws.forEach(function(b){b.onclick=function(){bgc=b.dataset.c;pressed(sws,b);draw()}});
 $('col').oninput=function(){bgc=this.value;pressed(sws,null);draw()};
-$('dl').onclick=function(){
-  if(!cut)return;var c=document.createElement('canvas');c.width=cut.width;c.height=cut.height;var x=c.getContext('2d');
-  if(bgc){x.fillStyle=bgc;x.fillRect(0,0,c.width,c.height)}x.drawImage(cut,0,0);
-  c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='bg-removed.png';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)},'image/png');
+$('dl').onclick=function(){if(!cur||!cur.raw)return;toPng(cur).then(function(b){save(b,baseName(cur.name)+'-no-bg.png')})};
+$('dlAll').onclick=function(){
+  var ok=items.filter(function(i){return i.state==='ok'});if(!ok.length)return;
+  var btn=$('dlAll');btn.disabled=true;btn.textContent='Preparing ZIP…';
+  var used={},files=[];
+  ok.reduce(function(p,it){return p.then(function(){return toPng(it)}).then(function(b){return b.arrayBuffer()}).then(function(buf){files.push({name:uniqueName(it,used),data:new Uint8Array(buf)})})},Promise.resolve()).then(function(){
+    save(zip(files),'bg-removed-images.zip');btn.textContent='Download all (ZIP)';btn.disabled=false;
+  },function(){btn.textContent='Download all (ZIP)';btn.disabled=false;showErr('Could not build the ZIP','Try downloading the images one by one.')});
 };
-$('again').onclick=function(){token++;orig=cut=null;file.value='';work.classList.remove('on');drop.style.display='grid';busy(false)};
+$('addMore').onclick=function(){file.click()};
+$('rmOne').onclick=function(){
+  var ix=items.indexOf(cur);items.splice(ix,1);cur=items[Math.min(ix,items.length-1)]||null;
+  if(cur)select(cur);else $('again').onclick();
+};
+$('again').onclick=function(){gen++;pumping=false;items=[];cur=null;file.value='';work.classList.remove('on');drop.style.display='grid';hideErr();$('strip').innerHTML='';busy(false)};
 })();
 </script>
 
