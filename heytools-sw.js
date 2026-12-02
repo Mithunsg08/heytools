@@ -28,6 +28,8 @@ const SHELL = [
   './app/app.js',
   './app/onboarding.js',
   './hey-ui.css',
+  './hey-global.css',
+  './hey-global.js',
   './app/tools.js',
   './app/native.js',
   './app/fonts/inter.woff2',

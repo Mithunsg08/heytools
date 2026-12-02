@@ -826,7 +826,7 @@
   /* tools that share the HeyTools design follow the theme chosen in the app */
   function pushTheme(t, f) {
     try {
-      if (!t || !t.themed || !f) return;
+      if (!t || !f) return;
       var d = f.contentDocument; if (!d || !d.documentElement) return;
       var th = resolveTheme(), r = d.documentElement.style;
       r.setProperty('--bg', th.bg); r.setProperty('--panel', th.panel); r.setProperty('--panel2', th.panel2);
@@ -876,7 +876,7 @@
   function onFrameLoad(t, f) {
     if (f.getAttribute('src') === 'about:blank') return;
     f.dataset.ready = '1';
-    applyHide(t, f); pushTheme(t, f);
+    applyHide(t, f); try { var d=f.contentDocument; if(d&&d.head&&!d.getElementById('hey-global-theme')){var l=d.createElement('link');l.id='hey-global-theme';l.rel='stylesheet';l.href='../hey-global.css';d.head.appendChild(l);} } catch(e) {} pushTheme(t, f);
     try { interceptLinks(f.contentDocument); } catch (err) { /* ignore */ }
     if (NATIVE.hasSave) injectSaveBridge(f);
     if (pendingMediaAction && t.id === pendingMediaAction.target) {
