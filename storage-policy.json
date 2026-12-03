@@ -441,6 +441,14 @@
    "exception": "Speed numbers only; intentionally plain."
   },
   {
+   "pattern": "heytools.site.theme.v1",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "website",
+   "kind": "web",
+   "why": "Website theme choice (light or dark) read in <head> before paint to avoid a flash; separate from the app; no personal content, intentionally unencrypted."
+  },
+  {
    "pattern": "heytools.prefs.v2",
    "class": "preferences",
    "encrypted": false,

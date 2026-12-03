@@ -7,7 +7,7 @@
 <meta name="description" content="HeyTools is one app with 46 private tools: media players, editors, calculators, trackers and utilities. Everything runs on your device and your files never leave it.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; font-src 'self' data:; connect-src 'self' https:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#F5F5F7">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HeyTools">
@@ -51,10 +51,11 @@
       <button class="icon-btn" id="backBtn" type="button" aria-label="Back to tools" hidden><svg class="i"><use href="#i-back"/></svg></button>
       <a class="top-brand" id="topBrand" href="#/"><img src="icons/icon.svg" alt="" width="30" height="30"><span id="title">HeyTools</span></a>
       <div class="actions" id="actions" hidden>
-        <button class="icon-btn" id="reload" type="button" aria-label="Reload tool" title="Reload"><svg class="i"><use href="#i-reload"/></svg></button>
-        <button class="icon-btn" id="full" type="button" aria-label="Full screen" title="Full screen"><svg class="i"><use href="#i-full"/></svg></button>
-        <a class="icon-btn" id="newTab" href="#" target="_blank" rel="noopener" aria-label="Open in new tab" title="Open in new tab"><svg class="i"><use href="#i-ext"/></svg></a>
+        <button class="icon-btn" id="reload" type="button" tabindex="-1" aria-hidden="true"></button>
+        <button class="icon-btn" id="full" type="button" tabindex="-1" aria-hidden="true"></button>
+        <a class="icon-btn" id="newTab" href="#" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
       </div>
+      <button class="icon-btn" id="topMenu" type="button" aria-label="Tool menu" aria-haspopup="menu" aria-expanded="false" hidden><svg class="i more"><use href="#i-more"/></svg></button>
       <button class="icon-btn" id="topSettings" type="button" aria-label="Customize and settings" title="Customize and settings"><svg class="i"><use href="#i-settings"/></svg></button>
     </header>
 
@@ -118,7 +119,6 @@
         <div class="gate" id="gate" hidden></div>
         <div class="loading" id="loading" role="status"><div><div class="spin"></div>Loading&hellip;</div></div>
         <button class="fl fl-back" id="flBack" type="button" aria-label="Back to tools"><svg class="i"><use href="#i-back"/></svg></button>
-        <button class="fl fl-menu" id="flMenu" type="button" aria-label="Tool menu" aria-haspopup="menu" aria-expanded="false"><svg class="i"><use href="#i-more"/></svg></button>
         <div class="fl-pop" id="flPop" role="menu" aria-label="Tool menu" hidden>
           <button type="button" role="menuitem" id="flReload"><svg class="i"><use href="#i-reload"/></svg>Reload</button>
           <button type="button" role="menuitem" id="flOpen"><svg class="i"><use href="#i-ext"/></svg>Open in browser</button>

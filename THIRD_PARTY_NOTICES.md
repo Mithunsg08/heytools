@@ -792,6 +792,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 All fonts come from the [Fontsource](https://fontsource.org) packages (latin subset) and are open-licensed under the SIL Open Font License 1.1 or the Apache License 2.0. The full list with each font's copyright line is in [fonts/LICENSES.md](fonts/LICENSES.md).
 
+**Geist** (variable, `fonts/geist-latin.woff2` and `fonts/geist-latin-ext.woff2`) is the interface typeface of the website, the app and the tools. Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font), licensed under the SIL Open Font License 1.1 (https://openfontlicense.org); the full license text is in [licenses](licenses/index.html) and the copyright line is in [fonts/LICENSES.md](fonts/LICENSES.md).
+
 ## 3. Code loaded from the internet when a feature is used (not stored in this repository)
 
 | Component | License | Used by | Notes |

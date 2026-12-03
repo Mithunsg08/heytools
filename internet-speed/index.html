@@ -118,7 +118,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;overflow-x:hidden;transition:background .35s,color .35s}
+body{font-family:'Geist',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;overflow-x:hidden;transition:background .35s,color .35s}
 body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);pointer-events:none}
 body::before{width:520px;height:520px;top:-160px;left:-120px;background:radial-gradient(circle,var(--blob1),transparent 70%)}
 body::after{width:600px;height:600px;bottom:-200px;right:-160px;background:radial-gradient(circle,var(--blob2),transparent 70%)}
@@ -899,17 +899,17 @@ $('#imgBtn').addEventListener('click', () => {
   const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 1200, 630); g.addColorStop(0, '#0b1226'); g.addColorStop(1, '#1b1650'); x.fillStyle = g; x.fillRect(0, 0, 1200, 630);
   const o = x.createRadialGradient(1000, 100, 10, 1000, 100, 420); o.addColorStop(0, 'rgba(34,211,238,.35)'); o.addColorStop(1, 'rgba(34,211,238,0)'); x.fillStyle = o; x.fillRect(0, 0, 1200, 630);
-  x.fillStyle = '#fff'; x.font = '800 44px Inter, Arial'; x.fillText('⚡ Internet Speed', 70, 100);
-  x.fillStyle = '#96a0c2'; x.font = '500 24px Inter, Arial'; x.fillText(new Date(r.ts).toLocaleString(), 70, 140);
+  x.fillStyle = '#fff'; x.font = '800 44px Geist, Arial'; x.fillText('⚡ Internet Speed', 70, 100);
+  x.fillStyle = '#96a0c2'; x.font = '500 24px Geist, Arial'; x.fillText(new Date(r.ts).toLocaleString(), 70, 140);
   const box = (lbl, val, unit, px, py, col) => {
     x.fillStyle = 'rgba(255,255,255,.07)'; x.beginPath(); x.roundRect(px, py, 500, 170, 24); x.fill();
-    x.fillStyle = '#96a0c2'; x.font = '700 22px Inter, Arial'; x.fillText(lbl.toUpperCase(), px + 30, py + 48);
+    x.fillStyle = '#96a0c2'; x.font = '700 22px Geist, Arial'; x.fillText(lbl.toUpperCase(), px + 30, py + 48);
     x.fillStyle = col; x.font = '700 78px JetBrains Mono, monospace'; x.fillText(val, px + 30, py + 128);
-    const w = x.measureText(val).width; x.fillStyle = '#96a0c2'; x.font = '600 28px Inter, Arial'; x.fillText(unit, px + 40 + w, py + 128);
+    const w = x.measureText(val).width; x.fillStyle = '#96a0c2'; x.font = '600 28px Geist, Arial'; x.fillText(unit, px + 40 + w, py + 128);
   };
   box('Download', fmt(r.dl), unitLabel(), 70, 190, '#22d3ee'); box('Upload', fmt(r.ul), unitLabel(), 630, 190, '#f472b6');
   box('Ping', r.ping.toFixed(0), 'ms', 70, 390, '#fff'); box('Jitter', r.jitter.toFixed(1), 'ms', 630, 390, '#fff');
-  x.fillStyle = '#96a0c2'; x.font = '500 22px Inter, Arial'; x.fillText(`Loss ${r.loss.toFixed(0)}%  ·  Bufferbloat ${r.grade}  ·  Loaded latency ${r.loaded.toFixed(0)} ms`, 70, 600);
+  x.fillStyle = '#96a0c2'; x.font = '500 22px Geist, Arial'; x.fillText(`Loss ${r.loss.toFixed(0)}%  ·  Bufferbloat ${r.grade}  ·  Loaded latency ${r.loaded.toFixed(0)} ms`, 70, 600);
   c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'internet-speed-result.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast('Image saved'); });
 });
 

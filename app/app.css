@@ -1,8 +1,9 @@
-@font-face{font-family:"Inter";src:url("fonts/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist";src:url("fonts/geist-latin-ext.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Geist";src:url("fonts/geist-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* HeyTools app. Colors come from the active theme (set in app.js). Default is white and black. */
 :root{
-  --bg:#F5F5F7;--panel:#FFFFFF;--panel2:#F2F2F4;--ink:#1D1D1F;--muted:#6E6E73;--line:#E5E5EA;
-  --accent:#0071E3;--accent-ink:#FFFFFF;--glass:rgba(245,245,247,.78);
+  --bg:#FFFFFF;--panel:#F6F6F8;--panel2:#EDEDF0;--ink:#0A0A0C;--muted:#66666D;--line:rgba(0,0,0,.08);
+  --accent:#0071E3;--accent-ink:#FFFFFF;--glass:rgba(255,255,255,.78);
   --ok:#248A3D;--warn:#B25E09;--info:var(--accent);
   --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px -12px rgba(0,0,0,.10);
   --radius:20px;--side:264px;color-scheme:light;
@@ -10,7 +11,7 @@
 :root[data-tone=dark]{--ok:#30D158;--warn:#FFB340;--shadow:0 1px 2px rgba(0,0,0,.5),0 12px 32px -14px rgba(0,0,0,.7);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 button,input,a{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 a{text-decoration:none;-webkit-tap-highlight-color:transparent}
@@ -193,8 +194,8 @@ iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
 /* cleaner cards: the status line already says offline/online, so the extra note is not repeated */
 .note-line{display:none}
 
-/* typography: Inter, bundled with the app so it looks the same offline */
-body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-feature-settings:"cv11","ss03";letter-spacing:-.006em}
+/* typography: Geist, bundled with the app so it looks the same offline */
+body{font-family:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-feature-settings:"cv11";letter-spacing:-.006em}
 .home-title{font-weight:750;letter-spacing:-.045em}
 .name{font-weight:650;letter-spacing:-.012em}
 .desc,.home-sub{letter-spacing:-.004em}
@@ -377,16 +378,118 @@ body.editing .pin{display:none}
 .fl{position:absolute;z-index:25;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);transition:opacity .35s var(--ease)}
 .fl::before{content:"";position:absolute;inset:4px;border-radius:50%;background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent),0 2px 8px rgba(0,0,0,.18)}
 .fl .i{position:relative;width:18px;height:18px}
-.fl-menu .i{fill:currentColor;stroke:none}
 .fl-back{top:calc(env(safe-area-inset-top) + 4px);left:calc(env(safe-area-inset-left) + 4px)}
-.fl-menu{top:calc(env(safe-area-inset-top) + 4px);right:calc(env(safe-area-inset-right) + 4px)}
 .fl.faded{opacity:0}
 .fl-pop{position:absolute;z-index:26;top:calc(env(safe-area-inset-top) + 52px);right:calc(env(safe-area-inset-right) + 8px);min-width:210px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--hair);box-shadow:0 18px 40px -14px rgba(0,0,0,.45)}
 .fl-pop button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--ink);text-align:left;font-weight:600;font-size:.95rem}
 .fl-pop button:hover{background:var(--panel2)}
-body.in-tool .top,body.in-tool .side,body.in-tool .nowp{display:none!important}
-body.in-tool .frames{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.in-tool .side,body.in-tool .nowp{display:none!important}
+body.fs-tool .top{display:none!important}
+body.in-tool.fs-tool .frames{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.in-tool:not(.fs-tool) .frames{inset:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .fl,.fl-pop{display:none}
-body.in-tool .fl{display:grid}
-body.in-tool .fl-pop:not([hidden]){display:block}
+body.fs-tool .fl{display:grid}
+body.in-tool:not(.fs-tool) .fl-pop:not([hidden]){display:block}
 .fl-pop button[hidden]{display:none!important}
+
+
+/* ======================= Premium v3: one tool bar, Geist, hairlines ======================= */
+:root{--hair:var(--line);--r-card:18px;--r-ctl:14px;--ring:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent);
+  --lift:0 1px 2px rgba(0,0,0,.04);--shadow:0 1px 2px rgba(0,0,0,.04);--glass:color-mix(in srgb,var(--bg) 78%,transparent);--bar:52px}
+:root[data-tone=dark]{--lift:none;--shadow:none}
+body{font-size:16px;line-height:1.5}
+h1,h2,h3,.home-title,.name,.sec-head h3,.sheet-head h2,.top-brand,.brand{font-weight:600}
+.home-title{font-weight:600;letter-spacing:-.035em;font-size:clamp(2rem,6vw,2.8rem);line-height:1.08}
+.name{letter-spacing:-.015em;font-weight:600}
+.count,.ago,.status,.new{font-variant-numeric:tabular-nums}
+
+/* the tool bar: 52px + safe-area, back / name / menu. It sits above the tool frame, never over it. */
+.top{flex:none;height:calc(var(--bar) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));gap:2px;align-items:center;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-bottom:1px solid var(--hair)}
+.top .icon-btn{flex:none;width:44px;height:44px;color:var(--ink)}
+.top-brand{padding:0 6px;font-size:1.0625rem;font-weight:600;letter-spacing:-.015em;gap:10px}
+.top-brand img{width:28px;height:28px}
+body.in-tool .top-brand{justify-content:center;pointer-events:none}
+body.in-tool .top-brand span{text-align:center}
+.top #actions{display:none!important}
+.icon-btn{border-radius:50%}
+.icon-btn:active{background:var(--panel2)}
+.top .more{fill:currentColor;stroke:none}
+.fl{background:transparent}
+.fl-back{top:calc(env(safe-area-inset-top) + 6px);left:calc(env(safe-area-inset-left) + 6px)}
+.fl-pop{top:8px;right:max(10px,env(safe-area-inset-right));min-width:224px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--hair);box-shadow:0 18px 44px -14px rgba(0,0,0,.45)}
+.fl-pop button{border-radius:11px;font-weight:500;font-size:.95rem;min-height:46px}
+.fl-pop button:active{background:var(--panel2)}
+
+/* controls */
+.btn{border-radius:var(--r-ctl);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px var(--hair);background:var(--panel);font-weight:600;min-height:44px;padding:10px 18px;letter-spacing:-.005em;transition:transform .16s var(--ease),background .16s,box-shadow .16s,filter .16s}
+.btn:hover{background:var(--panel2);filter:none}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 1px 2px rgba(0,0,0,.18),0 8px 18px -10px var(--accent)}
+.btn.primary:hover{background:var(--accent);filter:brightness(1.07)}
+.btn.danger{box-shadow:inset 0 0 0 1px color-mix(in srgb,#ff453a 50%,var(--hair));background:transparent}
+.chip-btn{border-radius:999px;min-height:40px;padding:8px 16px;font-weight:500;background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair)}
+.chip-btn:hover{background:var(--panel2)}
+.chip-btn[aria-pressed=true],.cats .chip-btn[aria-selected=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.searchbox{height:48px;border-radius:var(--r-ctl);background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair);padding:0 16px}
+.searchbox input{font-size:16px;height:46px}
+.searchbox:focus-within{background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--accent),var(--ring)}
+.seg{border-radius:var(--r-ctl);background:var(--panel2);padding:3px}
+.seg button{border-radius:11px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.2),0 0 0 1px var(--hair);font-weight:600}
+.time{border-radius:var(--r-ctl);border:1px solid var(--hair);font-size:16px}
+
+/* home: one icon tile, one card */
+.ico{width:48px;height:48px;border-radius:14px;font-size:1.45rem;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--hair)}
+.ico[data-cat]{background:var(--panel2)}
+.home{background:var(--bg)}
+.home-inner{padding:28px 20px calc(56px + env(safe-area-inset-bottom))}
+.home-sub{margin-top:8px;font-size:1rem}
+.searchbox{margin-top:24px}
+.bar{margin-top:16px;gap:12px}
+.cats{gap:8px}
+.grid{gap:14px;margin-top:20px}
+.tool{padding:16px;gap:12px;border-radius:var(--r-card);background:var(--panel);border:1px solid var(--hair);box-shadow:none;transition:transform .2s var(--ease),border-color .2s,background .2s}
+.tool:hover{transform:none;box-shadow:none;border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
+.tool:active{transform:scale(.985)}
+.tool:hover .ico{transform:none}
+.tool-main{gap:14px;align-items:center;padding-right:36px}
+.meta{gap:2px}
+.name{font-size:1.0625rem;line-height:1.25}
+.desc{font-size:.875rem;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.status{margin-top:0;padding-top:12px;border-top:1px solid var(--hair);font-size:.78rem;font-weight:500}
+body[data-layout=list] .status{padding-top:0;border-top:0}
+body[data-density=compact] .tool{padding:14px}
+body[data-density=compact] .ico{width:40px;height:40px;font-size:1.2rem;border-radius:12px}
+.pin{top:10px;right:6px}
+.rcard{border-radius:16px;background:var(--panel);border:1px solid var(--hair);box-shadow:none}
+.rcard .ico{width:40px;height:40px;font-size:1.2rem;border-radius:12px}
+.note{border-radius:var(--r-ctl);background:var(--panel);border:1px solid var(--hair);font-size:.875rem}
+.getapp{border-radius:var(--r-card);background:var(--panel);border:1px solid var(--hair)}
+.edit-bar{border-radius:var(--r-ctl);background:var(--panel2);border:1px solid var(--hair)}
+.sec-head{margin:28px 0 12px}
+.sec-head h3{font-size:1.0625rem}
+.empty{border-radius:var(--r-card)}
+.nowp{border-radius:18px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--hair);box-shadow:0 12px 32px -12px rgba(0,0,0,.4)}
+.toast{box-shadow:0 12px 30px -10px rgba(0,0,0,.5)}
+
+/* sidebar (wide screens) */
+.side{background:var(--bg);border-right:1px solid var(--hair)}
+.nav-item{border-radius:12px;font-size:.9375rem}
+.nav-item .ico{width:30px;height:30px;font-size:1rem;border-radius:9px;box-shadow:none}
+.nav-item[aria-current=page]{background:var(--panel2);box-shadow:none;font-weight:600}
+.side-foot{border-top:1px solid var(--hair)}
+
+/* settings sheet */
+.sheet{border-radius:24px 24px 0 0;background:var(--bg);border:1px solid var(--hair)}
+@media(min-width:700px){.sheet{border-radius:24px}}
+.set{border-radius:var(--r-card);background:var(--panel);border:1px solid var(--hair)}
+.set-l{font-weight:600}
+.theme{border-radius:var(--r-ctl);background:var(--panel2)}
+.gate-card{border-radius:24px;background:var(--panel);border:1px solid var(--hair);box-shadow:none}
+.tool-frame,iframe{background:var(--bg)}
+.loading{animation:none;background:var(--bg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:none}
+@media(max-width:700px){
+  .home-inner{padding:20px 16px calc(48px + env(safe-area-inset-bottom))}
+  .grid{gap:12px}
+}

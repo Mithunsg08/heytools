@@ -251,6 +251,20 @@ body.mini-on footer{padding-bottom:110px}
 @media(max-width:380px){.mini #mPr{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.eq i{animation:none;transform:scaleY(.6)}}
 html{overflow-x:clip}body{overflow-x:clip}.wcol{overflow-x:clip}input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+/* ---- text fields + keyboard (Android WebView): 16px, 48px, never clipped; 4/8/12/16 rhythm ---- */
+:is(input:not([type=range],[type=checkbox],[type=radio],[type=file],[type=hidden],[type=color],[type=button],[type=submit]),select,textarea){font-size:16px!important;line-height:normal!important;min-height:48px;height:48px;padding:0 14px!important;width:100%;min-width:0;max-width:100%;text-overflow:clip!important;overflow:visible;caret-color:var(--t);color:var(--t);-webkit-text-fill-color:var(--t);box-sizing:border-box}
+.pop :is(input:not([type=range],[type=checkbox]),select){color:#fff;-webkit-text-fill-color:#fff;caret-color:#fff}
+:is(input,textarea)::placeholder{color:var(--m);opacity:.8;-webkit-text-fill-color:var(--m)}
+.tool{gap:8px}.tool .inp{flex:1 1 100%}.tool select.inp{flex:1 1 calc(50% - 4px)}
+.tool .btn{flex:1 1 calc(50% - 4px);min-height:48px;padding:0 16px;text-align:center}.tool .btn.xl{flex:1 1 100%}
+.tool .lab{flex:1 1 100%;min-height:44px}.tool .hint{flex:1 1 100%}
+.btn,.chip{min-height:48px;padding-top:0;padding-bottom:0}
+.tp{gap:12px;padding:8px 16px 24px}
+@media (max-width:900px){
+ body.kb .pop{top:var(--vvt,10px);bottom:auto;height:calc(var(--vvh,100dvh) - 20px)}
+ body.kb .ask{inset:auto 0 auto 0;top:var(--vvt,0px);height:var(--vvh,100dvh)}
+}
+body.kb .mini{visibility:hidden!important;opacity:0!important;pointer-events:none}
 </style>
 <script src="../install-prompt.js" defer></script>
 <meta property="og:site_name" content="HeyTools">
@@ -827,6 +841,17 @@ if(navigator.onLine&&!store.get('vp5tv',null))setTimeout(()=>fetch(IDX).then(r=>
 renderLib();renderHist();renderDirs(true);restoreKept();plats();drawRes();renderQueue();nowUI();
 if(location.protocol==='file:')setTimeout(()=>toast('Tip: open this page from https:// or localhost — folder access, offline mode and embeds don’t work from file://',7000),1500);
 const qp=new URLSearchParams(location.search);if(qp.get('url')){tab('st');const it=parseLink(qp.get('url'));if(it)setQ([it],0)}
+
+/* Keyboard handling: keep the focused field visible above the on-screen keyboard */
+(function(){var R=document.documentElement,vv=window.visualViewport,t=0,SEL='input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]):not([type=submit]):not([type=hidden]),textarea,select';
+function isF(e){return !!(e&&e.matches&&e.matches(SEL))}
+function sync(){if(!vv)return;R.style.setProperty('--vvh',vv.height+'px');R.style.setProperty('--vvt',vv.offsetTop+'px');R.style.setProperty('--kb',Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px')}
+function reveal(){var a=document.activeElement;if(isF(a)&&a.scrollIntoView){try{a.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}}
+function later(ms){clearTimeout(t);t=setTimeout(reveal,ms)}
+document.addEventListener('focusin',function(e){if(isF(e.target)){sync();document.body.classList.add('kb');later(300)}});
+document.addEventListener('focusout',function(){setTimeout(function(){if(!isF(document.activeElement)){document.body.classList.remove('kb');sync()}},150)});
+if(vv){vv.addEventListener('resize',function(){sync();if(document.body.classList.contains('kb'))later(120)});vv.addEventListener('scroll',sync)}
+sync();})();
 </script>
 <noscript><p style="padding:40px;text-align:center">Video Player needs JavaScript.</p></noscript>
 

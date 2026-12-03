@@ -61,6 +61,8 @@ if (!m.includes('android:networkSecurityConfig=')) m = m.replace('<application',
 if (!m.includes('KeepAliveService')) m = m.replace('</application>', '    <service android:name=".KeepAliveService" android:exported="false" android:foregroundServiceType="dataSync" />\n    </application>');
 if (!m.includes('ScreenRecordService')) m = m.replace('</application>', '    <service android:name=".ScreenRecordService" android:exported="false" android:foregroundServiceType="mediaProjection" />\n    </application>');
 if (!m.includes('PlaybackService')) m = m.replace('</application>', '    <service android:name=".PlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n    </application>');
+/* Keyboard: resize the WebView so focused inputs stay visible above the on-screen keyboard. */
+m = m.replace(/(<activity\b[^>]*android:name="(?:\.|com\.heytools\.app\.)?MainActivity"[^>]*?)(\s*>)/, (all, head, tail) => head.includes('windowSoftInputMode') ? all : head + ' android:windowSoftInputMode="adjustResize"' + tail);
 /* Home-screen widget: layout, size info and background */
 (function () {
   const r = path.join(root, 'app/src/main/res');

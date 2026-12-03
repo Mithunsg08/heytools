@@ -790,9 +790,15 @@
     var f = makeFrame(t); showFrame(t.id);
     f.src = toolPath(t); $('newTab').href = toolPath(t); watchFrame(t, f);
   }
+  /* true-fullscreen tools (camera-like): no tool bar, only a small floating back button (body.fs-tool) */
+  var FULLSCREEN_TOOLS = ['geo-camera', 'qr-scanner', 'document-scanner', 'flashlight'];
   function setChrome() {
     var inTool = !!current;
-    $('backBtn').hidden = !inTool;
+    var fs = inTool && FULLSCREEN_TOOLS.indexOf(current) >= 0;
+    document.body.classList.toggle('fs-tool', fs);
+    $('backBtn').hidden = !inTool || fs;
+    $('topMenu').hidden = !inTool || fs;
+    $('topSettings').hidden = inTool;
     $('topBrand').querySelector('img').hidden = inTool;
     $('actions').hidden = !inTool;
     $('newTab').hidden = !!NATIVE.isNative;
@@ -1006,12 +1012,12 @@
   $('reload').addEventListener('click', reloadTool);
 
   /* ---------- floating back + menu (tools use the whole screen) ---------- */
-  var flTimer = 0, flBackBtn = $('flBack'), flMenuBtn = $('flMenu'), flPop = $('flPop');
+  var flTimer = 0, flBackBtn = $('flBack'), flMenuBtn = $('topMenu'), flPop = $('flPop');
   function flFaded() { return flBackBtn.classList.contains('faded'); }
   function flShow() {
-    flBackBtn.classList.remove('faded'); flMenuBtn.classList.remove('faded');
+    flBackBtn.classList.remove('faded');
     clearTimeout(flTimer);
-    flTimer = setTimeout(function () { if (flPop.hidden) { flBackBtn.classList.add('faded'); flMenuBtn.classList.add('faded'); } }, 3000);
+    if (document.body.classList.contains('fs-tool')) flTimer = setTimeout(function () { flBackBtn.classList.add('faded'); }, 3000);
   }
   function flClose() { flPop.hidden = true; flMenuBtn.setAttribute('aria-expanded', 'false'); }
   function flOpenMenu() {
@@ -1023,7 +1029,7 @@
     var first = flPop.querySelector('button:not([hidden])'); if (first) first.focus();
   }
   flBackBtn.addEventListener('click', function () { if (flFaded()) { flShow(); return; } handleBack(); });
-  flMenuBtn.addEventListener('click', function () { if (flFaded()) { flShow(); return; } if (flPop.hidden) flOpenMenu(); else { flClose(); flShow(); } });
+  flMenuBtn.addEventListener('click', function () { if (flPop.hidden) flOpenMenu(); else { flClose(); flShow(); } });
   flPop.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; flClose(); flShow();
     if (b.id === 'flReload') reloadTool();
