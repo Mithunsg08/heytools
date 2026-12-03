@@ -3,6 +3,7 @@
 Format: newest first. Each release lists what changed for users. Build number = GitHub Actions run number shown in Settings.
 
 ## Unreleased
+- Uniform design: one shared skin (`hey-skin.css`, Inter font, Apple-style palette) across the website, app and all tools; tools open full screen with a floating back/menu; page text hidden unless you choose "About this tool".
 - Design pass across tools (hey-ui states, 44px targets, reduced motion). Music Player: playlists, queue, equaliser, sleep timer. Recorder: library, live waveform, trim. Notes: folders, search, recurring tasks. Password Generator: strength meter, clipboard auto-clear. Spin Wheel saved wheels, Calculator history, Geo Camera controls, Background Removal batch and edge refinement.
 - Design polish and new features: Notes folders/labels/search/recurring tasks; Alarm Clock, Expense, Habit, Focus polish; Password Generator, Spin Wheel, Calculator, Geo Camera, Background Removal updates (in progress); shared shell styles.
 - Fixed "Could not encrypt this record": the Keystore plugin now lets Android choose the nonce (fingerprint unlock and device-key encryption work).

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html data-hey-tool="video-player" lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -261,6 +261,7 @@ html{overflow-x:clip}body{overflow-x:clip}.wcol{overflow-x:clip}input:focus-visi
 <meta name="twitter:title" content="Video Player – Free Online Video Player for Local Files, Live TV, Captions &amp; Streaming (Works Offline)">
 <meta name="twitter:description" content="Free private video player: import all videos from your device, watch live TV from 100+ countries with an offline channel list, search and download captions, stream YouTube, choose dark, light or colourful themes, and keep a watch history you control.">
 <meta name="twitter:image" content="https://mithunsg08.github.io/heytools/og/video-player.jpg"><style id="hey-a11y">:focus-visible{outline:3px solid #5B3DF5;outline-offset:2px}</style>
+<link rel="stylesheet" href="../hey-skin.css">
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"></div>
@@ -433,7 +434,7 @@ html{overflow-x:clip}body{overflow-x:clip}.wcol{overflow-x:clip}input:focus-visi
 "use strict";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const DEF={hist:true,wide:true,theme:'dark',vol:1,sp:1,br:100,co:100,sa:100,fit:'contain',auto:true,res:true,keep:false,cm:'online',cz:100,cc:'#ffffff',cb:'box',ok:'',ou:'',op:'',lg:'en'};const S=Object.assign({},DEF,store.get('vp4',{}),store.get('vp5',{}));const sv=()=>store.set('vp5',S);
+const DEF={hist:true,wide:true,theme:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'),vol:1,sp:1,br:100,co:100,sa:100,fit:'contain',auto:true,res:true,keep:false,cm:'online',cz:100,cc:'#ffffff',cb:'box',ok:'',ou:'',op:'',lg:'en'};const S=Object.assign({},DEF,store.get('vp4',{}),store.get('vp5',{}));const sv=()=>store.set('vp5',S);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>{if(!isFinite(s))return'LIVE';s=~~s;const h=~~(s/3600),m=~~(s%3600/60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 const sz=b=>b>1e9?(b/1e9).toFixed(1)+' GB':b>1e6?(b/1e6).toFixed(0)+' MB':Math.max(1,~~(b/1e3))+' KB';

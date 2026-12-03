@@ -13,9 +13,9 @@
 
   /* ---------- themes (white and black by default) ---------- */
   var THEMES = [
-    { id: 'light',    name: 'Light',    tone: 'light', bg: '#F5F5F7', panel: '#FFFFFF', panel2: '#F2F2F4', ink: '#1D1D1F', muted: '#6E6E73', line: '#E5E5EA', accent: '#0071E3', accentInk: '#FFFFFF' },
+    { id: 'light',    name: 'Light',    tone: 'light', bg: '#FFFFFF', panel: '#F5F5F7', panel2: '#ECECF0', ink: '#1D1D1F', muted: '#6E6E73', line: '#D2D2D7', accent: '#0071E3', accentInk: '#FFFFFF' },
     { id: 'paper',    name: 'Paper',    tone: 'light', bg: '#FFFFFF', panel: '#FFFFFF', panel2: '#F4F4F4', ink: '#000000', muted: '#6B6B6B', line: '#E6E6E6', accent: '#000000', accentInk: '#FFFFFF' },
-    { id: 'dark',     name: 'Dark',     tone: 'dark',  bg: '#000000', panel: '#1C1C1E', panel2: '#2C2C2E', ink: '#F5F5F7', muted: '#98989D', line: '#38383A', accent: '#2997FF', accentInk: '#000000' },
+    { id: 'dark',     name: 'Dark',     tone: 'dark',  bg: '#000000', panel: '#1C1C1E', panel2: '#2C2C2E', ink: '#F5F5F7', muted: '#A1A1A6', line: '#38383A', accent: '#0A84FF', accentInk: '#FFFFFF' },
     { id: 'midnight', name: 'Midnight', tone: 'dark',  bg: '#000000', panel: '#0E0E10', panel2: '#1A1A1D', ink: '#FFFFFF', muted: '#8E8E93', line: '#232326', accent: '#F5F5F7', accentInk: '#000000' },
     { id: 'graphite', name: 'Graphite', tone: 'dark',  bg: '#1C1C1E', panel: '#2C2C2E', panel2: '#3A3A3C', ink: '#F2F2F7', muted: '#A1A1A6', line: '#48484A', accent: '#0A84FF', accentInk: '#FFFFFF' },
     { id: 'ocean',    name: 'Ocean',    tone: 'light', bg: '#EAF3FB', panel: '#FFFFFF', panel2: '#EEF5FB', ink: '#0B2540', muted: '#54708C', line: '#D5E4F2', accent: '#0A7AFF', accentInk: '#FFFFFF' },
@@ -108,7 +108,7 @@
   }
   function renderThemes() {
     var box = $('themes'); box.textContent = '';
-    [{ id: 'auto', name: 'Auto', tone: 'light', bg: '#F5F5F7', panel: '#1C1C1E', accent: '#2997FF' }].concat(THEMES).forEach(function (t) {
+    [{ id: 'auto', name: 'Auto', tone: 'light', bg: '#FFFFFF', panel: '#1C1C1E', accent: '#0A84FF' }].concat(THEMES).forEach(function (t) {
       var sw = el('span', { 'class': 'sw' }, [el('i', { 'class': 'a' }), el('i', { 'class': 'b' }), el('i', { 'class': 'c' })]);
       sw.style.background = t.bg;
       sw.children[0].style.background = t.panel; sw.children[1].style.background = t.accent; sw.children[2].style.background = t.accent;
@@ -788,7 +788,7 @@
   function loadTool(t) {
     loading.classList.remove('done');
     var f = makeFrame(t); showFrame(t.id);
-    f.src = toolPath(t); $('newTab').href = toolPath(t);
+    f.src = toolPath(t); $('newTab').href = toolPath(t); watchFrame(t, f);
   }
   function setChrome() {
     var inTool = !!current;
@@ -796,6 +796,8 @@
     $('topBrand').querySelector('img').hidden = inTool;
     $('actions').hidden = !inTool;
     $('newTab').hidden = !!NATIVE.isNative;
+    document.body.classList.toggle('in-tool', inTool);
+    flClose(); if (inTool) flShow();
   }
   function openTool(t) {
     var prev = current; if (prev && prev !== t.id) leave(prev);
@@ -826,22 +828,47 @@
   /* tools that share the HeyTools design follow the theme chosen in the app */
   function pushTheme(t, f) {
     try {
-      if (!t || !t.themed || !f) return;
+      if (!t || !f) return;
+      var th = resolveTheme();
+      f.style.colorScheme = th.tone;
       var d = f.contentDocument; if (!d || !d.documentElement) return;
-      var th = resolveTheme(), r = d.documentElement.style;
+      var r = d.documentElement.style;
+      r.setProperty('--hs-bg', th.bg); r.setProperty('--hs-surface', th.panel); r.setProperty('--hs-ink', th.ink);
+      r.setProperty('--hs-muted', th.muted); r.setProperty('--hs-line', th.line); r.setProperty('--hs-accent', th.accent);
+      r.setProperty('color-scheme', th.tone);
+      if (!t.themed) return;
       r.setProperty('--bg', th.bg); r.setProperty('--panel', th.panel); r.setProperty('--panel2', th.panel2);
       r.setProperty('--ink', th.ink); r.setProperty('--muted', th.muted); r.setProperty('--line', th.line);
-      r.setProperty('--accent', th.accent); r.setProperty('--accent-ink', th.accentInk); r.setProperty('color-scheme', th.tone);
+      r.setProperty('--accent', th.accent); r.setProperty('--accent-ink', th.accentInk);
     } catch (e) { /* ignore */ }
   }
+  var revealed = Object.create(null);   /* tools whose page text the user opened this session */
+  function hideSel(t) { return ((t.hide || 'footer') + ',.hey-related').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
   function applyHide(t, f) {
     try {
-      var d = f && f.contentDocument; if (!d || !d.head || !t) return;
-      var old = d.getElementById('hey-hide'); if (old) old.remove();
-      if (PREFS.text) return;
-      var css = ((t.hide || 'footer') + ',.hey-related').split(',').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return x + '{display:none!important}'; }).join('\n');
-      var st = d.createElement('style'); st.id = 'hey-hide'; st.textContent = css; d.head.appendChild(st);
+      var d = f && f.contentDocument; if (!d || !d.documentElement || !t) return;
+      var old = d.getElementById('hey-hide');
+      if (PREFS.text || revealed[t.id]) { if (old) old.remove(); return; }
+      if (old) return;
+      var st = d.createElement('style'); st.id = 'hey-hide';
+      st.textContent = hideSel(t).map(function (x) { return x + '{display:none!important}'; }).join('\n');
+      (d.head || d.documentElement).appendChild(st);
     } catch (e) { /* cross-origin */ }
+  }
+  function hasHiddenText(t, f) {
+    try { var d = f.contentDocument; return !!(d && hideSel(t).some(function (s) { try { return d.querySelector(s); } catch (e) { return false; } })); } catch (e) { return false; }
+  }
+  /* hide the page text and theme the tool as soon as its document exists, before it paints (not only on load) */
+  function watchFrame(t, f) {
+    var n = 0, iv = setInterval(function () {
+      if (frames[t.id] !== f || ++n > 500) { clearInterval(iv); return; }
+      try {
+        var d = f.contentDocument;
+        if (!d || !d.documentElement || d.location.href === 'about:blank' || d.__heyPrep) return;
+        d.__heyPrep = 1; applyHide(t, f); pushTheme(t, f);
+        d.addEventListener('DOMContentLoaded', function () { applyHide(t, f); pushTheme(t, f); });
+      } catch (e) { /* not ready */ }
+    }, 15);
   }
 
   /* hand phone media to the players (Android app) */
@@ -877,7 +904,7 @@
     if (f.getAttribute('src') === 'about:blank') return;
     f.dataset.ready = '1';
     applyHide(t, f); pushTheme(t, f);
-    try { interceptLinks(f.contentDocument); } catch (err) { /* ignore */ }
+    try { interceptLinks(f.contentDocument); wakeOnCorner(f.contentDocument); } catch (err) { /* ignore */ }
     if (NATIVE.hasSave) injectSaveBridge(f);
     if (pendingMediaAction && t.id === pendingMediaAction.target) {
       try { f.contentWindow.postMessage({ type: 'heytools:media-action', action: pendingMediaAction.action }, location.origin); pendingMediaAction = null; } catch (e) {}
@@ -971,10 +998,54 @@
   });
 
   /* ---------- toolbar + Back button ---------- */
-  $('reload').addEventListener('click', function () {
+  function reloadTool() {
     var fr = activeFrame(); if (!fr) return; loading.classList.remove('done');
     try { fr.contentWindow.location.reload(); } catch (e) { fr.src = fr.src; }
+    if (byId[current]) watchFrame(byId[current], fr);
+  }
+  $('reload').addEventListener('click', reloadTool);
+
+  /* ---------- floating back + menu (tools use the whole screen) ---------- */
+  var flTimer = 0, flBackBtn = $('flBack'), flMenuBtn = $('flMenu'), flPop = $('flPop');
+  function flFaded() { return flBackBtn.classList.contains('faded'); }
+  function flShow() {
+    flBackBtn.classList.remove('faded'); flMenuBtn.classList.remove('faded');
+    clearTimeout(flTimer);
+    flTimer = setTimeout(function () { if (flPop.hidden) { flBackBtn.classList.add('faded'); flMenuBtn.classList.add('faded'); } }, 3000);
+  }
+  function flClose() { flPop.hidden = true; flMenuBtn.setAttribute('aria-expanded', 'false'); }
+  function flOpenMenu() {
+    var t = byId[current], f = activeFrame(); if (!t || !f) return;
+    var about = $('flAbout'), show = hasHiddenText(t, f) && !PREFS.text;
+    about.hidden = !show; about.querySelector('span').textContent = revealed[t.id] ? 'Hide page text' : 'About this tool';
+    $('flOpen').hidden = !!NATIVE.isNative;
+    flPop.hidden = false; flMenuBtn.setAttribute('aria-expanded', 'true'); clearTimeout(flTimer);
+    var first = flPop.querySelector('button:not([hidden])'); if (first) first.focus();
+  }
+  flBackBtn.addEventListener('click', function () { if (flFaded()) { flShow(); return; } handleBack(); });
+  flMenuBtn.addEventListener('click', function () { if (flFaded()) { flShow(); return; } if (flPop.hidden) flOpenMenu(); else { flClose(); flShow(); } });
+  flPop.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; flClose(); flShow();
+    if (b.id === 'flReload') reloadTool();
+    else if (b.id === 'flOpen') window.open($('newTab').href, '_blank', 'noopener');
+    else if (b.id === 'flSettings') openSheet();
+    else if (b.id === 'flAbout') {
+      var t = byId[current], f = activeFrame(); if (!t || !f) return;
+      revealed[t.id] = !revealed[t.id]; applyHide(t, f);
+      if (revealed[t.id]) { try { var d = f.contentDocument, first = null; hideSel(t).some(function (s) { try { first = d.querySelector(s); } catch (x) { first = null; } return first; }); if (first && first.scrollIntoView) first.scrollIntoView({ block: 'start' }); } catch (x) { /* ignore */ } }
+    }
   });
+  document.addEventListener('pointerdown', function (e) { if (!flPop.hidden && !flPop.contains(e.target) && e.target !== flMenuBtn && !flMenuBtn.contains(e.target)) { flClose(); flShow(); } }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !flPop.hidden) { flClose(); flMenuBtn.focus(); flShow(); } });
+  /* a tap or mouse move near the top corners brings the buttons back */
+  function wakeOnCorner(d) {
+    var wake = function (e) {
+      if (!current) return; var w = d.defaultView.innerWidth;
+      if (e.clientY < 72 && (e.clientX < 72 || e.clientX > w - 72)) flShow();
+    };
+    d.addEventListener('pointermove', wake, { passive: true }); d.addEventListener('pointerdown', wake, { passive: true });
+  }
+  window.addEventListener('pointermove', function (e) { if (current && e.clientY < 72 && (e.clientX < 72 || e.clientX > innerWidth - 72)) flShow(); }, { passive: true });
   $('full').addEventListener('click', function () {
     var fr = activeFrame(); if (!fr) return;
     var f = fr.requestFullscreen || fr.webkitRequestFullscreen;

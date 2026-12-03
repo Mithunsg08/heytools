@@ -21,9 +21,10 @@ const missing = local.filter((t) => !FD[t.id] || !fs.existsSync(path.join(root, 
 if (missing.length) { console.error('Missing features/screenshot for: ' + missing.map((t) => t.id).join(', ')); process.exit(1); }
 const N = local.length;
 
-const FONT = '';
+const FONT = `<style>@font-face{font-family:"Hey Inter";src:url(%fonts%fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>`;
 const CSS = `
-:root{--bg:#fff;--ink:#000;--muted:#515154;--line:#d2d2d7;--panel:#f5f5f7;--blue:#0066cc;--blue2:#0058b0;--tint:#f5f5f7;--ok:#1d7a34;--warn:#9a4a00;--net:#b02a14;--r:22px;--sf:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue','Segoe UI',Roboto,Arial,sans-serif}
+:root{--bg:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:#d2d2d7;--panel:#f5f5f7;--blue:#0071e3;--blue2:#0062c3;--blue-ink:#fff;--tint:#f5f5f7;--ok:#248a3d;--warn:#b25000;--net:#d70015;--r:18px;--btn-r:12px;--sf:"Hey Inter",Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,system-ui,sans-serif;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--ink:#f5f5f7;--muted:#a1a1a6;--line:#38383a;--panel:#1c1c1e;--blue:#0a84ff;--blue2:#409cff;--tint:#1c1c1e;--ok:#30d158;--warn:#ff9f0a;--net:#ff453a}}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 var(--sf);letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--sf);line-height:1.07;margin:0;letter-spacing:-.03em;font-weight:700}
@@ -34,10 +35,10 @@ header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--b
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
 .logo{font-weight:700;font-size:1.15rem;color:var(--ink);letter-spacing:-.03em}.logo:hover{text-decoration:none}.logo span{opacity:.55;margin-left:1px}
 nav.m{display:flex;gap:2px;align-items:center}nav.m a{color:var(--ink);opacity:.8;font-size:.86rem;padding:8px 12px;border-radius:99px}nav.m a:hover,nav.m a[aria-current]{opacity:1;text-decoration:none;background:var(--panel)}
-nav.m a.btn{opacity:1;background:var(--blue);color:#fff;min-height:32px;padding:6px 14px;border:0;font-size:.82rem}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 26px;border-radius:99px;font:600 1.02rem var(--sf);border:1.5px solid var(--blue);color:var(--blue);background:transparent;cursor:pointer;letter-spacing:-.01em}
+nav.m a.btn{opacity:1;background:var(--blue);color:#fff;min-height:32px;padding:6px 14px;border:0;font-size:.82rem;border-radius:var(--btn-r)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 26px;border-radius:var(--btn-r);font:600 1.02rem var(--sf);border:1.5px solid var(--blue);color:var(--blue);background:transparent;cursor:pointer;letter-spacing:-.01em}
 .btn:hover{text-decoration:none;background:color-mix(in srgb,var(--blue) 10%,transparent)}
-.btn.pri{background:var(--blue);color:#fff}.btn.pri:hover{background:var(--blue2);border-color:var(--blue2)}
+.btn.pri{background:var(--blue);color:var(--blue-ink)}.btn.pri:hover{background:var(--blue2);border-color:var(--blue2)}
 .hero{padding:clamp(48px,9vw,110px) 0 clamp(20px,4vw,40px);text-align:center}
 .hero-g{display:block}.hero .lead{margin-left:auto;margin-right:auto}.hero .btns{justify-content:center}
 .pill{display:inline-block;font-weight:600;font-size:.95rem;color:var(--ink);margin:0 0 14px;letter-spacing:-.01em}
@@ -53,7 +54,7 @@ section{padding:clamp(56px,9vw,110px) 0}
 .alt{background:var(--panel)}
 .sh{max-width:760px;margin:0 auto 44px;text-align:center}.sh h2{font-size:clamp(2rem,5.4vw,3.6rem);font-weight:700;letter-spacing:-.04em}.sh p{color:var(--muted);margin:16px auto 0;font-size:clamp(1.05rem,2vw,1.35rem);line-height:1.38;max-width:52ch}
 .cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.card{background:var(--panel);border-radius:var(--r);padding:28px}.alt .card{background:#fff}
+.card{background:var(--panel);border-radius:var(--r);padding:28px}.alt .card{background:var(--bg)}
 .card h3{font-size:1.4rem;margin-bottom:8px;letter-spacing:-.025em}.card p{margin:0;color:var(--muted)}.card ul{margin:10px 0 0;padding-left:1.1em;color:var(--muted)}
 .ico{font-size:2rem;display:block;margin-bottom:14px}
 .tools-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;align-items:center;justify-content:center}
@@ -87,7 +88,7 @@ const HEAD = ({ title, desc, url, up, ld, og = 'og/heytools.jpg' }) => `<!doctyp
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${url}"><link rel="sitemap" type="application/xml" href="${BASE}/sitemap.xml"><meta name="author" content="HeyTools"><meta name="application-name" content="HeyTools"><meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website"><meta property="og:site_name" content="HeyTools"><meta property="og:locale" content="en">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
 <meta property="og:image" content="${BASE}/${og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">

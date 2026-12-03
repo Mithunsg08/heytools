@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html data-hey-tool="calculator" lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -195,6 +195,7 @@ footer{padding:30px 0 48px;text-align:center;color:var(--muted);font-size:.88rem
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:image" content="https://mithunsg08.github.io/heytools/og/calculator.jpg"><style id="hey-a11y">@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+<link rel="stylesheet" href="../hey-skin.css">
 </head>
 <body>
 <div class="wrap">
@@ -485,7 +486,7 @@ $$("[data-go]").forEach(function(a){a.addEventListener("click",function(e){e.pre
 var themeBtn=id("theme");
 function setTheme(t){document.documentElement.setAttribute("data-theme",t);themeBtn.textContent=t==="dark"?"☀":"☾";var m=$('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#07070b":"#f5f2ea")}
 var saved=null;try{saved=localStorage.getItem("calc-theme")}catch(e){}
-setTheme(saved==="light"?"light":"dark");
+setTheme(saved==="light"||saved==="dark"?saved:(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));
 themeBtn.onclick=function(){var n=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";setTheme(n);try{localStorage.setItem("calc-theme",n)}catch(e){}};
 var lang=(navigator.language||"en-US");
 var guess=/-IN$/i.test(lang)?"INR":/-GB$/i.test(lang)?"GBP":/-(DE|FR|ES|IT|NL|IE|PT|AT|BE)$/i.test(lang)?"EUR":/-AU$/i.test(lang)?"AUD":/-CA$/i.test(lang)?"CAD":/-AE$/i.test(lang)?"AED":/^ja/i.test(lang)?"JPY":"USD";

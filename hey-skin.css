@@ -1,0 +1,224 @@
+/* HeyTools skin (hey-skin.css): one look for the website, the app and every tool.
+   Loaded as the LAST stylesheet in each tool's <head>:  <link rel="stylesheet" href="../hey-skin.css">
+   - Palette is Apple-style. Every colour is a --hs-* variable.
+   - The defaults are declared with :where(:root) (specificity 0), so the app shell can set --hs-* inline on the
+     iframe's document root and those values win. Without an app, prefers-color-scheme picks light or dark;
+     an in-tool theme switch (data-theme / .dark) is honoured too.
+   - The tool's own colour variables (--bg, --panel, --ink, --accent ...) are pointed at the skin, so most tools
+     recolour without any per-tool CSS. Per-tool exceptions hang off <html data-hey-tool="id"> at the end of the file.
+   - Functional colour (canvas, charts, wheel segments, swatches, screen light, camera and video surfaces, game
+     scenes) is never touched: only chrome (page, text, buttons, inputs, cards, chips) is shared.
+   - Opt out for a tool that cannot take the skin:  <html data-hey-skin="off">  (see DESIGN_SYSTEM.md).
+   Fonts: Inter is local (fonts/inter.woff2, in the service worker precache). No network font is loaded. */
+
+@font-face{font-family:"Hey Inter";src:url("fonts/inter.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+
+:where(:root){
+  --hs-bg:#fff;--hs-surface:#f5f5f7;--hs-ink:#1d1d1f;--hs-muted:#6e6e73;--hs-line:#d2d2d7;--hs-accent:#0071e3;
+  --hs-accent-ink:#fff;--hs-danger:#d70015;--hs-ok:#248a3d;--hs-warn:#b25000;
+  --hs-surface2:color-mix(in srgb,var(--hs-surface),var(--hs-ink) 7%);
+  --hs-r:12px;--hs-r-lg:18px;--hs-r-pill:999px;
+  --hs-font:"Hey Inter",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
+  --hs-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :where(:root){
+    --hs-bg:#000;--hs-surface:#1c1c1e;--hs-ink:#f5f5f7;--hs-muted:#a1a1a6;--hs-line:#38383a;--hs-accent:#0a84ff;
+    --hs-accent-ink:#fff;--hs-danger:#ff453a;--hs-ok:#30d158;--hs-warn:#ff9f0a;
+    color-scheme:dark;
+  }
+}
+/* an in-tool theme switch wins over the system setting */
+:where(:root[data-theme="light"]),:where(:root.light){
+  --hs-bg:#fff;--hs-surface:#f5f5f7;--hs-ink:#1d1d1f;--hs-muted:#6e6e73;--hs-line:#d2d2d7;--hs-accent:#0071e3;
+  --hs-danger:#d70015;--hs-ok:#248a3d;--hs-warn:#b25000;color-scheme:light;
+}
+:where(:root[data-theme="dark"]),:where(:root.dark){
+  --hs-bg:#000;--hs-surface:#1c1c1e;--hs-ink:#f5f5f7;--hs-muted:#a1a1a6;--hs-line:#38383a;--hs-accent:#0a84ff;
+  --hs-danger:#ff453a;--hs-ok:#30d158;--hs-warn:#ff9f0a;color-scheme:dark;
+}
+
+/* ---------- 1. the tool's own colour variables follow the skin ---------- */
+html:not([data-hey-skin="off"]){
+  --bg:var(--hs-bg)!important;--bg1:var(--hs-bg)!important;--bg2:var(--hs-bg)!important;--bg3:var(--hs-bg)!important;
+  --surface:var(--hs-surface)!important;--panel:var(--hs-surface)!important;--card:var(--hs-surface)!important;--card2:var(--hs-surface2)!important;--sf:var(--hs-surface)!important;--s:var(--hs-surface)!important;
+  --panel2:var(--hs-surface2)!important;--s2:var(--hs-surface2)!important;--soft:var(--hs-surface2)!important;
+  --ink:var(--hs-ink)!important;--text:var(--hs-ink)!important;--tx:var(--hs-ink)!important;--t:var(--hs-ink)!important;
+  --muted:var(--hs-muted)!important;--mute:var(--hs-muted)!important;--mut:var(--hs-muted)!important;--mu:var(--hs-muted)!important;--m:var(--hs-muted)!important;
+  --line:var(--hs-line)!important;--border:var(--hs-line)!important;--bd:var(--hs-line)!important;--card-b:var(--hs-line)!important;--l:var(--hs-line)!important;
+  --accent:var(--hs-accent)!important;--ac:var(--hs-accent)!important;--acc:var(--hs-accent)!important;--btn:var(--hs-accent)!important;
+  --accent-ink:var(--hs-accent-ink)!important;--acc-ink:var(--hs-accent-ink)!important;--ai:var(--hs-accent-ink)!important;--aci:var(--hs-accent-ink)!important;--btn-ink:var(--hs-accent-ink)!important;--btnink:var(--hs-accent-ink)!important;
+  --bad:var(--hs-danger)!important;--err:var(--hs-danger)!important;--ok:var(--hs-ok)!important;--warn:var(--hs-warn)!important;--wn:var(--hs-warn)!important;
+  --fg:var(--hs-ink)!important;--surface-2:var(--hs-surface2)!important;--surface2:var(--hs-surface2)!important;--field:var(--hs-bg)!important;--card-solid:var(--hs-surface)!important;--track:var(--hs-surface2)!important;
+  --bg-glass:var(--hs-bg)!important;--page:var(--hs-bg)!important;--paper:var(--hs-bg)!important;--wash-a:var(--hs-surface)!important;--wash-b:var(--hs-surface)!important;
+  --accent-fg:var(--hs-accent-ink)!important;--accent-soft:var(--hs-surface2)!important;--accent2:var(--hs-accent)!important;--accent3:var(--hs-accent)!important;--line2:var(--hs-line)!important;--link:var(--hs-accent)!important;
+  --glow1:transparent!important;--glow2:transparent!important;--blob-o:0!important;
+  --shadow:none!important;
+}
+
+/* ---------- 2. page, text, headings, links ---------- */
+html:not([data-hey-skin="off"]){background:var(--hs-bg)!important;color:var(--hs-ink)}
+html:not([data-hey-skin="off"]) body{
+  background:var(--hs-bg)!important;background-image:none!important;color:var(--hs-ink)!important;
+  font-family:var(--hs-font)!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
+}
+html:not([data-hey-skin="off"]) :is(h1,h2,h3,h4,h5,h6){
+  font-family:var(--hs-font)!important;color:var(--hs-ink)!important;background:none!important;
+  -webkit-text-fill-color:currentColor!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
+  letter-spacing:-.02em;text-shadow:none!important;
+}
+html:not([data-hey-skin="off"]) :is(p,li,label,td,th,dt,dd,span,div,small,legend,summary){font-family:var(--hs-font)}
+html:not([data-hey-skin="off"]) :is(code,pre,kbd,samp,.mono,[class*="mono"],.hs-mono){font-family:var(--hs-mono)!important}
+html:not([data-hey-skin="off"]) :is(small,.muted,.sub,.lead,.hint,.note){color:var(--hs-muted)}
+html:not([data-hey-skin="off"]) a:where(:not([class])){color:var(--hs-accent);text-underline-offset:2px}
+html:not([data-hey-skin="off"]) ::selection{background:color-mix(in srgb,var(--hs-accent) 30%,transparent)}
+html:not([data-hey-skin="off"]) hr{border-color:var(--hs-line)}
+
+/* ---------- 3. buttons: same shape, size, type everywhere ---------- */
+html:not([data-hey-skin="off"]) :is(button,input[type="button"],input[type="submit"],input[type="reset"],.btn):not(.hs-keep,[data-hs-keep]){
+  font-family:var(--hs-font)!important;font-weight:600;letter-spacing:0;text-shadow:none!important;
+  min-height:44px;border-radius:var(--hs-r)!important;box-shadow:none!important;
+}
+html:not([data-hey-skin="off"]) :is(button,.btn):not(.hs-keep,[data-hs-keep],[style*="background"]){background-image:none!important}
+html:not([data-hey-skin="off"]) :is(button,.btn,input[type="button"],input[type="submit"]):disabled{opacity:.45}
+/* roles: primary = accent fill, secondary = surface + hairline, danger = red text. Tool class names vary, so list them. */
+html:not([data-hey-skin="off"]) :is(.primary,.pri,.btn-primary,.hey-btn--primary,button.sig,button.go,.cta,.eq,.on.chip-primary):not(.hs-keep,[data-hs-keep]){
+  background-color:var(--hs-accent)!important;color:var(--hs-accent-ink)!important;border-color:transparent!important;
+}
+html:not([data-hey-skin="off"]) :is(.ghost,.secondary,.btn-secondary,.alt,button.g,button.sec,button.hs-secondary):not(.hs-keep,[data-hs-keep]){
+  background-color:var(--hs-surface)!important;color:var(--hs-ink)!important;border:1px solid var(--hs-line)!important;
+}
+html:not([data-hey-skin="off"]) :is(.danger,.btn-danger,.dng,.hey-btn--danger,button.d):not(.hs-keep,[data-hs-keep]){
+  background-color:transparent!important;color:var(--hs-danger)!important;border:1px solid color-mix(in srgb,var(--hs-danger) 45%,var(--hs-line))!important;
+}
+html:not([data-hey-skin="off"]) button:focus-visible,
+html:not([data-hey-skin="off"]) :is(a,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:3px solid color-mix(in srgb,var(--hs-accent) 65%,transparent)!important;outline-offset:2px!important;
+}
+
+/* ---------- 4. inputs ---------- */
+html:not([data-hey-skin="off"]) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="button"],[type="submit"],[type="reset"],[type="image"],[type="hidden"]),select,textarea){
+  font-family:var(--hs-font)!important;min-height:44px;border-radius:var(--hs-r)!important;
+  border:1px solid var(--hs-line)!important;background-color:var(--hs-bg)!important;background-image:none;color:var(--hs-ink)!important;box-shadow:none;
+}
+html:not([data-hey-skin="off"]) select{background-image:none!important}
+html:not([data-hey-skin="off"]) textarea{min-height:96px}
+html:not([data-hey-skin="off"]) :is(input,select,textarea)::placeholder{color:var(--hs-muted)!important;opacity:1}
+html:not([data-hey-skin="off"]) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"]),select,textarea):focus{
+  border-color:var(--hs-accent)!important;
+}
+html:not([data-hey-skin="off"]) :is(input[type="checkbox"],input[type="radio"],input[type="range"],progress){accent-color:var(--hs-accent)}
+
+/* ---------- 5. cards, panels, chips, tabs ---------- */
+html:not([data-hey-skin="off"]) :is(.card,.panel,.box,.pane,.stat):not(.hs-keep,[data-hs-keep]){
+  background-color:var(--hs-surface)!important;background-image:none!important;color:var(--hs-ink);
+  border:1px solid var(--hs-line)!important;border-radius:var(--hs-r-lg)!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html:not([data-hey-skin="off"]) :is(.chip):not(.hs-keep,[data-hs-keep]){
+  border-radius:var(--hs-r-pill)!important;font-family:var(--hs-font)!important;font-weight:600;min-height:40px;box-shadow:none!important;
+}
+html:not([data-hey-skin="off"]) :is(.chip):not(.on,[aria-pressed="true"],[aria-selected="true"],.active,.sel,.hs-keep,[data-hs-keep]){
+  background-color:var(--hs-surface)!important;background-image:none!important;color:var(--hs-ink)!important;border:1px solid var(--hs-line)!important;
+}
+html:not([data-hey-skin="off"]) :is(.chip):is(.on,[aria-pressed="true"],[aria-selected="true"],.active,.sel):not(.hs-keep,[data-hs-keep]){
+  background-color:var(--hs-accent)!important;background-image:none!important;color:var(--hs-accent-ink)!important;border:1px solid transparent!important;
+}
+html:not([data-hey-skin="off"]) [role="tab"]:not(.hs-keep,[data-hs-keep]){
+  border-radius:var(--hs-r-pill)!important;font-family:var(--hs-font)!important;font-weight:600;min-height:40px;box-shadow:none!important;background-image:none!important;
+  background-color:transparent!important;color:var(--hs-muted)!important;border-color:transparent!important;
+}
+html:not([data-hey-skin="off"]) [role="tab"][aria-selected="true"]:not(.hs-keep,[data-hs-keep]){background-color:var(--hs-accent)!important;color:var(--hs-accent-ink)!important}
+html:not([data-hey-skin="off"]) :is(nav.tabs,.tabs,.tabbar,[role="tablist"],.seg){background-color:var(--hs-surface)!important;background-image:none!important;border:1px solid var(--hs-line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+html:not([data-hey-skin="off"]) :is(dialog,[role="dialog"],[role="alertdialog"],.modal,.sheet):not(.hs-keep,[data-hs-keep]){
+  background-color:var(--hs-surface);color:var(--hs-ink);border-color:var(--hs-line);
+}
+
+/* decorative page layers (blurred blobs, aurora) and gradient text are dropped; they are not functional colour */
+html:not([data-hey-skin="off"]) :is(.blob,.blobs,.aurora,.bg-blobs,.orb-bg,.bgfx){display:none!important}
+html:not([data-hey-skin="off"]) :is(.grad,.gtext,.gradient-text,h1 em,h1 span,h2 em,h2 span,h3 em){
+  background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
+  -webkit-text-fill-color:currentColor!important;color:inherit!important;
+}
+
+/* ---------- 6. per-tool exceptions (added after looking at each tool) ---------- */
+/* sliding "pill" behind a segmented control is the selected state */
+html[data-hey-tool]:not([data-hey-skin="off"]) :is(.seg,.segment) .pill{background:var(--hs-accent)!important;background-image:none!important;box-shadow:none!important}
+html[data-hey-tool]:not([data-hey-skin="off"]) :is(.seg,.segment) button{min-height:40px}
+html[data-hey-tool]:not([data-hey-skin="off"]) .logo{background:var(--hs-accent)!important;background-image:none!important;color:var(--hs-accent-ink)!important;box-shadow:none!important}
+
+/* calculator */
+html[data-hey-tool="calculator"]{--soft:var(--hs-muted)!important}
+html[data-hey-tool="calculator"] :is(body::before,body::after,.panel::before){display:none!important}
+html[data-hey-tool="calculator"] :is(.disp,.result){background-image:none!important;background-color:var(--hs-bg)!important;box-shadow:none!important;border:1px solid var(--hs-line)!important}
+html[data-hey-tool="calculator"] div.big,html[data-hey-tool="calculator"] .result .big{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--hs-ink)!important}
+html[data-hey-tool="calculator"] .disp input{min-height:0!important;border:0!important;background-color:transparent!important;border-radius:0!important}
+html[data-hey-tool="calculator"] .key{background-image:none!important;background-color:var(--hs-surface)!important;border:1px solid var(--hs-line)!important;color:var(--hs-ink)!important;box-shadow:none!important}
+html[data-hey-tool="calculator"] .key.op{color:var(--hs-accent)!important}
+html[data-hey-tool="calculator"] .key.eq{background-color:var(--hs-accent)!important;color:var(--hs-accent-ink)!important;border-color:transparent!important}
+html[data-hey-tool="calculator"] .key.sm{min-height:40px}
+html[data-hey-tool="calculator"] :is(.chip.on,.eyebrow,.badges span){color:var(--hs-ink)}
+html[data-hey-tool="calculator"] .chip.on{background-color:var(--hs-accent)!important;color:var(--hs-accent-ink)!important}
+
+/* scientific calculator: the key deck follows the palette; the LCD stays a quiet inset display */
+html[data-hey-tool="scientific-calculator"]{--body:var(--hs-surface);--fn:var(--hs-surface2);--fn-t:var(--hs-ink);--num:var(--hs-bg);--num-t:var(--hs-ink);--op:var(--hs-surface2);--eq:var(--hs-accent);--ac:var(--hs-danger);--mem:var(--hs-surface);--cx:var(--hs-surface2);--lcd:var(--hs-bg);--lcd-ink:var(--hs-ink);--lcd-dim:var(--hs-muted)}
+html[data-hey-tool="scientific-calculator"] .calc{background:var(--hs-surface)!important;box-shadow:none!important;border:1px solid var(--hs-line)}
+html[data-hey-tool="scientific-calculator"] .lcd{background-image:none!important;box-shadow:none!important;border:1px solid var(--hs-line)}
+html[data-hey-tool="scientific-calculator"] .solar{display:none}
+html[data-hey-tool="scientific-calculator"] .k{background-image:none!important;border:1px solid var(--hs-line)!important;box-shadow:none!important;color:var(--hs-ink)!important}
+html[data-hey-tool="scientific-calculator"] .k.o{color:var(--hs-accent)!important}
+html[data-hey-tool="scientific-calculator"] .k.eq,html[data-hey-tool="scientific-calculator"] .k.act{background-color:var(--hs-accent)!important;color:var(--hs-accent-ink)!important;border-color:transparent!important}
+html[data-hey-tool="scientific-calculator"] .k.ac{color:var(--hs-danger)!important}
+html[data-hey-tool="scientific-calculator"] .k.m{min-height:34px!important;color:var(--hs-muted)!important}
+html[data-hey-tool="scientific-calculator"] #expr{min-height:0!important;border:0!important;background-color:transparent!important;border-radius:0!important}
+html[data-hey-tool="scientific-calculator"] #res.err{color:var(--hs-danger)}
+
+/* notes and to do */
+html[data-hey-tool="notes-to-do-list"] :is(.masthead,.tabbar,.progress){background-image:none!important}
+html[data-hey-tool="notes-to-do-list"] .progress{background-color:var(--hs-surface)!important;border:1px solid var(--hs-line);box-shadow:none!important}
+html[data-hey-tool="notes-to-do-list"] :is(.fab,.add-fab,[class*="fab"]){background-image:none!important;background-color:var(--hs-accent)!important;color:var(--hs-accent-ink)!important;box-shadow:none!important}
+
+/* alarm clock: next-alarm card */
+html[data-hey-tool="alarm-clock"] .next{background-image:none!important;background-color:var(--hs-surface)!important;border:1px solid var(--hs-line)!important;box-shadow:none!important}
+
+/* media downloads, universal converter, bg removal, barcode: gradient primaries become the accent */
+html[data-hey-tool="media-downloads"] .btn:not(.ghost){background-color:var(--hs-accent)!important;color:var(--hs-accent-ink)!important;border:0!important}
+html[data-hey-tool="media-downloads"]{--a:var(--hs-accent)!important;--b:var(--hs-accent)!important;--c:var(--hs-accent)!important}
+html[data-hey-tool="image-to-pdf-converter"]{--a:var(--hs-accent)!important;--b:var(--hs-accent)!important}
+html[data-hey-tool="background-removal"]{--cut:var(--hs-accent)!important;--cut-ink:var(--hs-accent-ink)!important}
+html[data-hey-tool="background-removal"] h1 u{background:none!important}
+html[data-hey-tool="barcode-generate"] header{background:transparent!important;color:var(--hs-ink)!important;border-bottom:1px solid var(--hs-line)}
+html[data-hey-tool="barcode-generate"] header :is(a,span,p,h1,strong){color:var(--hs-ink)!important}
+html[data-hey-tool="barcode-generate"] .hero{padding-bottom:40px}
+html[data-hey-tool="barcode-generate"] :is(.hero,.hero p,.hero h1){color:var(--hs-ink)!important}
+html[data-hey-tool="barcode-generate"] .hero p{color:var(--hs-muted)!important}
+
+/* compass: keep the brass dial art, share the page chrome */
+html[data-hey-tool="compass"] :is(p,li,.lead,.sub,em,small){color:var(--hs-muted)!important}
+html[data-hey-tool="compass"] :is(h1,h2,h3){font-style:normal!important}
+
+/* dice roller: the felt and dice are scene art; chrome is shared */
+html[data-hey-tool="dice-roller"]{--a:var(--hs-accent)!important;--b:var(--hs-accent)!important}
+
+/* cyber rush: a dark game scene, so the shared palette is pinned to dark here (chrome only) */
+html[data-hey-tool="cyber-rush"]{--hs-bg:#000!important;--hs-surface:#1c1c1e!important;--hs-ink:#f5f5f7!important;--hs-muted:#a1a1a6!important;--hs-line:#38383a!important;--hs-accent:#0a84ff!important;--hs-danger:#ff453a!important;color-scheme:dark!important}
+html[data-hey-tool="cyber-rush"] body{background:#05070f!important}
+
+
+/* video player: the stage is a black video surface, so its welcome text stays light */
+html[data-hey-tool="video-player"] .pl :is(h1,h2,h3,p,.hero){color:#fff!important}
+html[data-hey-tool="video-player"] .pl .hero p{color:rgba(255,255,255,.7)!important}
+
+/* cyber rush: neon wordmark is game art; keep its gradient and drop the shared logo chip */
+html[data-hey-tool="cyber-rush"]:not([data-hey-skin="off"]):not([data-x]) .logo{background:none!important;color:inherit!important}
+html[data-hey-tool="cyber-rush"]:not([data-hey-skin="off"]):not([data-x]) .logo span{background:linear-gradient(90deg,#00f0ff,#ff2bd6 60%,#ffc93c)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
+html[data-hey-tool="cyber-rush"] .brand h1 b{color:#00f0ff!important;-webkit-text-fill-color:#00f0ff!important}
+
+/* document scanner: .logo is the header link, its icon chip is already accent coloured */
+html[data-hey-tool="document-scanner"]:not([data-hey-skin="off"]):not([data-x]) .logo{background:none!important;color:var(--hs-ink)!important}
+html[data-hey-tool="document-scanner"]:not([data-hey-skin="off"]):not([data-x]) .logo i{background:var(--hs-accent)!important;color:var(--hs-accent-ink)!important}
+
+/* segmented controls that mark the active tab with .on over a sliding pill */
+html:not([data-hey-skin="off"]) [role="tab"].on{color:var(--hs-accent-ink)!important}
+html[data-hey-tool="video-player"]:not([data-x]):not([data-y]) .pl .sec .gh{background-color:rgba(255,255,255,.16)!important;color:#fff!important;border:0!important;opacity:1!important}

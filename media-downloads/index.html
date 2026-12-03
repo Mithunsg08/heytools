@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html data-hey-tool="media-downloads" lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -113,6 +113,7 @@ footer{text-align:center;color:var(--mut);font-size:.85rem;padding:60px 0 40px}
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:image" content="https://mithunsg08.github.io/heytools/og/media-downloads.jpg"><style id="hey-a11y">:focus-visible{outline:3px solid #5B3DF5;outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+<link rel="stylesheet" href="../hey-skin.css">
 </head>
 <body>
 <div class="wrap">
@@ -194,7 +195,7 @@ $('#yr').textContent=new Date().getFullYear();
 
 // theme
 const root=document.documentElement;
-try{const t=localStorage.getItem('md-theme');if(t)root.dataset.theme=t}catch(e){}
+try{const t=localStorage.getItem('md-theme');root.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}
 const setIcon=()=>$('#theme').textContent=root.dataset.theme==='dark'?'🌙':'☀️';setIcon();
 $('#theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('md-theme',root.dataset.theme)}catch(e){}setIcon()};
 

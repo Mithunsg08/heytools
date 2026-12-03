@@ -372,3 +372,21 @@ body.editing .pin{display:none}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .tool:hover,.tool:hover .ico,.rcard:hover{transform:none}
 }
+
+/* ---------- Full-screen tools: no app header, floating back + menu ---------- */
+.fl{position:absolute;z-index:25;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);transition:opacity .35s var(--ease)}
+.fl::before{content:"";position:absolute;inset:4px;border-radius:50%;background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent),0 2px 8px rgba(0,0,0,.18)}
+.fl .i{position:relative;width:18px;height:18px}
+.fl-menu .i{fill:currentColor;stroke:none}
+.fl-back{top:calc(env(safe-area-inset-top) + 4px);left:calc(env(safe-area-inset-left) + 4px)}
+.fl-menu{top:calc(env(safe-area-inset-top) + 4px);right:calc(env(safe-area-inset-right) + 4px)}
+.fl.faded{opacity:0}
+.fl-pop{position:absolute;z-index:26;top:calc(env(safe-area-inset-top) + 52px);right:calc(env(safe-area-inset-right) + 8px);min-width:210px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--hair);box-shadow:0 18px 40px -14px rgba(0,0,0,.45)}
+.fl-pop button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--ink);text-align:left;font-weight:600;font-size:.95rem}
+.fl-pop button:hover{background:var(--panel2)}
+body.in-tool .top,body.in-tool .side,body.in-tool .nowp{display:none!important}
+body.in-tool .frames{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.fl,.fl-pop{display:none}
+body.in-tool .fl{display:grid}
+body.in-tool .fl-pop:not([hidden]){display:block}
+.fl-pop button[hidden]{display:none!important}
