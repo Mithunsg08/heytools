@@ -264,3 +264,137 @@ html:not([data-hey-skin="off"]) :is(.chip,[role="tab"]):not(:disabled,.hs-keep,[
 /* image compressor: .logo is the header link with its own accent icon chip (same pattern as the document scanner) */
 html[data-hey-tool="image-compress"]:not([data-hey-skin="off"]) .logo{background:none!important;color:var(--hs-ink)!important;font-family:var(--hs-font)!important;font-weight:600}
 html[data-hey-tool="image-compress"]:not([data-hey-skin="off"]) .logo i{background:var(--hs-accent)!important;color:var(--hs-accent-ink)!important}
+
+
+/* =========================================================
+   8. IN-APP LAYER  html[data-hey-app]  (set by the app shell on the tool frame, before first paint)
+   Inside the app every tool looks the same: true-black / pure-white page, one font, the same surfaces,
+   buttons, tabs, chips and inputs, 16px gutters, no decorative gradients or glows, no per-tool theme
+   switch (the app Settings theme governs) and no title / hero block that repeats the shell bar title.
+   Functional colour (canvas, charts, swatches, camera, game scenes, wheel segments) is not touched.
+   ========================================================= */
+html[data-hey-app]{--hs-gutter:16px;background:var(--hs-bg)!important;color:var(--hs-ink);overflow-x:hidden}
+html[data-hey-app] body{background:var(--hs-bg)!important;background-image:none!important;color:var(--hs-ink)!important;font-family:var(--hs-font)!important;animation:none!important;margin:0;overflow-x:hidden}
+html[data-hey-app] :is(body,html)::before,html[data-hey-app] :is(body,html)::after{display:none!important}
+html[data-hey-app] :is(.wrap,main,header,.app,.hero,.tool,.page,.shell,.container)::before,html[data-hey-app] :is(.wrap,main,header,.app,.hero,.tool,.page,.shell,.container)::after{background:none!important;box-shadow:none!important;filter:none!important;animation:none!important}
+html[data-hey-app] :is(.blob,.blobs,.blob1,.blob2,.blob3,.aurora,.bg-blobs,.orb-bg,.orbs,.bgfx,.noise,.grain,.glow-bg,.bg-glow,.bg-fx,.stars,.mesh,.spot,.glow,#bg,#aurora,#bgfx,#blobs){display:none!important}
+html[data-hey-app] *{text-shadow:none}
+/* gradients on chrome become flat (canvas, svg, img and inline-styled art are left alone) */
+html[data-hey-app] :is(button,a.btn,.btn,.cta,.pill,.badge,.logo,.tab,.chip,.card,.panel,.pane,.stat,header,nav,.hero,.next,.masthead,.progress,.fab,.tool,.drop,.seg,.tabs,.key,.k,.disp,.lcd,.result,.row,.item,.go,.primary,.sig,.ghost,.step,.steps i,.ico):not(canvas,svg,img,video,.hs-keep,[data-hs-keep]){background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-hey-app] :is(.card,.panel,.pane,.stat,.tool,.hero,.next,.masthead,.progress,.drop,.logo,.badge,.step,.ico){box-shadow:none!important}
+/* gradient text becomes plain ink */
+html[data-hey-app] :is(.grad,.gtext,.gradient-text,.big,.pct,.win,.result .big,h1 em,h1 span,h1 b,.h1like em){background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important}
+/* per-tool theme switches are not offered in the app */
+html[data-hey-app] :is(#theme,#themeBtn,#themeBtn2,#themeToggle,#btnTheme,#bth,#themeSw,#themeSwitch,.theme-toggle,.themeBtn,.theme-btn,[data-act="theme"],[data-action="theme"],[data-theme-toggle],button[aria-label*="theme" i],a[aria-label*="theme" i],button[title*="theme" i],[id*="theme" i]:is(button,a)){display:none!important}
+/* titles repeated by the shell bar: first page heading, tagline */
+html[data-hey-app] :is(body>.wrap>h1:first-child,body>main>h1:first-child,body>h1:first-child){display:none!important}
+html[data-hey-app] :is(.lead,.tagline,.hello,.hero p.sub){display:none!important}
+/* page gutters: 16px, full width */
+html[data-hey-app] body{padding-left:0!important;padding-right:0!important}
+html[data-hey-app] body>:is(.wrap,main,.app,.container,.page,.shell,.stage-wrap,main.wrap){padding-left:16px!important;padding-right:16px!important;padding-top:12px;max-width:none!important;width:auto!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+html[data-hey-app] body>:is(.wrap,main,.app,.container,.page,.shell) :is(header,main,nav.tabs,.tabs,section,article,.card,.panel){max-width:none}
+html[data-hey-app] :is(img,video,canvas,svg,table,pre,textarea,select,input){max-width:100%}
+/* headings, text */
+html[data-hey-app] :is(h1,h2,h3,h4){font-family:var(--hs-font)!important;font-weight:600!important;letter-spacing:-.02em;color:var(--hs-ink)!important;background:none!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;font-style:normal!important}
+html[data-hey-app] h1{font-size:22px;line-height:1.2}
+html[data-hey-app] h2{font-size:18px;line-height:1.25}
+html[data-hey-app] h3{font-size:16px}
+html[data-hey-app] :is(p,li,label,span,div,small){font-style:normal}
+/* cards */
+html[data-hey-app] :is(.card,.panel,.pane,.stat,.box,.next,.tool,.progress):not(.hs-keep,[data-hs-keep]){background-color:var(--hs-surface)!important;border:1px solid var(--hs-line)!important;border-radius:var(--hs-r-lg)!important}
+html[data-hey-app] :is(.card,.panel) :is(.card,.panel,.pane,.stat){background-color:var(--hs-surface2)!important}
+/* buttons */
+html[data-hey-app] :is(button,a.btn,.btn,input[type="button"],input[type="submit"],[role="button"]):not(.hs-keep,[data-hs-keep],.key,.k,.tab,.chip,[role="tab"],.icon-btn,.ib,.ibtn,.pw,.seg *,.fab,[class*="fab"],.skin,.swatch,.dot,.day,.cell,.die,.sw,[role="switch"],[class*="orb"],.tabs>*,[role="tablist"]>*,.mini,.x,.close,.stp){
+  font-family:var(--hs-font)!important;font-size:15px;font-weight:600;min-height:44px;border-radius:var(--hs-r)!important;background-image:none!important;box-shadow:none!important;
+  background-color:var(--hs-surface)!important;color:var(--hs-ink)!important;border:1px solid var(--hs-line)!important}
+html[data-hey-app] :is(button,a,input[type="button"],input[type="submit"],[role="button"]):is(.primary,.pri,.btn-primary,.go,.cta,.sig,.add,.start,[id="start"],[type="submit"],.rec,.record,[id="rec"],[id="recBtn"],[id="go"],[id="run"],.btn:not(.ghost,.secondary,.alt,.danger,.g,.sec)):not(.hs-keep,[data-hs-keep],.chip,.tab,.key,.k,.pill,[role="tab"]){background-color:var(--hs-accent)!important;color:var(--hs-accent-ink)!important;border-color:transparent!important;box-shadow:none!important}
+html[data-hey-app] :is(button,a,[role="button"]):is(.ghost,.secondary,.alt,.btn-secondary,.g,.sec):not(.hs-keep,[data-hs-keep]){background-color:var(--hs-surface)!important;color:var(--hs-ink)!important;border:1px solid var(--hs-line)!important}
+html[data-hey-app] :is(button,a,[role="button"]):is(.danger,.btn-danger,.dng,.d,.del):not(.hs-keep,[data-hs-keep]){background-color:transparent!important;color:var(--hs-danger)!important;border:1px solid color-mix(in srgb,var(--hs-danger) 45%,var(--hs-line))!important}
+html[data-hey-app] :is(button,.btn,.chip,.tab){transform:none}
+html[data-hey-app] :is(button,.btn):disabled{opacity:.45}
+/* chips */
+html[data-hey-app] .chip:not(.hs-keep,[data-hs-keep]){border-radius:var(--hs-r-pill)!important;min-height:40px;background-color:var(--hs-surface)!important;color:var(--hs-ink)!important;border:1px solid var(--hs-line)!important;font-weight:600;box-shadow:none!important}
+html[data-hey-app] .chip:is(.on,.active,.sel,[aria-pressed="true"],[aria-selected="true"]):not(.hs-keep,[data-hs-keep]){background-color:var(--hs-accent)!important;color:var(--hs-accent-ink)!important;border-color:transparent!important}
+/* tabs / segmented controls: one surface pill track, accent selected, one row that scrolls */
+html[data-hey-app] :is(.tabs,.seg,.segment,[role="tablist"],nav.tabs,.modes):not(.hs-keep,[data-hs-keep],:has(>.chip)){background-color:var(--hs-surface)!important;border:1px solid var(--hs-line)!important;border-radius:var(--hs-r-pill)!important;box-shadow:none!important;padding:3px!important;gap:2px!important;display:flex;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;max-width:100%;box-sizing:border-box}
+html[data-hey-app] :is(.tabs,.seg,.segment,[role="tablist"],nav.tabs,.modes)::-webkit-scrollbar{display:none}
+html[data-hey-app] :is(.tabs,.seg,.segment,[role="tablist"],nav.tabs,.modes):has(>.chip){background:none!important;border:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;gap:8px}
+html[data-hey-app] :is(.tabs,.seg,.segment,[role="tablist"],nav.tabs,.modes):not(:has(>.chip))>:is(button,a,.tab,[role="tab"]){flex:1 0 auto;border-radius:var(--hs-r-pill)!important;min-height:40px;background:transparent!important;background-image:none!important;color:var(--hs-muted)!important;border:0!important;box-shadow:none!important;font-weight:600;white-space:nowrap}
+html[data-hey-app] :is(.tabs,.seg,.segment,[role="tablist"],nav.tabs,.modes):not(:has(>.chip))>:is(.on,.active,.sel,.is-active,[aria-selected="true"],[aria-pressed="true"],[aria-current="true"],[aria-current="page"]){background:var(--hs-accent)!important;color:var(--hs-accent-ink)!important}
+html[data-hey-app] :is(.tabs,.seg,.segment)>:is(.pill,i.pill){background:var(--hs-accent)!important;border-radius:var(--hs-r-pill)!important;box-shadow:none!important}
+html[data-hey-app] :is(.tabs,.seg,.segment,[role="tablist"])>:is(.on,.active,[aria-selected="true"]) *{color:inherit}
+html[data-hey-app] .tab:is(.on,.active,[aria-selected="true"])>*{color:inherit!important}
+/* sticky bars are opaque */
+html[data-hey-app] :is(header,.tabbar,.topbar,.sticky,.bar.sticky,[style*="sticky"]){background-color:var(--hs-bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-hey-app] :is(.tabbar,.topbar){border-color:var(--hs-line)!important}
+/* inputs: 16px, 48px */
+html[data-hey-app] :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="button"],[type="submit"],[type="reset"],[type="hidden"],[type="image"]),select,textarea){font-size:16px!important;min-height:48px;border-radius:var(--hs-r)!important;background-color:var(--hs-bg)!important;border:1px solid var(--hs-line)!important;color:var(--hs-ink)!important;background-image:none}
+html[data-hey-app] textarea{min-height:96px}
+html[data-hey-app] select{background-image:none!important}
+html[data-hey-app] :is(label,.lbl,.label){color:var(--hs-muted)}
+html[data-hey-app] :is(small,.sub,.hint,.muted,.note){color:var(--hs-muted)!important}
+html[data-hey-app] a:not([class]){color:var(--hs-accent)}
+html[data-hey-app] .drop{border:1px dashed var(--hs-edge)!important;background-color:var(--hs-surface)!important;border-radius:var(--hs-r-lg)!important}
+
+/* ---- per-tool: remove the tool's own title / logo header row and marketing hero ---- */
+html[data-hey-app][data-hey-tool="recorder"] :is(.wrap>header,main>h1,main>.sub,.sub){display:none!important}
+html[data-hey-app][data-hey-tool="emulsion"] header.mast{display:none!important}
+html[data-hey-app][data-hey-tool="media-downloads"] :is(.wrap>nav,header.hero>:is(.pill,h1,.sub,.steps,.how,.badges)){display:none!important}
+html[data-hey-app][data-hey-tool="media-downloads"] header.hero{padding:0!important;margin:0!important;min-height:0!important}
+html[data-hey-app][data-hey-tool="image-compress"] .wrap>header{display:none!important}
+html[data-hey-app][data-hey-tool="image-to-pdf-converter"] body>header{display:none!important}
+html[data-hey-app][data-hey-tool="background-removal"] header.top{display:none!important}
+html[data-hey-app][data-hey-tool="barcode-generate"] body>header{display:none!important}
+html[data-hey-app][data-hey-tool="video-loop"] main>header{display:none!important}
+html[data-hey-app][data-hey-tool="notes-to-do-list"] :is(.masthead svg,.masthead h1,.masthead .hello){display:none!important}
+html[data-hey-app][data-hey-tool="notes-to-do-list"] .masthead{padding:0!important;min-height:0!important;margin:0 0 8px!important;background:none!important;border:0!important}
+html[data-hey-app][data-hey-tool="world-clock"] :is(header .brand,#h-w,.lead){display:none!important}
+html[data-hey-app][data-hey-tool="world-clock"] header{padding:0 0 8px!important}
+html[data-hey-app][data-hey-tool="calculator"] :is(header.top .brand,.panel>h2:first-child,.panel>.lead){display:none!important}
+html[data-hey-app][data-hey-tool="calculator"] header.top{padding:0 0 8px!important;min-height:0!important;justify-content:flex-end}
+html[data-hey-app][data-hey-tool="word-counter"] header.top{display:none!important}
+html[data-hey-app][data-hey-tool="password-generator"] :is(header.top,main>section>h1:first-child){display:none!important}
+html[data-hey-app][data-hey-tool="scientific-calculator"] header.top{display:none!important}
+html[data-hey-app][data-hey-tool="document-scanner"] :is(.wrap>header,main>.hero){display:none!important}
+html[data-hey-app][data-hey-tool="clipboard-manager"] .wrap>header{display:none!important}
+html[data-hey-app][data-hey-tool="storage-analyzer"] header.top .brand{display:none!important}
+html[data-hey-app][data-hey-tool="storage-analyzer"] header.top{padding:0 0 8px!important;min-height:0!important}
+html[data-hey-app][data-hey-tool="privacy-dashboard"] :is(nav.top,main>h1:first-child,main>.lead){display:none!important}
+html[data-hey-app][data-hey-tool="compass"] header{display:none!important}
+html[data-hey-app][data-hey-tool="internet-speed"] header.site{display:none!important}
+html[data-hey-app][data-hey-tool="dice-roller"] :is(header .logo,.hero h1,.hero>p){display:none!important}
+html[data-hey-app][data-hey-tool="cyber-rush"] .brand{display:none!important}
+html[data-hey-app][data-hey-tool="alarm-clock"] body>.wrap>.sub{display:none!important}
+/* camera-style full-screen tools: the shell shows only a floating back button, so leave room for it */
+html[data-hey-app][data-hey-tool="flashlight"] body,html[data-hey-app][data-hey-tool="qr-scanner"] body,html[data-hey-app][data-hey-tool="document-scanner"] body{padding-top:56px}
+html[data-hey-app][data-hey-tool="geo-camera"] header{padding-left:56px!important}
+
+/* ---- in-app per-tool fixes (found by looking at every tool at 393x852, dark and light) ---- */
+html[data-hey-app][data-hey-app][data-hey-app][data-hey-tool="word-counter"] button.btn:not(.primary),html[data-hey-app][data-hey-app][data-hey-app][data-hey-tool="emulsion"] button.btn:not(.primary){background-color:var(--hs-surface)!important;color:var(--hs-ink)!important;border:1px solid var(--hs-line)!important}
+html[data-hey-app][data-hey-app][data-hey-app][data-hey-tool="word-counter"] button.btn.danger,html[data-hey-app][data-hey-app][data-hey-app][data-hey-tool="emulsion"] button.btn.danger{color:var(--hs-danger)!important}
+html[data-hey-app][data-hey-tool="document-scanner"] :is(main>h1,section[aria-labelledby^="h-"]){display:none!important}
+html[data-hey-app][data-hey-tool="background-removal"] :is(.pre,.lede,main>h1){display:none!important}
+html[data-hey-app][data-hey-tool="earth-zipcode"] #seo-modal{display:none!important}
+html[data-hey-app][data-hey-tool="calculator"] .disp input{border:0!important;background:transparent!important;border-radius:0!important;min-height:0!important}
+html[data-hey-app][data-hey-tool="calculator"] .disp{border-radius:var(--hs-r)!important}
+/* compass: step list becomes chips, the brass dial stays */
+html[data-hey-app][data-hey-tool="compass"] .step{background:var(--hs-surface)!important;border:1px solid var(--hs-line)!important;color:var(--hs-ink)!important;border-radius:var(--hs-r-pill)!important;font-family:var(--hs-font)!important;box-shadow:none!important;font-weight:600}
+html[data-hey-app][data-hey-tool="compass"] .step.on{background:var(--hs-accent)!important;color:var(--hs-accent-ink)!important;border-color:transparent!important}
+html[data-hey-app][data-hey-tool="compass"] .step b{background:transparent!important;color:inherit!important;border:0!important;box-shadow:none!important}
+/* video loop: step pills are chips, upload icon is flat */
+html[data-hey-app][data-hey-tool="video-loop"] .steps>.pill{background:var(--hs-surface)!important;border:1px solid var(--hs-line)!important;border-radius:var(--hs-r-pill)!important;color:var(--hs-ink)!important;box-shadow:none!important;min-height:44px}
+html[data-hey-app][data-hey-tool="video-loop"] .steps>.pill.on{background:var(--hs-accent)!important;color:var(--hs-accent-ink)!important;border-color:transparent!important}
+html[data-hey-app][data-hey-tool="video-loop"] .steps>.pill i{background:transparent!important;color:inherit!important;box-shadow:none!important}
+html[data-hey-app][data-hey-tool="video-loop"] :is(.drop .ico,.dz-ico,.up,[class*="icon"]):not(svg){background:var(--hs-surface2)!important;box-shadow:none!important}
+/* notes: tab bar has no extra frame */
+html[data-hey-app][data-hey-tool="notes-to-do-list"] .tabbar{border:0!important;padding:0!important;background:transparent!important}
+/* cyber rush: menu buttons centred */
+html[data-hey-app][data-hey-tool="cyber-rush"] button.btn.big{text-align:center;justify-content:center}
+html[data-hey-app][data-hey-app][data-hey-app][data-hey-tool="cyber-rush"] button.btn.gold{background-color:var(--hs-surface)!important;color:var(--hs-ink)!important;border:1px solid var(--hs-line)!important}
+/* a .cta wrapper (not a button) is layout only */
+html[data-hey-app][data-hey-app][data-hey-app] :is(div,section,p,nav,footer,aside).cta{background:none!important;border:0!important;box-shadow:none!important;color:inherit!important}
+html[data-hey-app][data-hey-tool="cyber-rush"] .cta{display:flex!important;flex-direction:column;gap:10px;padding:0!important}
+html[data-hey-app][data-hey-tool="cyber-rush"] .cta .btn{width:100%;height:auto!important;min-height:52px;display:flex;align-items:center;justify-content:center;margin:0!important;clip-path:none!important;border-radius:var(--hs-r)!important}
+html[data-hey-app][data-hey-tool="cyber-rush"] .btn::before,html[data-hey-app][data-hey-tool="cyber-rush"] .btn::after{display:none!important}
+html[data-hey-app][data-hey-tool="video-loop"]{--grad:var(--hs-accent)}
+html[data-hey-app][data-hey-tool="video-loop"] :is(.drop .ic,.pre.on,.btn){background-image:none!important;box-shadow:none!important}

@@ -264,6 +264,40 @@ html{overflow-x:clip}body{overflow-x:clip}.wcol{overflow-x:clip}input:focus-visi
  body.kb .pop{top:var(--vvt,10px);bottom:auto;height:calc(var(--vvh,100dvh) - 20px)}
  body.kb .ask{inset:auto 0 auto 0;top:var(--vvt,0px);height:var(--vvh,100dvh)}
 }
+
+/* ---- v7 layout fixes: opaque sticky bars, static slim header, even gutters (16px), no right overflow ---- */
+.panel{overflow:clip}
+header,.mini{-webkit-backdrop-filter:none;backdrop-filter:none}
+header{background:var(--bg);animation:none}
+.mini{background:var(--s)}
+html:not([data-hey-skin="off"]) body .panel>.tabs{position:sticky;top:var(--hh);z-index:20;margin:0;padding:8px 16px;gap:8px;border-radius:0;background:var(--s)!important;border:0!important;border-bottom:1px solid var(--l)!important;box-shadow:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.tabs button{flex:0 0 auto;min-width:0;min-height:44px;padding:0 16px;background:var(--bg);box-sizing:border-box}
+.tabs button.on{background:var(--ac)}
+.tp{min-width:0}.tp>*{min-width:0;max-width:100%}
+.grid{min-width:0;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+.it{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
+@media(hover:none){.it:hover,.btn:hover,.cd:hover,.pill:hover{transform:none;filter:none}.it:hover{box-shadow:none}}
+@media(max-width:720px){
+  header{position:static;gap:8px;padding:8px 16px;border-bottom:0;justify-content:flex-end}
+  html.hey-in .brand{display:none}
+  header .pill,html:not([data-hey-skin="off"]) body header .pill{width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;justify-content:center;box-sizing:border-box;font-size:1rem;flex:none;aspect-ratio:auto!important;border-radius:14px!important}
+  .pl:not(.has){min-height:clamp(280px,70vw,360px)}
+  .sp{display:none}.brand{margin-right:auto}
+  main{padding:8px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+  .stage,.now{margin-left:0;margin-right:0}
+  .now{margin-top:12px}
+  .panel{margin:16px -16px 0;border-radius:0;box-shadow:none}
+  .tp{padding:12px 16px 24px;gap:12px}
+  .grid{grid-template-columns:minmax(0,1fr);max-height:none;overflow:visible;gap:8px}
+  .qin{max-height:320px}
+  .stage,.panel{scroll-margin-top:8px}
+  .halo{display:none}
+  html:not([data-hey-skin="off"]) body .panel{border-left:0;border-right:0;border-radius:0}
+  .toast{width:max-content;max-width:calc(100vw - 32px);border-radius:20px;padding:12px 16px}
+  .tabs button,html:not([data-hey-skin="off"]) body .tabs button{flex:1 1 auto;min-width:0;padding:0 4px;font-size:.74rem;overflow:hidden;text-overflow:clip;white-space:nowrap}
+  .tabs button.on{flex:1 1 auto}
+  .panel>.tabs{padding:8px 16px;gap:4px;overflow:hidden}
+}
 body.kb .mini{visibility:hidden!important;opacity:0!important;pointer-events:none}
 </style>
 <script src="../install-prompt.js" defer></script>
@@ -278,6 +312,7 @@ body.kb .mini{visibility:hidden!important;opacity:0!important;pointer-events:non
 <link rel="stylesheet" href="../hey-skin.css">
 </head>
 <body>
+<script>try{if(window.parent!==window)document.documentElement.classList.add("hey-in")}catch(e){document.documentElement.classList.add("hey-in")}</script>
 <div class="bgfx" aria-hidden="true"></div>
 <div class="drop">Drop videos or folders to play</div>
 <header>
@@ -529,11 +564,12 @@ $('#errX').onclick=()=>$('#err').classList.remove('show');
 function teardown(){document.body.dataset.mediaReady='false';if(hls){try{hls.destroy()}catch{}hls=null}if(objU){URL.revokeObjectURL(objU);objU=null}fr.src='about:blank';pl.classList.remove('emb');$('#err').classList.remove('show');try{v.pause();v.removeAttribute('src');$$('track',v).forEach(t=>t.remove());v.load()}catch{}}
 /* ---------- reveal the player after any "play" action ---------- */
 const reduceMo=matchMedia('(prefers-reduced-motion:reduce)');
-function syncHH(){const h=$('header');if(h)document.documentElement.style.setProperty('--hh',Math.round(h.getBoundingClientRect().height)+'px')}
+const stuckH=()=>{const h=$('header');return h&&getComputedStyle(h).position==='sticky'?Math.round(h.getBoundingClientRect().height):0};
+function syncHH(){document.documentElement.style.setProperty('--hh',stuckH()+'px')}
 function revealPlayer(){
   try{
     if(document.fullscreenElement)return;
-    const el=$('#stage')||pl,top=(()=>{const h=$('header');return(h?h.getBoundingClientRect().height:0)+8})();
+    const el=$('#stage')||pl,top=stuckH()+8;
     const behavior=reduceMo.matches?'auto':'smooth';
     const go1=b=>{const r=el.getBoundingClientRect(),pr=pl.getBoundingClientRect(),vh=innerHeight||document.documentElement.clientHeight;
       if(pr.top>=top-4&&pr.bottom<=vh&&pr.height>0)return;       // already fully on screen

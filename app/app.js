@@ -832,12 +832,25 @@
 
   /* hide the page text (guides, FAQs, footers) so only the tool shows */
   /* tools that share the HeyTools design follow the theme chosen in the app */
+  /* tools whose page carries its own full UI (players) are not forced through the shared in-app layer */
+  var OWN_UI = { 'video-player': 1, 'music-player': 1 };
+  function markApp(t, d) {
+    try {
+      var h = d.documentElement; if (!t || OWN_UI[t.id] || !h) return;
+      if (h.getAttribute('data-hey-app') !== '1') h.setAttribute('data-hey-app', '1');
+      /* the app Settings theme governs: a tool's own saved theme (data-theme) is forced to the app tone, also when the tool sets it later */
+      var sync = function () { var tone = resolveTheme().tone; if (h.getAttribute('data-theme') !== tone) h.setAttribute('data-theme', tone); };
+      sync();
+      if (!d.__heyMO && window.MutationObserver) { d.__heyMO = new MutationObserver(sync); d.__heyMO.observe(h, { attributes: true, attributeFilter: ['data-theme'] }); }
+    } catch (e) { /* ignore */ }
+  }
   function pushTheme(t, f) {
     try {
       if (!t || !f) return;
       var th = resolveTheme();
       f.style.colorScheme = th.tone;
       var d = f.contentDocument; if (!d || !d.documentElement) return;
+      markApp(t, d);
       var r = d.documentElement.style;
       r.setProperty('--hs-bg', th.bg); r.setProperty('--hs-surface', th.panel); r.setProperty('--hs-ink', th.ink);
       r.setProperty('--hs-muted', th.muted); r.setProperty('--hs-line', th.line); r.setProperty('--hs-accent', th.accent);
@@ -853,6 +866,7 @@
   function applyHide(t, f) {
     try {
       var d = f && f.contentDocument; if (!d || !d.documentElement || !t) return;
+      markApp(t, d);
       var old = d.getElementById('hey-hide');
       if (PREFS.text || revealed[t.id]) { if (old) old.remove(); return; }
       if (old) return;
