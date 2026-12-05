@@ -199,3 +199,21 @@ else pass('Privacy page exists');
   if (bad.length) fail('Invalid JSON-LD structured data in: ' + [...new Set(bad)].join(', '));
   else pass('Structured data is valid JSON on every tool page');
 }
+
+/* Root-level files that tools load with ../name must be copied into the APK by native/scripts/prepare-web.js
+   (a missing .css once left every tool unstyled inside the app while the website looked right). */
+{
+  const prep = fs.readFileSync(path.join(root, 'native/scripts/prepare-web.js'), 'utf8');
+  const m = prep.match(/\/\\\.\(([^)]*)\)\$\/\.test\(name\)/);
+  const exts = m ? m[1].split('|') : [];
+  const used = new Set();
+  for (const d of fs.readdirSync(root)) {
+    const f = path.join(root, d, 'index.html');
+    if (!fs.existsSync(f)) continue;
+    for (const x of fs.readFileSync(f, 'utf8').matchAll(/(?:href|src)=["']\.\.\/([A-Za-z0-9_.-]+\.[a-z0-9]+)["']/g)) used.add(x[1]);
+  }
+  const missing = [...used].filter(n => !exts.includes(n.split('.').pop()));
+  if (!exts.length) fail('Could not read the copy rule in native/scripts/prepare-web.js');
+  else if (missing.length) fail('Not bundled into the APK (prepare-web.js ignores these file types): ' + missing.join(', '));
+  else pass('Every shared root file used by tools is bundled into the APK');
+}

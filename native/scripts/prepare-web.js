@@ -8,7 +8,7 @@ for (const name of fs.readdirSync(src)) {
   if (skip.has(name) || name.startsWith('.')) continue;
   const p = path.join(src, name), st = fs.statSync(p);
   if (st.isDirectory()) fs.cpSync(p, path.join(out, name), { recursive: true });
-  else if (/\.(js|json|png|svg|webmanifest)$/.test(name)) fs.copyFileSync(p, path.join(out, name));
+  else if (/\.(js|json|css|png|svg|webmanifest)$/.test(name)) fs.copyFileSync(p, path.join(out, name));
 }
 /* Bundle the online script libraries (three.js, fabric.js, QR/barcode makers...) so those tools also work offline inside the app.
    Each <script src="https://cdn..."> in a tool page is downloaded once into www/vendor and the page points at the local copy.

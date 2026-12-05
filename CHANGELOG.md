@@ -3,6 +3,7 @@
 Format: newest first. Each release lists what changed for users. Build number = GitHub Actions run number shown in Settings.
 
 ## Unreleased
+- Fixed: the APK did not bundle hey-skin.css and hey-ui.css (stylesheets at the repo root were skipped), so tools inside the app were unstyled compared with the website. Now bundled, and a validation check guards it.
 - Geo Camera rebuilt: viewfinder with icon row, map + address stamp card, zoom chips, Photo/Video/Reports/Share modes, Preview, Locations, Default fields, Templates, baked-in stamps, CSV reports.
 - App: one uniform in-app layer (true black/white, Geist, same buttons, tabs, inputs and 16px gutters) applied over every tool including their saved themes; duplicate headers and guide blocks hidden. Video/Music Player: sticky bars solid, rows aligned, library no longer cut off.
 - Premium design: Geist font everywhere; website has two themes (black or white, toggle); one uniform tool bar in the app; Video/Music Player alignment and input visibility fixes (keyboard-aware, adjustResize).
