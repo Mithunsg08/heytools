@@ -134,7 +134,7 @@ function home() {
     { '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
   ] };
   const hero = ['video-player', 'music-player', 'geo-camera'].map((id) => local.find((t) => t.id === id)).filter(Boolean);
-  const grid = local.map((t) => `<a class="tool" href="${t.id}/" data-cat="${t.cat}" data-q="${esc((t.name + ' ' + t.desc).toLowerCase())}"><div class="im">${shot(t, '')}</div><div class="tx"><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p>${badge(t)}</div></a>`).join('');
+  const grid = local.map((t) => `<a class="tool" href="${t.id}/" data-id="${t.id}" data-cat="${t.cat}" data-q="${esc((t.name + ' ' + t.desc).toLowerCase())}"><div class="im">${shot(t, '')}</div><div class="tx"><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p>${badge(t)}</div></a>`).join('');
   const chips = `<button class="chip" aria-pressed="true" data-f="all">All ${N}</button>` + CATS.filter((c) => local.some((t) => t.cat === c.id)).map((c) => `<button class="chip" aria-pressed="false" data-f="${c.id}">${esc(c.label)}</button>`).join('');
   return HEAD({ title: `HeyTools: ${N} free private tools for your phone and browser`, desc: `HeyTools is a free app and website with ${N} private tools: video and music player, recorder, notes, alarms, geo camera, converters, calculators and more. No account, no ads, data stays on your device.`, url: BASE + '/', up: '', ld }) + NAV('', '') + `
 <main id="main">
@@ -192,9 +192,9 @@ ${CATS.filter((c) => local.some((t) => t.cat === c.id)).map((c) => `<h3 style="m
 
 <section id="faq"><div class="wrap faq" style="margin:auto"><div class="sh"><h2>Questions</h2></div>${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
 </main>` + FOOT('') + `
-<script src="track-config.js"></script><script src="heytrack.js"></script><script src="install-prompt.js" defer></script>
+<script src="hey-search.js"></script><script src="track-config.js"></script><script src="heytrack.js"></script><script src="install-prompt.js" defer></script>
 <script>(function(){var g=document.getElementById('grid'),cs=[].slice.call(g.children),q=document.getElementById('q'),bs=[].slice.call(document.querySelectorAll('.chip')),f='all',n=document.getElementById('none');
-function run(){var t=q.value.trim().toLowerCase(),c=0;cs.forEach(function(e){var ok=(f==='all'||e.dataset.cat===f)&&(!t||e.dataset.q.indexOf(t)>=0);e.hidden=!ok;if(ok)c++});n.hidden=c>0}
+var T=window.HEY_TOOLS_LITE||{};function run(){var t=q.value.trim(),c=0,sc=[];cs.forEach(function(e,i){var s=1;if(t){var o=T[e.dataset.id]||{id:e.dataset.id,name:e.querySelector('h3').textContent,desc:e.querySelector('p').textContent,cat:e.dataset.cat};s=window.HeySearch?window.HeySearch.score(o,t):(e.dataset.q.indexOf(t.toLowerCase())>=0?1:0)}var ok=(f==='all'||e.dataset.cat===f)&&s>0;e.hidden=!ok;if(ok){c++;sc.push([e,s,i])}});if(t){sc.sort(function(a,b){return b[1]-a[1]||a[2]-b[2]});sc.forEach(function(x){g.appendChild(x[0])})}else{cs.forEach(function(e){g.appendChild(e)})}n.hidden=c>0}
 bs.forEach(function(b){b.onclick=function(){f=b.dataset.f;bs.forEach(function(x){x.setAttribute('aria-pressed',x===b)});run()}});q.oninput=run;try{var pq=new URLSearchParams(location.search).get('q');if(pq){q.value=pq;run()}}catch(e){}
 var ua=navigator.userAgent||'',k=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/i.test(ua)?'android':'desktop',c=document.querySelector('[data-for="'+k+'"]');if(c){c.classList.add('is-you');c.parentNode.insertBefore(c,c.parentNode.firstChild)}})();</script>
 </body></html>

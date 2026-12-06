@@ -223,8 +223,7 @@
     if (cat !== 'all' && t.cat !== cat) return false;
     var term = q.value.trim().toLowerCase();
     if (!term) return true;
-    var hay = (t.name + ' ' + t.desc + ' ' + catLabel[t.cat] + ' ' + NET[t.net]).toLowerCase();
-    return term.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
+    return window.HeySearch ? window.HeySearch.score(t, term) > 0 : (t.name + ' ' + t.desc).toLowerCase().indexOf(term) !== -1;
   }
   function linkAttrs(t, cls) {
     return t.external ? { 'class': cls, href: t.external, target: '_blank', rel: 'noopener noreferrer' } : { 'class': cls, href: '#/' + t.id };
@@ -278,6 +277,11 @@
   function renderGrid() {
     grid.textContent = '';
     var list = editing ? visibleTools() : visibleTools().filter(matches);
+    var term = q.value.trim();
+    if (!editing && term && window.HeySearch) {
+      var sc = {}; list.forEach(function (t, i) { sc[t.id] = [window.HeySearch.score(t, term), i]; });
+      list = list.slice().sort(function (a, b) { return sc[b.id][0] - sc[a.id][0] || sc[a.id][1] - sc[b.id][1]; });
+    }
     list.forEach(function (t) { grid.appendChild(card(t)); });
     var empty = $('empty');
     empty.hidden = list.length > 0;

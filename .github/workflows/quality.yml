@@ -25,6 +25,8 @@ jobs:
         run: node scripts/test-notifications.js
       - name: Secure storage tests
         run: node scripts/test-heysecure.js
+      - name: Search quality tests
+        run: node scripts/test-search.js
       - name: Backup and restore tests
         run: node scripts/test-backup.js
       - name: Documentation counts match the tool registry
