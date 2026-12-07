@@ -251,7 +251,7 @@ html:not([data-hey-skin="off"]) :is(button,.btn,input[type="button"],input[type=
 html:not([data-hey-skin="off"]) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="button"],[type="submit"],[type="reset"],[type="image"],[type="hidden"]),select){min-height:48px;border-radius:var(--hs-r)!important;border-color:var(--hs-edge)!important}
 html:not([data-hey-skin="off"]) textarea{border-radius:var(--hs-r)!important;border-color:var(--hs-edge)!important}
 html:not([data-hey-skin="off"]) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"]),select,textarea):focus{
-  border-color:var(--hs-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--hs-accent) 28%,transparent)!important;outline:0!important;
+  border-color:var(--hs-accent)!important;box-shadow:0 0 0 2px var(--hs-bg),0 0 0 4px var(--hs-accent)!important;outline:0!important;
 }
 /* cards: hairline, 16px radius, quiet depth */
 html:not([data-hey-skin="off"]) :is(.card,.panel,.box,.pane,.stat):not(.hs-keep,[data-hs-keep]){border-radius:var(--hs-r-lg)!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important}

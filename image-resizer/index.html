@@ -79,10 +79,10 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <script src="../hey-a11y.js" defer></script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <h1>Image Resizer</h1>
 <p class="lead">Resize, rotate, flip and convert photos. Nothing is uploaded.</p>
-<div class="card"><div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an image"><b>Choose an image</b><div class="sub">or drop it here · JPG, PNG, WebP, GIF</div></div><input id="file" type="file" accept="image/*" hidden></div>
+<div class="card"><div class="drop" id="drop" tabindex="0" role="button"><b>Choose an image</b><div class="sub">or drop it here · JPG, PNG, WebP, GIF</div></div><input id="file" type="file" accept="image/*" hidden></div>
 <div id="ed" class="hide"><div class="card"><img id="pv" alt="Preview of the resized image"><p class="sub" id="info" style="text-align:center;margin-top:10px"></p></div>
 <div class="card"><h2>Size</h2><div class="chips" id="pc"></div><div class="grid2" style="margin-top:6px"><div><label for="w">Width (px)</label><input id="w" type="number" min="1" max="12000" inputmode="numeric"></div><div><label for="h">Height (px)</label><input id="h" type="number" min="1" max="12000" inputmode="numeric"></div></div>
 <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="lock" type="checkbox" checked> Keep the proportions</label>
@@ -90,11 +90,11 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <div class="card"><h2>Format</h2><div class="chips" id="fm"><button class="chip" data-f="image/jpeg" aria-pressed="true" type="button">JPG</button><button class="chip" data-f="image/png" aria-pressed="false" type="button">PNG</button><button class="chip" data-f="image/webp" aria-pressed="false" type="button">WebP</button></div>
 <div id="qb"><label for="q">Quality <span id="qv">85</span>%</label><input id="q" type="range" min="30" max="100" value="85"></div>
 <div class="row"><button id="dl" type="button">Download</button><button id="nw" class="g" type="button">Choose another</button></div><p class="msg" id="msg" role="status" aria-live="polite"></p></div></div>
-<section class="seo">
+<section class="seo" aria-label="About this tool">
 <h2>Resize images privately</h2><p>Change the width and height of a photo, scale it by percent, rotate, flip and save it as JPG, PNG or WebP. The image is processed in your browser and is never uploaded.</p>
 </section>
-<footer>Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../image-compress/">Image Compressor</a> · <a href="../image-to-pdf-converter/">Image to PDF</a> · <a href="../background-removal/">Background Removal</a> · <a href="../barcode-generate/">Barcode &amp; QR Maker</a> · <a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<footer role="none">Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
+<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../image-compress/">Image Compressor</a> · <a href="../image-to-pdf-converter/">Image to PDF</a> · <a href="../background-removal/">Background Removal</a> · <a href="../barcode-generate/">Barcode &amp; QR Maker</a> · <a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

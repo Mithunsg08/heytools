@@ -14,7 +14,7 @@ for (const t of webTools()) {
   h = h.replace(/<link rel="stylesheet" href="\.\.\/hey-a11y\.css">\n?/g, '').replace(/<script src="\.\.\/hey-a11y\.js" defer><\/script>\n?/g, '');
   if (!/<\/head>/i.test(h)) { console.log('NO </head>', t.id); continue; }
   h = h.replace(/<\/head>/i, LINK + '\n' + SCRIPT + '\n</head>');
-  h = h.replace(/(<footer class="hey-related"[^>]*?);?opacity:\.8\d?(?=["';])/g, '$1');
+  h = h.replace(/(<(?:footer|nav) class="hey-related"[^>]*?);?opacity:\.8\d?(?=["';])/g, '$1');
   if (h !== o) { fs.writeFileSync(f, h); n++; }
 }
 console.log('updated', n);

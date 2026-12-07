@@ -83,18 +83,18 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <script src="../hey-a11y.js" defer></script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <h1>Markdown Editor</h1>
 <p class="lead">Write on one side, see the result on the other. Saved automatically.</p>
 <div class="chips tabs" id="tabs" style="margin-bottom:12px"><button class="chip" data-v="w" aria-pressed="true" type="button">Write</button><button class="chip" data-v="p" aria-pressed="false" type="button">Preview</button></div>
 <div class="ed"><div class="card" id="cw"><div class="tools" id="tb"></div><textarea id="src" spellcheck="false" placeholder="# Your title&#10;&#10;Write **bold**, *italic*, lists, links and code."></textarea><div class="sub" id="wc" style="margin-top:8px"></div></div>
 <div class="card hide-m" id="cp"><div id="pv"></div></div></div>
 <div class="row"><button id="cph" type="button">Copy HTML</button><button id="dmd" class="g" type="button">Download .md</button><button id="dht" class="g" type="button">Download .html</button><button id="clr" class="d" type="button">Clear</button></div><p class="msg" id="msg" role="status" aria-live="polite"></p>
-<section class="seo">
+<section class="seo" aria-label="About this tool">
 <h2>Markdown editor with live preview</h2><p>Type Markdown and watch it turn into formatted text instantly. Copy the HTML, or download your work as a Markdown or HTML file. Your document is saved on your device as you type.</p>
 </section>
-<footer>Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../json-formatter/">JSON Formatter</a> · <a href="../color-picker/">Color Picker</a> · <a href="../encoder-hash/">Encode &amp; Hash</a> · <a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a> · <a href="../recorder/">Recorder</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<footer role="none">Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
+<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../json-formatter/">JSON Formatter</a> · <a href="../color-picker/">Color Picker</a> · <a href="../encoder-hash/">Encode &amp; Hash</a> · <a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a> · <a href="../recorder/">Recorder</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

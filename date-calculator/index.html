@@ -78,19 +78,19 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <script src="../hey-a11y.js" defer></script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <h1>Date Calculator</h1>
 <p class="lead">Days between dates, add or subtract time, exact age and weekday.</p>
-<div class="chips" id="tabs" role="tablist"><button class="chip" data-t="diff" aria-pressed="true" type="button">Between dates</button><button class="chip" data-t="add" aria-pressed="false" type="button">Add / subtract</button><button class="chip" data-t="age" aria-pressed="false" type="button">Age</button><button class="chip" data-t="info" aria-pressed="false" type="button">Date facts</button></div>
+<div class="chips" id="tabs" role="group" aria-label="Calculation type"><button class="chip" data-t="diff" aria-pressed="true" type="button">Between dates</button><button class="chip" data-t="add" aria-pressed="false" type="button">Add / subtract</button><button class="chip" data-t="age" aria-pressed="false" type="button">Age</button><button class="chip" data-t="info" aria-pressed="false" type="button">Date facts</button></div>
 <div class="card" id="p-diff" style="margin-top:14px"><div class="grid2"><div><label for="d1">From</label><input id="d1" type="date"></div><div><label for="d2">To</label><input id="d2" type="date"></div></div><div id="o-diff"></div></div>
 <div class="card hide" id="p-add" style="margin-top:14px"><label for="a0">Start date</label><input id="a0" type="date"><div class="grid3"><div><label for="ay">Years</label><input id="ay" type="number" value="0" inputmode="numeric"></div><div><label for="am">Months</label><input id="am" type="number" value="0" inputmode="numeric"></div><div><label for="aw">Weeks</label><input id="aw" type="number" value="0" inputmode="numeric"></div><div><label for="ad">Days</label><input id="ad" type="number" value="30" inputmode="numeric"></div></div><div class="chips" style="margin-top:12px"><button class="chip on" id="plus" type="button" aria-pressed="true">Add</button><button class="chip" id="minus" type="button" aria-pressed="false">Subtract</button></div><div id="o-add"></div></div>
 <div class="card hide" id="p-age" style="margin-top:14px"><label for="b0">Date of birth</label><input id="b0" type="date"><div id="o-age"></div></div>
 <div class="card hide" id="p-info" style="margin-top:14px"><label for="i0">Date</label><input id="i0" type="date"><div id="o-info"></div></div>
-<section class="seo">
+<section class="seo" aria-label="About this tool">
 <h2>Date calculator</h2><p>Count the days, weeks and business days between two dates, add or subtract years, months, weeks and days, find an exact age, and see the weekday, day of the year and week number of any date.</p>
 </section>
-<footer>Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../calculator/">Calculator Suite</a> · <a href="../scientific-calculator/">Scientific Calculator</a> · <a href="../unit-converter/">Unit Converter</a> · <a href="../word-counter/">Word Counter</a> · <a href="../password-generator/">Password Generator</a> · <a href="../qr-scanner/">QR &amp; Barcode Scanner</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<footer role="none">Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
+<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../calculator/">Calculator Suite</a> · <a href="../scientific-calculator/">Scientific Calculator</a> · <a href="../unit-converter/">Unit Converter</a> · <a href="../word-counter/">Word Counter</a> · <a href="../password-generator/">Password Generator</a> · <a href="../qr-scanner/">QR &amp; Barcode Scanner</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

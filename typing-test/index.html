@@ -80,7 +80,7 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <script src="../hey-a11y.js" defer></script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <h1>Typing Test</h1>
 <p class="lead">Type the text as fast and as accurately as you can.</p>
 <div class="chips" id="dur"><button class="chip" data-s="30" aria-pressed="false" type="button">30 s</button><button class="chip" data-s="60" aria-pressed="true" type="button">60 s</button><button class="chip" data-s="120" aria-pressed="false" type="button">2 min</button></div>
@@ -88,11 +88,11 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <div class="pass" id="pass" tabindex="0" aria-label="Typing text. Tap and start typing."></div><textarea id="ty" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Type here"></textarea>
 <p class="msg" id="msg" role="status" aria-live="polite">Tap the text and start typing. The timer starts with your first key.</p><div class="row"><button id="again" class="g" type="button">New test</button></div></div>
 <div class="card hide" id="rs"><h2>Your result</h2><div class="stats"><div class="stat"><b id="r1">0</b><span>WPM</span></div><div class="stat"><b id="r2">0%</b><span>accuracy</span></div><div class="stat"><b id="r3">0</b><span>mistakes</span></div></div><p class="sub" id="best"></p></div>
-<section class="seo">
+<section class="seo" aria-label="About this tool">
 <h2>Typing speed test</h2><p>Measure how many words per minute you can type and how accurate you are. Choose 30 seconds, 60 seconds or 2 minutes, practise with new passages and beat your best score.</p>
 </section>
-<footer>Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../spin-wheel/">Spin Wheel</a> · <a href="../cyber-rush/">Cyber Rush</a> · <a href="../dice-roller/">Dice Roller</a> · <a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a> · <a href="../recorder/">Recorder</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<footer role="none">Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
+<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../spin-wheel/">Spin Wheel</a> · <a href="../cyber-rush/">Cyber Rush</a> · <a href="../dice-roller/">Dice Roller</a> · <a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a> · <a href="../recorder/">Recorder</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

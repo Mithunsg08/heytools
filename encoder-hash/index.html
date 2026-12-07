@@ -78,7 +78,7 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <script src="../hey-a11y.js" defer></script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <h1>Encode & Hash</h1>
 <p class="lead">Base64, URL encoding, hashes and random ids. Runs on your device.</p>
 <div class="chips" id="tabs"><button class="chip" data-t="b64" aria-pressed="true" type="button">Base64</button><button class="chip" data-t="url" aria-pressed="false" type="button">URL</button><button class="chip" data-t="hash" aria-pressed="false" type="button">Hash</button><button class="chip" data-t="id" aria-pressed="false" type="button">UUID &amp; tokens</button></div>
@@ -87,11 +87,11 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <div class="card hide" id="p-hash" style="margin-top:14px"><label for="h-in" style="margin-top:0">Text to hash</label><textarea id="h-in" spellcheck="false"></textarea><div id="h-out"></div></div>
 <div class="card hide" id="p-id" style="margin-top:14px"><div class="grid2"><div><label for="n-id">How many UUIDs</label><input id="n-id" type="number" min="1" max="50" value="5"></div><div><label for="n-tk">Token length</label><input id="n-tk" type="number" min="8" max="128" value="32"></div></div><div class="row"><button id="g-id" type="button">Make UUIDs</button><button id="g-tk" class="g" type="button">Make token</button></div><div id="i-out" style="margin-top:12px"></div></div>
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
-<section class="seo">
+<section class="seo" aria-label="About this tool">
 <h2>Encode, decode and hash</h2><p>Convert text to and from Base64, encode or decode web addresses, create SHA-1, SHA-256, SHA-384 and SHA-512 hashes and generate random UUIDs and secure tokens. All work happens in your browser.</p>
 </section>
-<footer>Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../json-formatter/">JSON Formatter</a> · <a href="../color-picker/">Color Picker</a> · <a href="../markdown-editor/">Markdown Editor</a> · <a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a> · <a href="../recorder/">Recorder</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<footer role="none">Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
+<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../json-formatter/">JSON Formatter</a> · <a href="../color-picker/">Color Picker</a> · <a href="../markdown-editor/">Markdown Editor</a> · <a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a> · <a href="../recorder/">Recorder</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

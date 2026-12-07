@@ -80,7 +80,7 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <script src="../hey-a11y.js" defer></script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <h1>Water Tracker</h1>
 <p class="lead">Tap to log a glass, watch your ring fill and get gentle reminders.</p>
 <div class="card" style="text-align:center"><div class="ringw"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--panel2)" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .5s"/></svg><div class="c"><div><div class="big" id="cur" style="font-size:2.4rem">0</div><div class="sub" id="of">of 2500 ml</div></div></div></div>
@@ -89,11 +89,11 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <div class="card"><h2>Last 7 days</h2><div class="days" id="wk"></div></div>
 <div class="card"><h2>Settings</h2><div class="grid2"><div><label for="goal">Daily goal (ml)</label><input id="goal" type="number" min="500" max="8000" step="50" inputmode="numeric"></div><div><label for="ev">Remind me every</label><select id="ev"><option value="0">Never</option><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select></div><div><label for="st">From</label><input id="st" type="time" value="08:00"></div><div><label for="en">Until</label><input id="en" type="time" value="21:00"></div></div><p class="sub" id="rmsg" style="margin-top:10px"></p></div>
 <div class="card"><h2>Today</h2><ul class="list" id="log"></ul></div>
-<section class="seo">
+<section class="seo" aria-label="About this tool">
 <h2>Water intake tracker</h2><p>Log each glass of water, set a daily goal and see your last seven days. Reminders can nudge you through the day. Everything is saved on your device.</p>
 </section>
-<footer>Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../expense-tracker/">Expense Tracker</a> · <a href="../habit-tracker/">Habit Tracker</a> · <a href="../focus-timer/">Focus Timer</a> · <a href="../alarm-clock/">Alarm Clock</a> · <a href="../notes-to-do-list/">Notes &amp; To Do</a> · <a href="../world-clock/">World Clock &amp; Stopwatch</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<footer role="none">Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
+<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../expense-tracker/">Expense Tracker</a> · <a href="../habit-tracker/">Habit Tracker</a> · <a href="../focus-timer/">Focus Timer</a> · <a href="../alarm-clock/">Alarm Clock</a> · <a href="../notes-to-do-list/">Notes &amp; To Do</a> · <a href="../world-clock/">World Clock &amp; Stopwatch</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

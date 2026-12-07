@@ -216,7 +216,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   <nav aria-label="Main"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#guides">Guides</a><a href="#shortcuts">Shortcuts</a><a href="#faq">FAQ</a>
   <a href="#" id="themeBtn" role="button">Theme</a></nav>
 </header>
-<div class="hero">
+<div class="hero" role="region" aria-label="Introduction">
   <h1>Free image and video editor in your browser</h1>
   <p>Lay out posters and thumbnails, then cut, caption and export video on a real timeline. Nothing to install and no account. Your files stay on your device.</p>
 </div>
@@ -239,16 +239,16 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   <div class="sbody">
   <!-- IMAGE MODE -->
   <section class="mode mode-image" id="modeImg">
-    <nav class="rail" id="rail" aria-label="Image tools">
-      <button aria-selected="true" data-pane="tpl"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>Templates</button>
-      <button aria-selected="false" data-pane="txt"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Text</button>
-      <button aria-selected="false" data-pane="shp"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="10" height="10" rx="1"/><circle cx="16" cy="8" r="5"/></svg>Shapes</button>
-      <button aria-selected="false" data-pane="stk"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1.2 2 6.8 2 8 0M9 9.5h.01M15 9.5h.01"/></svg>Stickers</button>
-      <button aria-selected="false" data-pane="upl"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Photos</button>
-      <button aria-selected="false" data-pane="drw"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/></svg>Draw</button>
-      <button aria-selected="false" data-pane="pal"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.5-2.2-.5-1.2.2-2.3 1.5-2.3H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z"/><path d="M7.5 11h.01M10 7.5h.01M14.5 7.5h.01"/></svg>Colours</button>
-      <button aria-selected="false" data-pane="bgd"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Backdrop</button>
-      <button aria-selected="false" data-pane="siz"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg>Size</button>
+    <nav class="rail" id="rail" role="tablist" aria-orientation="vertical" aria-label="Image tools">
+      <button role="tab" aria-selected="true" data-pane="tpl"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>Templates</button>
+      <button role="tab" aria-selected="false" data-pane="txt"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Text</button>
+      <button role="tab" aria-selected="false" data-pane="shp"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="10" height="10" rx="1"/><circle cx="16" cy="8" r="5"/></svg>Shapes</button>
+      <button role="tab" aria-selected="false" data-pane="stk"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1.2 2 6.8 2 8 0M9 9.5h.01M15 9.5h.01"/></svg>Stickers</button>
+      <button role="tab" aria-selected="false" data-pane="upl"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Photos</button>
+      <button role="tab" aria-selected="false" data-pane="drw"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/></svg>Draw</button>
+      <button role="tab" aria-selected="false" data-pane="pal"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.5-2.2-.5-1.2.2-2.3 1.5-2.3H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z"/><path d="M7.5 11h.01M10 7.5h.01M14.5 7.5h.01"/></svg>Colours</button>
+      <button role="tab" aria-selected="false" data-pane="bgd"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Backdrop</button>
+      <button role="tab" aria-selected="false" data-pane="siz"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg>Size</button>
     </nav>
     <aside class="panel left" id="imgLeft" aria-label="Tool options">
       <div class="pane" data-p="tpl"><h3>Starter templates</h3><div class="grid2" id="tplGrid"></div><p class="hint">Applying a template replaces the current design. Undo brings it back.</p></div>
@@ -316,7 +316,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 </div>
 </main>
 
-<section class="c" id="features">
+<section class="c" id="features" aria-label="Everything you need to make something worth posting">
   <h2>Everything you need to make something worth posting</h2>
   <p class="lede">Emulsion pairs a layer-based image editor with a multi-track video timeline. It opens in one click, runs offline once loaded, and works in full screen when you want the room.</p>
   <div class="feat">
@@ -332,10 +332,10 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   </div>
 </section>
 
-<section class="c" id="compare">
+<section class="c" id="compare" aria-label="What is inside the free editor">
   <h2>What is inside the free editor</h2>
   <p class="lede">A quick map of what Emulsion covers for people who are looking for a Canva alternative that also cuts video.</p>
-  <div class="tw"><table><thead><tr><th>Area</th><th>Image mode</th><th>Video mode</th></tr></thead><tbody>
+  <div class="tw" tabindex="0" role="region" aria-label="Image mode and video mode comparison"><table><thead><tr><th>Area</th><th>Image mode</th><th>Video mode</th></tr></thead><tbody>
   <tr><td>Layout</td><td>15 size presets, any custom size up to 4000 px, four blank canvases</td><td>16:9, 9:16, 1:1 and 4:5 frames</td></tr>
   <tr><td>Type</td><td>30 Google font families, 18 text style presets, glow, outline, shadow</td><td>Timed captions, entry animations, pill backgrounds</td></tr>
   <tr><td>Media</td><td>Upload photos, SVG and GIF stills</td><td>Upload video and images, generated title cards</td></tr>
@@ -346,7 +346,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   </tbody></table></div>
 </section>
 
-<section class="c" id="guides">
+<section class="c" id="guides" aria-label="Quick guides">
   <h2>Quick guides</h2>
   <div class="guides">
     <div><h3>Make a YouTube thumbnail</h3><ol><li>Open Templates and pick the thumbnail layout.</li><li>Drop your photo on the stage, then set its size to cover the frame.</li><li>Double-click the headline and type three to five words.</li><li>Raise contrast on the photo from the Properties panel.</li><li>Choose PNG at 1x and press Export.</li></ol></div>
@@ -355,9 +355,9 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   </div>
 </section>
 
-<section class="c" id="shortcuts">
+<section class="c" id="shortcuts" aria-label="Keyboard shortcuts">
   <h2>Keyboard shortcuts</h2>
-  <div class="tw"><table><thead><tr><th>Action</th><th>Image</th><th>Video</th></tr></thead><tbody>
+  <div class="tw" tabindex="0" role="region" aria-label="Image and video actions comparison"><table><thead><tr><th>Action</th><th>Image</th><th>Video</th></tr></thead><tbody>
   <tr><td>Undo / redo</td><td><kbd>Ctrl</kbd> <kbd>Z</kbd> / <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Z</kbd></td><td>Not available</td></tr>
   <tr><td>Duplicate</td><td><kbd>Ctrl</kbd> <kbd>D</kbd></td><td>Button in inspector</td></tr>
   <tr><td>Delete selection</td><td><kbd>Del</kbd></td><td><kbd>Del</kbd></td></tr>
@@ -368,7 +368,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   </tbody></table></div>
 </section>
 
-<section class="c" id="faq">
+<section class="c" id="faq" aria-label="Questions">
   <h2>Questions</h2>
   <div style="margin-top:22px">
   <details><summary>Is Emulsion really free?</summary><p>Yes. There is no watermark, no sign-in and no paid tier. Every tool on this page is available to everyone.</p></details>
@@ -380,7 +380,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   </div>
 </section>
 <footer><span>Emulsion Studio. Image and video editing in the browser.</span><a href="#studio">Back to the editor</a></footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a> · <a href="../recorder/">Recorder</a> · <a href="../geo-camera/">Geo Camera</a> · <a href="../video-loop/">Video Loop</a> · <a href="../media-downloads/">Media Downloads</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a> · <a href="../recorder/">Recorder</a> · <a href="../geo-camera/">Geo Camera</a> · <a href="../video-loop/">Video Loop</a> · <a href="../media-downloads/">Media Downloads</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

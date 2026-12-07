@@ -80,20 +80,20 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <script src="../hey-a11y.js" defer></script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <h1>Tally Counter</h1>
 <p class="lead">Tap the big button to count. Set a target and feel the buzz when you reach it.</p>
 <div class="chips" id="tabs"></div>
-<div class="card" style="margin-top:14px;text-align:center"><button class="tap" id="tap" type="button" aria-label="Add one"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" stroke="var(--line)" stroke-width="3"/><circle id="arc" cx="60" cy="60" r="56" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9"/></svg><div><div class="n" id="n">0</div><div class="of" id="of"></div></div></button>
+<div class="card" style="margin-top:14px;text-align:center"><button class="tap" id="tap" type="button" ><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" stroke="var(--line)" stroke-width="3"/><circle id="arc" cx="60" cy="60" r="56" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9"/></svg><span class="hey-sr-only">Add one, count </span><div><div class="n" id="n">0</div><div class="of" id="of"></div></div></button>
 <p class="msg" id="msg" role="status" aria-live="polite"></p><div class="row" style="justify-content:center"><button id="minus" class="g" type="button">− 1</button><button id="reset" class="g" type="button">Reset</button></div>
 <div class="row" style="justify-content:center;gap:6px"><span class="sub">Target</span><div class="chips" id="tg"></div></div>
 <label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:.9rem"><input id="aw" type="checkbox"> Keep the screen on</label></div>
 <div class="card"><h2>Add a counter</h2><div class="row" style="margin-top:0"><input id="nn" placeholder="Name, for example Dhikr" maxlength="24" style="flex:1;min-width:150px"><button id="add" type="button">Add</button></div><div class="row"><button id="del" class="d" type="button">Delete this counter</button></div></div>
-<section class="seo">
+<section class="seo" aria-label="About this tool">
 <h2>Tally counter</h2><p>Count anything with one big tap: people, laps, prayers, repetitions or stock. Set a target like 33, 99 or 108 for a tasbih counter, and get a vibration when you reach it. Your counts are saved on your device.</p>
 </section>
-<footer>Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../expense-tracker/">Expense Tracker</a> · <a href="../habit-tracker/">Habit Tracker</a> · <a href="../focus-timer/">Focus Timer</a> · <a href="../alarm-clock/">Alarm Clock</a> · <a href="../notes-to-do-list/">Notes &amp; To Do</a> · <a href="../world-clock/">World Clock &amp; Stopwatch</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<footer role="none">Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
+<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../expense-tracker/">Expense Tracker</a> · <a href="../habit-tracker/">Habit Tracker</a> · <a href="../focus-timer/">Focus Timer</a> · <a href="../alarm-clock/">Alarm Clock</a> · <a href="../notes-to-do-list/">Notes &amp; To Do</a> · <a href="../world-clock/">World Clock &amp; Stopwatch</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

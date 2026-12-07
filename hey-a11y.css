@@ -51,3 +51,5 @@ html[data-theme="dark"][data-hey-tool="scientific-calculator"] .k.ac{color:#ff69
 html[data-hey-tool="compass"] summary{color:#fff}
 html[data-hey-tool="scientific-calculator"] #expr{min-height:44px!important}
 html[data-hey-tool="internet-speed"] .seg button{min-height:44px!important}
+html[data-hey-tool="recorder"] .srow{min-height:44px}
+html[data-hey-tool="recorder"] :is(button.on,#modes button,.modes button,.tabs button){min-height:44px}

@@ -3,7 +3,7 @@
    - real canonical + og:url (never a placeholder domain)
    - og / twitter tags and a 1200x630 share image per tool (og/<tool>.jpg, made by scripts/make-og.py)
    - WebApplication structured data where missing
-   - "Related tools" links (hidden inside the installed app, because it is a <footer class="hey-related">)
+   - "Related tools" links (hidden inside the installed app, because it is a <nav class="hey-related">)
    - sitemap.xml rebuilt from the tool list */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
@@ -63,10 +63,10 @@ for (const t of TOOLS) {
   }
 
   // related tools: same category first, then neighbours, max 6, plain links for people and for search engines
-  h = h.replace(/\n?<footer class="hey-related"[^>]*>[\s\S]*?<\/footer>\n?/g, '');
+  h = h.replace(/\n?<(footer|nav) class="hey-related"[^>]*>[\s\S]*?<\/\1>\n?/g, '');
   const rel = TOOLS.filter(x => x.id !== t.id && !x.external && x.cat === t.cat).concat(TOOLS.filter(x => x.id !== t.id && !x.external && x.cat !== t.cat)).slice(0, 6);
   const links = rel.map(x => `<a href="../${x.id}/">${esc(x.name)}</a>`).join(' · ');
-  const block = `<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0">${links}</p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>\n`;
+  const block = `<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0">${links}</p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>\n`;
   // placed right after the page's own footer, so it sits in the same layout slot. Full-screen app-style tools without a footer are left alone.
   const scriptRanges = [...h.matchAll(/<script\b[\s\S]*?<\/script>/gi)].map(m => [m.index, m.index + m[0].length]);
   const inScript = i => scriptRanges.some(([a, b]) => i >= a && i < b);

@@ -79,7 +79,7 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <script src="../hey-a11y.js" defer></script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <h1>JSON Formatter</h1>
 <p class="lead">Paste JSON to format, validate or minify it. Private and offline.</p>
 <div class="card">
@@ -89,11 +89,11 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <select id="ind" aria-label="Indent" style="width:auto"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="t">Tab</option></select></div>
 <p class="msg" id="msg" role="status" aria-live="polite"></p><div class="stat" id="stat"></div>
 </div>
-<section class="seo">
+<section class="seo" aria-label="About this tool">
 <h2>JSON formatter and validator</h2><p>Paste JSON to pretty print it, shrink it to one line or find the exact line and column of a syntax error. Everything runs locally, so API keys and private data never leave your device.</p>
 </section>
-<footer>Part of <a href="../" style="color:inherit">HeyTools</a>. Runs in your browser. Nothing you enter is uploaded.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../color-picker/">Color Picker</a> · <a href="../encoder-hash/">Encode &amp; Hash</a> · <a href="../markdown-editor/">Markdown Editor</a> · <a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a> · <a href="../recorder/">Recorder</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<footer role="none">Part of <a href="../" style="color:inherit">HeyTools</a>. Runs in your browser. Nothing you enter is uploaded.</footer>
+<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../color-picker/">Color Picker</a> · <a href="../encoder-hash/">Encode &amp; Hash</a> · <a href="../markdown-editor/">Markdown Editor</a> · <a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a> · <a href="../recorder/">Recorder</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

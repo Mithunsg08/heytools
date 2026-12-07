@@ -178,6 +178,20 @@
     document.body.insertBefore(a, document.body.firstChild);
   }
 
+
+  // ---- arrow keys in tab lists (role="tablist"): Left/Right (Up/Down when vertical), Home, End ----------------------
+  document.addEventListener('keydown', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[role="tab"]') : null; if (!t) return;
+    var list = t.closest('[role="tablist"]'); if (!list || e.altKey || e.ctrlKey || e.metaKey) return;
+    var tabs = Array.prototype.filter.call(list.querySelectorAll('[role="tab"]'), function (x) { return !x.disabled && visible(x); });
+    var i = tabs.indexOf(t), vert = list.getAttribute('aria-orientation') === 'vertical', n = -1;
+    if (e.key === (vert ? 'ArrowDown' : 'ArrowRight')) n = (i + 1) % tabs.length;
+    else if (e.key === (vert ? 'ArrowUp' : 'ArrowLeft')) n = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = tabs.length - 1;
+    if (n < 0 || n === i) return;
+    e.preventDefault(); tabs[n].focus(); tabs[n].click();
+  });
+
   window.HeyA11y = { announce: announce, version: 1 };
   function start() { skipLink(); watch(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

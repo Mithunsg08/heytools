@@ -78,18 +78,18 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <script src="../hey-a11y.js" defer></script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <h1>Sleep Calculator</h1>
 <p class="lead">Wake up at the end of a sleep cycle and feel more rested.</p>
 <div class="chips" id="mode"><button class="chip" data-m="wake" aria-pressed="true" type="button">I want to wake up at…</button><button class="chip" data-m="bed" aria-pressed="false" type="button">I am going to bed at…</button></div>
 <div class="card" style="margin-top:14px"><label for="tm" style="margin-top:0" id="tl">Wake-up time</label><input id="tm" type="time" value="07:00"><div class="row"><button id="now" class="g hide" type="button">Use the time now</button></div><div id="res"></div>
 <p class="sub" style="margin-top:14px">Based on 90-minute sleep cycles and about 15 minutes to fall asleep. Most adults feel best after 5 or 6 full cycles (7.5 to 9 hours).</p></div>
 <div class="row"><a class="b g" href="../alarm-clock/">Set an alarm</a></div>
-<section class="seo">
+<section class="seo" aria-label="About this tool">
 <h2>Sleep cycle calculator</h2><p>Sleep moves in cycles of about 90 minutes. Waking at the end of a cycle is easier than waking in the middle of one. Enter when you want to wake up to get the best bedtimes, or when you go to bed to get the best wake-up times.</p>
 </section>
-<footer>Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../expense-tracker/">Expense Tracker</a> · <a href="../habit-tracker/">Habit Tracker</a> · <a href="../focus-timer/">Focus Timer</a> · <a href="../alarm-clock/">Alarm Clock</a> · <a href="../notes-to-do-list/">Notes &amp; To Do</a> · <a href="../world-clock/">World Clock &amp; Stopwatch</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<footer role="none">Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
+<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../expense-tracker/">Expense Tracker</a> · <a href="../habit-tracker/">Habit Tracker</a> · <a href="../focus-timer/">Focus Timer</a> · <a href="../alarm-clock/">Alarm Clock</a> · <a href="../notes-to-do-list/">Notes &amp; To Do</a> · <a href="../world-clock/">World Clock &amp; Stopwatch</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

@@ -168,10 +168,10 @@
     <div id="canvas-container"></div>
 
     <!-- MAIN UI OVERLAY -->
-    <div class="relative z-10 min-h-screen flex flex-col justify-between pointer-events-none p-3 sm:p-4 md:p-6">
+    <div class="relative z-10 min-h-screen flex flex-col justify-between pointer-events-none p-3 sm:p-4 md:p-6" role="main">
         
         <!-- TOP HEADER & SEARCH BAR -->
-        <header class="w-full max-w-4xl mx-auto flex flex-col gap-3 pointer-events-auto">
+        <header role="none" class="w-full max-w-4xl mx-auto flex flex-col gap-3 pointer-events-auto">
             <div class="glass-panel rounded-2xl p-3 sm:p-4 shadow-2xl flex items-center justify-between gap-3">
                 
                 <!-- Logo -->
@@ -280,7 +280,7 @@
         </div>
 
         <!-- BOTTOM CONTROLS & SEO TOGGLE -->
-        <footer class="w-full max-w-4xl mx-auto pointer-events-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-400 py-2">
+        <footer role="none" class="w-full max-w-4xl mx-auto pointer-events-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-400 py-2">
             <div>
                 © 2026 Earth's Zipcode — Global Postal Engine
             </div>
@@ -293,7 +293,7 @@
                 <span>English Standard</span>
             </div>
         </footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../calculator/">Calculator Suite</a> · <a href="../scientific-calculator/">Scientific Calculator</a> · <a href="../unit-converter/">Unit Converter</a> · <a href="../word-counter/">Word Counter</a> · <a href="../password-generator/">Password Generator</a> · <a href="../qr-scanner/">QR &amp; Barcode Scanner</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../calculator/">Calculator Suite</a> · <a href="../scientific-calculator/">Scientific Calculator</a> · <a href="../unit-converter/">Unit Converter</a> · <a href="../word-counter/">Word Counter</a> · <a href="../password-generator/">Password Generator</a> · <a href="../qr-scanner/">QR &amp; Barcode Scanner</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>
 
 
     </div>
@@ -301,7 +301,7 @@
     <!-- SEO KNOWLEDGE HUB & FAQ MODAL OVERLAY -->
     <div id="seo-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
         <div class="glass-panel w-full max-w-3xl max-h-[85vh] rounded-3xl p-5 sm:p-6 overflow-y-auto border border-slate-300 dark:border-slate-700 shadow-2xl relative">
-            <button id="close-seo-hub" class="absolute top-5 right-5 p-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300">
+            <button id="close-seo-hub" aria-label="Close" class="absolute top-5 right-5 p-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
 

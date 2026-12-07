@@ -79,7 +79,7 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <script src="../hey-a11y.js" defer></script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <h1>Color Picker</h1>
 <p class="lead">Pick a color, copy its codes, build a palette and check contrast.</p>
 <div class="card"><div class="sw" id="sw"></div>
@@ -90,11 +90,11 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <p class="msg" id="msg" role="status" aria-live="polite"></p></div>
 <div class="card"><h2>Palette</h2><div class="pal" id="pal"></div><p class="msg">Tap a swatch to use it.</p></div>
 <div class="card"><h2>Contrast</h2><p>On white: <b id="cw"></b> <span class="pill" id="bw"></span></p><p>On black: <b id="cb"></b> <span class="pill" id="bb"></span></p><p class="msg">WCAG needs 4.5:1 for normal text (AA) and 7:1 for AAA.</p></div>
-<section class="seo">
+<section class="seo" aria-label="About this tool">
 <h2>Color picker and contrast checker</h2><p>Choose a color and get its HEX, RGB and HSL codes with one tap. Generate complementary, analogous and triadic palettes, and check text contrast against white and black for accessible design.</p>
 </section>
-<footer>Part of <a href="../" style="color:inherit">HeyTools</a>. Runs in your browser. Nothing you enter is uploaded.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../json-formatter/">JSON Formatter</a> · <a href="../encoder-hash/">Encode &amp; Hash</a> · <a href="../markdown-editor/">Markdown Editor</a> · <a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a> · <a href="../recorder/">Recorder</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<footer role="none">Part of <a href="../" style="color:inherit">HeyTools</a>. Runs in your browser. Nothing you enter is uploaded.</footer>
+<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../json-formatter/">JSON Formatter</a> · <a href="../encoder-hash/">Encode &amp; Hash</a> · <a href="../markdown-editor/">Markdown Editor</a> · <a href="../video-player/">Video Player</a> · <a href="../music-player/">Music Player</a> · <a href="../recorder/">Recorder</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

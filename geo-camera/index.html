@@ -191,8 +191,8 @@
 <script src="../hey-a11y.js" defer></script>
 </head>
 <body>
+<div class="gc-app" id="app" role="main">
 <h1 class="gc-sr">Geo Camera: photos and videos stamped with place, time and map</h1>
-<div class="gc-app" id="app">
 
   <div class="gc-stage gc-bg" id="stage">
     <video id="video" playsinline autoplay muted></video>
@@ -231,7 +231,7 @@
       <button class="gc-ci hs-keep" id="bPrev" type="button" aria-label="Preview: open your photos"><span class="gc-tile" id="prevTile"></span><span class="gc-lb">Preview</span></button>
       <button class="gc-ci hs-keep" id="bLoc" type="button" aria-label="Locations"><span class="gc-tile"><svg viewBox="0 0 24 24"><path d="M12 21.5s7.5-6.4 7.5-12A7.5 7.5 0 0 0 4.5 9.5c0 5.6 7.5 12 7.5 12z"/><circle cx="12" cy="9.5" r="2.6"/></svg></span><span class="gc-lb">Locations</span></button>
       <span class="gc-shw"><button class="gc-shutter hs-keep" id="shutter" type="button" aria-label="Take photo" disabled><i></i></button></span>
-      <button class="gc-ci hs-keep" id="bFields" type="button" aria-label="Stamp fields"><span class="gc-tile"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg></span><span class="gc-lb" id="fieldsLb">Default</span></button>
+      <button class="gc-ci hs-keep" id="bFields" type="button"><span class="gc-sr">Stamp fields: </span><span class="gc-tile"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg></span><span class="gc-lb" id="fieldsLb">Default</span></button>
       <button class="gc-ci hs-keep" id="bTpl" type="button" aria-label="Stamp template"><span class="gc-tile"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><rect x="6.5" y="12.5" width="11" height="5" rx="1.6"/></svg></span><span class="gc-lb">Template</span></button>
     </div>
   </div>
@@ -517,7 +517,7 @@
     else txt = 'Locating…';
     txt += timeOK() ? ' · time verified' : ' · device time';
     t.textContent = txt; chip.className = 'gc-chip hs-keep ' + cls;
-    chip.setAttribute('aria-label', geoState === 'denied' ? 'Location is off. Tap to try again' : txt);
+    chip.setAttribute('aria-label', txt);
   }
   $('gpsChip').onclick = () => {
     if (geoState === 'denied') toast('Allow location for this page in your browser or phone settings');

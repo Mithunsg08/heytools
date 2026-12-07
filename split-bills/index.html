@@ -81,7 +81,7 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <script src="../hey-a11y.js" defer></script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <h1>Split Bills</h1>
 <p class="lead">Add who paid and who shared. See the fewest payments to settle up.</p>
 <div class="card"><h2>People</h2><div class="row" style="margin-top:0"><input id="pn" placeholder="Name" maxlength="20" style="flex:1;min-width:140px"><button id="pa" type="button">Add</button></div><div class="pp" id="pp"></div>
@@ -90,11 +90,11 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <label for="ep">Paid by</label><select id="ep"></select><label>Shared between</label><div class="who" id="who"></div><div class="row"><button id="add" type="button">Add expense</button></div><p class="msg" id="msg" role="status" aria-live="polite"></p></div>
 <div class="card"><h2>Expenses</h2><ul class="list" id="ex"></ul></div>
 <div class="card"><h2>Balances</h2><div id="bal"></div><h2 style="margin-top:18px">Settle up</h2><div id="pay"></div><div class="row"><button id="cp" class="g" type="button">Copy summary</button><button id="rs" class="d" type="button">Start over</button></div></div>
-<section class="seo">
+<section class="seo" aria-label="About this tool">
 <h2>Bill splitter for groups</h2><p>Add the people in your group, enter each expense with who paid and who shared it, and get the balance for everyone plus the smallest set of payments that settles all debts. Perfect for trips, flatmates and dinners.</p>
 </section>
-<footer>Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
-<footer class="hey-related" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../expense-tracker/">Expense Tracker</a> · <a href="../habit-tracker/">Habit Tracker</a> · <a href="../focus-timer/">Focus Timer</a> · <a href="../alarm-clock/">Alarm Clock</a> · <a href="../notes-to-do-list/">Notes &amp; To Do</a> · <a href="../world-clock/">World Clock &amp; Stopwatch</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></footer>
+<footer role="none">Part of <a href="../">HeyTools</a>. Everything runs on your device.</footer>
+<nav class="hey-related" aria-label="More free tools from HeyTools" style="max-width:960px;margin:28px auto 0;padding:18px 16px 28px;font:14px/1.7 system-ui,sans-serif;text-align:center"><p style="margin:0 0 6px"><strong>More free tools from HeyTools</strong></p><p style="margin:0"><a href="../expense-tracker/">Expense Tracker</a> · <a href="../habit-tracker/">Habit Tracker</a> · <a href="../focus-timer/">Focus Timer</a> · <a href="../alarm-clock/">Alarm Clock</a> · <a href="../notes-to-do-list/">Notes &amp; To Do</a> · <a href="../world-clock/">World Clock &amp; Stopwatch</a></p><p style="margin:8px 0 0"><a href="../">All tools</a> · <a href="../privacy/">Privacy</a></p></nav>
 
 
 </div>

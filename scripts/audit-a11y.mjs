@@ -70,9 +70,10 @@ function inPage() {
 // Elements are tracked by object identity (a WeakSet in the page), because one control can expose several tab stops
 // (a date input has month/day/year segments) and several controls can share a label.
 async function keyboardWalk(page) {
+  await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' }); // read the final focus state, not a mid-transition frame
   const focusable = await page.evaluate(() => {
     const q = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [tabindex]:not([tabindex="-1"])';
-    return [...document.querySelectorAll(q)].filter(e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width && r.height && s.visibility !== 'hidden' && s.display !== 'none' && !e.disabled; }).length;
+    return [...document.querySelectorAll(q)].filter(e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); const cd = e.closest('details:not([open])'); return r.width && r.height && s.visibility !== 'hidden' && s.display !== 'none' && !e.disabled && !(cd && !(e.tagName === 'SUMMARY' && e.parentElement === cd)); }).length;
   });
   await page.evaluate(() => { window.__seen = new WeakSet(); document.activeElement && document.activeElement.blur && document.activeElement.blur(); window.scrollTo(0, 0); });
   const noRing = []; let reached = 0, lost = 0;
@@ -83,18 +84,18 @@ async function keyboardWalk(page) {
       const repeat = window.__seen.has(el); const same = window.__last === el; window.__seen.add(el); window.__last = el;
       const s = getComputedStyle(el); const r = el.getBoundingClientRect();
       const outline = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
-      const shadow = s.boxShadow && s.boxShadow !== 'none';
+      const shadow = s.boxShadow && s.boxShadow !== 'none' && /\s[2-9]px\s*(?:,|$)|\s[2-9]px$/.test(s.boxShadow.replace(/\)/g, ') ').replace(/\s+/g,' ').trim() + ' ');
       const id = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + ':' + (el.getAttribute('aria-label') || el.textContent || el.getAttribute('name') || '').trim().replace(/\s+/g, ' ').slice(0, 30);
       return { id, ring: outline || shadow, visible: r.width > 0 && r.height > 0, repeat, same };
     });
     if (info.body) { lost++; continue; }
     if (info.repeat && !info.same) break;          // focus wrapped around to an element already visited: the page was fully cycled
     if (!info.repeat) reached++;
-    if (!info.ring && info.visible) noRing.push(info.id);
+    if (!info.repeat && !info.ring && info.visible) noRing.push(info.id);   // judge the first stop of each element (a date input's built-in picker button is browser UI)
   }
   const unreached = await page.evaluate(() => {
     const q = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [tabindex]:not([tabindex="-1"])';
-    return [...document.querySelectorAll(q)].filter(e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width && r.height && s.visibility !== 'hidden' && s.display !== 'none' && !e.disabled && !window.__seen.has(e); })
+    return [...document.querySelectorAll(q)].filter(e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width && r.height && s.visibility !== 'hidden' && s.display !== 'none' && !e.disabled && !window.__seen.has(e) && !(e.closest('details:not([open])') && !(e.tagName === 'SUMMARY' && e.parentElement === e.closest('details'))); })
       .map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ':' + (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24)).slice(0, 8);
   });
   return { focusable, reached, lostToBody: lost, noFocusRing: [...new Set(noRing)].slice(0, 12), unreached };
