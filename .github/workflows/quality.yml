@@ -41,5 +41,9 @@ jobs:
         run: node scripts/smoke-browser.mjs
       - name: Open every tool at phone and desktop width (errors, overflow, offline leaks)
         run: node scripts/test-all-tools.mjs
+      - name: Accessibility audit (axe-core, touch targets, keyboard, reduced motion) - report only
+        run: |
+          npm install --no-save axe-core
+          node scripts/audit-a11y.mjs
       - name: Offline test (offline tools precached and render with no network)
         run: node scripts/test-offline.mjs

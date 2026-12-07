@@ -99,7 +99,7 @@ footer{padding:30px 20px 50px;text-align:center;color:var(--mu);font-size:14px}
 <main>
 <div class="tool" id="tool">
 <div id="s1">
-<div class="drop" id="drop" tabindex="0"><div class="ic">📂</div><b>Drop your file here or click to browse</b><span>PNG, JPG, WEBP, PDF, DOCX, XLSX, CSV, TXT, MP4, MOV, MP3, WAV and more</span></div>
+<div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a file to convert"><div class="ic">📂</div><b>Drop your file here or click to browse</b><span>PNG, JPG, WEBP, PDF, DOCX, XLSX, CSV, TXT, MP4, MOV, MP3, WAV and more</span></div>
 <input type="file" id="inp" multiple hidden>
 </div>
 <div id="s2" class="hide">
@@ -172,7 +172,7 @@ const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(
 
 /* upload + detect */
 const drop=$('drop'),inp=$('inp');
-drop.onclick=()=>inp.click();drop.onkeydown=e=>e.key==='Enter'&&inp.click();
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
 inp.onchange=()=>pick(inp.files);$('chg').onclick=reset;$('more').onclick=reset;$('again').onclick=()=>last&&dl(last.blob,last.name);
 ['dragover','dragenter'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.remove('on')}));

@@ -131,7 +131,7 @@ async function start(){
 }
 async function stop(){on=false;clearTimeout(timer);if(track&&torchOK)await torch(false);release();paint();say('Off.')}
 $('pw').onclick=()=>on?stop():start();
-$('scr').onclick=stop;$('scr').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')stop()};
+$('scr').onclick=stop;$('scr').onkeydown=e=>{if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();stop()}};
 $('modes').onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;const was=on;if(on)await stop();mode=b.dataset.m;paint();if(was)start()};
 $('cols').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;color=b.dataset.c;document.querySelectorAll('#cols .sw').forEach(x=>x.setAttribute('aria-pressed',x===b));if(on&&mode==='screen')$('scr').style.background=color};
 $('spd').oninput=()=>{if(on&&mode==='strobe'){const was=mode;stop().then(()=>{mode=was;start()})}};

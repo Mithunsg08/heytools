@@ -121,7 +121,7 @@ $('fm').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;fmt=b.data
 $('q').oninput=()=>{$('qv').textContent=$('q').value;render()};
 $('dl').onclick=()=>{if(!blob)return;const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[fmt],a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'-'+W+'x'+H+'.'+ext;document.body.appendChild(a);a.click();a.remove();$('msg').textContent='Saving '+a.download;setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 $('nw').onclick=()=>{$('ed').classList.add('hide');$('drop').parentNode.classList.remove('hide');$('file').value='';bmp=null};
-$('drop').onclick=()=>$('file').click();$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('file').click()};
+$('drop').onclick=()=>$('file').click();$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 $('file').onchange=e=>load(e.target.files[0]);
 ['dragover','dragenter'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('on')}));
 ['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('on')}));
