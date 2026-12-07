@@ -28,6 +28,17 @@
     { id: 'plum',     name: 'Plum',     tone: 'dark',  bg: '#12081C', panel: '#1C0F2A', panel2: '#26163A', ink: '#F6EDFF', muted: '#A48FBD', line: '#34214D', accent: '#BF5AF2', accentInk: '#12081C' }
   ];
   var themeById = {}; THEMES.forEach(function (t) { themeById[t.id] = t; });
+  /* Accessible colours (WCAG 2.2 AA, 4.5:1): nudge each theme's accent and muted text just enough to read on the
+     background and panels, and pick black or white ink for text on the accent. The look stays the same to the eye. */
+  function lum(h) { var n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (a, c, i) { return a + c * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function mixHex(h, to, f) { var n = parseInt(h.slice(1), 16), k = parseInt(to.slice(1), 16); function c(i) { return Math.round(((n >> i) & 255) * (1 - f) + ((k >> i) & 255) * f); } return '#' + ((1 << 24) + (c(16) << 16) + (c(8) << 8) + c(0)).toString(16).slice(1).toUpperCase(); }
+  function readable(color, toward, bgs) { var f = 0, c = color; while (f < 1 && bgs.some(function (b) { return ratio(c, b) < 4.5; })) { f += 0.01; c = mixHex(color, toward, f); } return c; }
+  THEMES.forEach(function (t) {
+    t.accent = readable(t.accent, t.tone === 'light' ? '#000000' : '#FFFFFF', [t.bg, t.panel]);
+    t.muted = readable(t.muted, t.ink, [t.bg, t.panel, t.panel2]);
+    t.accentInk = ratio('#FFFFFF', t.accent) >= ratio('#000000', t.accent) ? '#FFFFFF' : '#000000';
+  });
   function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
 
   /* ---------- storage ---------- */
@@ -112,7 +123,7 @@
       var sw = el('span', { 'class': 'sw' }, [el('i', { 'class': 'a' }), el('i', { 'class': 'b' }), el('i', { 'class': 'c' })]);
       sw.style.background = t.bg;
       sw.children[0].style.background = t.panel; sw.children[1].style.background = t.accent; sw.children[2].style.background = t.accent;
-      if (t.id === 'auto') { sw.style.background = 'linear-gradient(105deg,#F5F5F7 50%,#000 50%)'; sw.children[0].style.background = '#fff'; sw.children[1].style.background = '#0071E3'; sw.children[2].style.background = '#2997FF'; }
+      if (t.id === 'auto') { sw.style.background = 'linear-gradient(105deg,#F5F5F7 50%,#000 50%)'; sw.children[0].style.background = '#fff'; sw.children[1].style.background = '#006EDC'; sw.children[2].style.background = '#2997FF'; }
       var b = el('button', { 'class': 'theme', type: 'button', role: 'radio', 'aria-checked': String(PREFS.theme === t.id), 'data-theme-id': t.id }, [sw, el('span', { 'class': 'tn', text: t.name })]);
       b.addEventListener('click', function () { PREFS.theme = t.id; savePrefs(); applyTheme(); renderThemes(); });
       box.appendChild(b);
@@ -857,7 +868,7 @@
       markApp(t, d);
       var r = d.documentElement.style;
       r.setProperty('--hs-bg', th.bg); r.setProperty('--hs-surface', th.panel); r.setProperty('--hs-ink', th.ink);
-      r.setProperty('--hs-muted', th.muted); r.setProperty('--hs-line', th.line); r.setProperty('--hs-accent', th.accent);
+      r.setProperty('--hs-muted', th.muted); r.setProperty('--hs-line', th.line); r.setProperty('--hs-accent', th.accent); r.setProperty('--hs-accent-ink', th.accentInk);
       r.setProperty('color-scheme', th.tone);
       if (!t.themed) return;
       r.setProperty('--bg', th.bg); r.setProperty('--panel', th.panel); r.setProperty('--panel2', th.panel2);

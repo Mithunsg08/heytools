@@ -1,0 +1,39 @@
+/* HeyTools shared accessibility stylesheet (hey-a11y.css). Load AFTER hey-skin.css:  <link rel="stylesheet" href="../hey-a11y.css">
+   It only raises the floor: touch-target size, visible focus, text that can grow, calm motion, and the skip link.
+   It never changes colours or layout beyond that. Opt out per page with <html data-hey-a11y="off">. */
+
+/* ---- Skip link and screen-reader-only text ------------------------------------------------------------ */
+.hey-sr-only{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+.hey-skip{position:fixed;top:8px;left:8px;z-index:2147483000;padding:12px 16px;min-height:44px;box-sizing:border-box;border-radius:12px;background:#000;color:#fff;font:600 15px/1.4 system-ui,sans-serif;text-decoration:none;transform:translateY(-200%)}
+.hey-skip:focus{transform:none;outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #0066cc}
+
+/* ---- Touch targets (WCAG 2.5.8 needs 24px; HeyTools aims for 44px, Android guidance is 48dp) ----------- */
+/* FAQ and accordion rows */
+html:not([data-hey-a11y="off"]) summary{min-height:44px;box-sizing:border-box}
+:where(html:not([data-hey-a11y="off"])) summary{padding-block:11px}
+/* Plain text links in footers, headers and nav blocks (not links inside a sentence) */
+html:not([data-hey-a11y="off"]) :is(footer,nav,header,.hey-related) a:not([class]),
+html:not([data-hey-a11y="off"]) :is(footer,nav,header) a:is(.l,.back,.brand,.logo){display:inline-flex;align-items:center;min-height:44px;min-width:44px;box-sizing:border-box;padding-inline:4px}
+html:not([data-hey-a11y="off"]) .hey-related a{justify-content:center}
+/* Sliders and switches */
+html:not([data-hey-a11y="off"]) input[type="range"]{min-height:44px;box-sizing:border-box}
+html:not([data-hey-a11y="off"]) :is(label,.srow,.row):has(>input[type="checkbox"]){min-height:44px}
+html:not([data-hey-a11y="off"]) :is(button,[role="button"],[role="tab"]){min-width:44px}
+
+/* ---- Visible keyboard focus on every control, including date/time inputs -------------------------------- */
+html:not([data-hey-a11y="off"]) :is(a,button,input,select,textarea,summary,[tabindex],[role="button"],[role="tab"],[role="switch"]):focus-visible{
+  outline:3px solid var(--hs-accent,#0066cc)!important;outline-offset:2px!important}
+@media (forced-colors:active){html :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important}}
+
+/* ---- Text that can grow, content that can wrap ------------------------------------------------------------ */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html:not([data-hey-a11y="off"]) :is(img,video,svg,canvas,iframe,table,pre){max-width:100%}
+html:not([data-hey-a11y="off"]) :is(p,li,td,th,h1,h2,h3,h4,label,summary,figcaption){overflow-wrap:break-word}
+
+/* ---- Calm motion for people who ask for it (games and the wheel keep their motion: it is the tool) ---- */
+@media (prefers-reduced-motion:reduce){
+  html:not([data-hey-a11y="off"]):not([data-hey-tool="cyber-rush"]):not([data-hey-tool="dice-roller"]):not([data-hey-tool="spin-wheel"]) *,
+  html:not([data-hey-a11y="off"]):not([data-hey-tool="cyber-rush"]):not([data-hey-tool="dice-roller"]):not([data-hey-tool="spin-wheel"]) *::before,
+  html:not([data-hey-a11y="off"]):not([data-hey-tool="cyber-rush"]):not([data-hey-tool="dice-roller"]):not([data-hey-tool="spin-wheel"]) *::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

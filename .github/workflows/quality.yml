@@ -45,5 +45,7 @@ jobs:
         run: |
           npm install --no-save axe-core
           node scripts/audit-a11y.mjs
+      - name: Dialog accessibility test (focus in, focus trap, Escape, focus returns)
+        run: node scripts/test-a11y-dialogs.mjs
       - name: Offline test (offline tools precached and render with no network)
         run: node scripts/test-offline.mjs

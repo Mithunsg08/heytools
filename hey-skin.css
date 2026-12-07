@@ -15,7 +15,7 @@
 @font-face{font-family:"Geist";src:url("fonts/geist-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 :where(:root){
-  --hs-bg:#fff;--hs-surface:#f6f6f8;--hs-ink:#0a0a0c;--hs-muted:#66666d;--hs-line:rgba(0,0,0,.08);--hs-accent:#0071e3;
+  --hs-bg:#fff;--hs-surface:#f6f6f8;--hs-ink:#0a0a0c;--hs-muted:#66666d;--hs-line:rgba(0,0,0,.08);--hs-accent:#0066cc;
   --hs-accent-ink:#fff;--hs-danger:#d70015;--hs-ok:#248a3d;--hs-warn:#b25000;
   --hs-surface2:color-mix(in srgb,var(--hs-surface),var(--hs-ink) 5%);
   --hs-edge:color-mix(in srgb,var(--hs-ink) 16%,transparent);
@@ -28,17 +28,17 @@
 @media (prefers-color-scheme:dark){
   :where(:root){
     --hs-bg:#000;--hs-surface:#0b0b0d;--hs-ink:#f5f5f7;--hs-muted:#a1a1a8;--hs-line:rgba(255,255,255,.08);--hs-accent:#0a84ff;
-    --hs-accent-ink:#fff;--hs-danger:#ff453a;--hs-ok:#30d158;--hs-warn:#ff9f0a;
+    --hs-accent-ink:#000;--hs-danger:#ff453a;--hs-ok:#30d158;--hs-warn:#ff9f0a;
     color-scheme:dark;
   }
 }
 /* an in-tool theme switch wins over the system setting */
 :where(:root[data-theme="light"]),:where(:root.light){
-  --hs-bg:#fff;--hs-surface:#f6f6f8;--hs-ink:#0a0a0c;--hs-muted:#66666d;--hs-line:rgba(0,0,0,.08);--hs-accent:#0071e3;
+  --hs-bg:#fff;--hs-surface:#f6f6f8;--hs-ink:#0a0a0c;--hs-muted:#66666d;--hs-line:rgba(0,0,0,.08);--hs-accent:#0066cc;--hs-accent-ink:#fff;
   --hs-danger:#d70015;--hs-ok:#248a3d;--hs-warn:#b25000;color-scheme:light;
 }
 :where(:root[data-theme="dark"]),:where(:root.dark){
-  --hs-bg:#000;--hs-surface:#0b0b0d;--hs-ink:#f5f5f7;--hs-muted:#a1a1a8;--hs-line:rgba(255,255,255,.08);--hs-accent:#0a84ff;
+  --hs-bg:#000;--hs-surface:#0b0b0d;--hs-ink:#f5f5f7;--hs-muted:#a1a1a8;--hs-line:rgba(255,255,255,.08);--hs-accent:#0a84ff;--hs-accent-ink:#000;
   --hs-danger:#ff453a;--hs-ok:#30d158;--hs-warn:#ff9f0a;color-scheme:dark;
 }
 
