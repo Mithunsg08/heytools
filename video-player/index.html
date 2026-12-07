@@ -891,6 +891,51 @@ document.addEventListener('focusout',function(){setTimeout(function(){if(!isF(do
 if(vv){vv.addEventListener('resize',function(){sync();if(document.body.classList.contains('kb'))later(120)});vv.addEventListener('scroll',sync)}
 sync();})();
 </script>
+<script>
+/* Accessibility layer: real names and states for the icon buttons, readable slider values, live regions,
+   controls that reveal on keyboard focus, and a list of the caption tracks inside the video. */
+(function(){try{
+ var $=function(i){return document.getElementById(i)},v=$('v'),pl=v&&v.closest('.pl');if(!v)return;
+ var tf=function(n){n=Math.max(0,Math.floor(n||0));var h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?h+' hours '+m+' minutes '+s+' seconds':m+' minutes '+s+' seconds'};
+ var sc={bP:'Space',bPr:'P',bN:'N',bM:'M',bCC:'C',bSh:'S',bLp:'R',bPip:'I',bFs:'F'};
+ Object.keys(sc).forEach(function(k){var b=$(k);if(b)b.setAttribute('aria-keyshortcuts',sc[k])});
+ function name(id,t){var b=$(id);if(b)b.setAttribute('aria-label',t)}
+ function pressed(id,on){var b=$(id);if(b)b.setAttribute('aria-pressed',on?'true':'false')}
+ function sync(){
+  name('bP',v.paused?'Play':'Pause');name('bPr','Previous video');name('bN','Next video');
+  name('bM',v.muted||!v.volume?'Unmute':'Mute');name('bCC','Subtitles and captions');name('bSh','Take screenshot');
+  name('bLp','Loop this video');name('bPip','Picture in picture');name('bSet','Playback settings: speed, picture and sleep timer');
+  name('bFs',document.fullscreenElement?'Exit full screen':'Full screen');
+  pressed('bCC',$('bCC')&&$('bCC').classList.contains('on'));pressed('bLp',$('bLp')&&$('bLp').classList.contains('on'));
+  var sk=$('seek'),vo=$('vol');
+  if(sk){var d=v.duration;sk.setAttribute('aria-valuetext',isFinite(d)&&d>0?tf(v.currentTime)+' of '+tf(d):'Live or not loaded')}
+  if(vo)vo.setAttribute('aria-valuetext',Math.round((v.muted?0:v.volume)*100)+' percent'+(v.muted?', muted':''));
+ }
+ ['play','pause','volumechange','timeupdate','loadedmetadata','emptied'].forEach(function(e){v.addEventListener(e,sync)});
+ document.addEventListener('fullscreenchange',sync);
+ ['bCC','bLp'].forEach(function(id){var b=$(id);if(b)new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['class']})});
+ var t=$('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.setAttribute('aria-atomic','true')}
+ var er=$('err');if(er)er.setAttribute('role','alert');
+ var tm=$('tm');if(tm)tm.setAttribute('role','timer');
+ v.setAttribute('aria-label','Video');
+ if(pl)pl.addEventListener('focusin',function(){if(typeof wake==='function')wake();else pl.classList.remove('idle')});
+ /* Caption tracks that are inside the video file (MP4/MKV/HLS) or were loaded earlier */
+ var cap=$('cap'),box=null;
+ function tracks(){return Array.prototype.filter.call(v.textTracks||[],function(x){return x.kind==='subtitles'||x.kind==='captions'})}
+ function render(){
+  if(!cap)return;var pb=cap.querySelector('.pb'),off=$('cOff');if(!pb||!off)return;
+  if(!box){box=document.createElement('div');box.id='cTr';box.className='grp';box.setAttribute('role','group');box.setAttribute('aria-label','Caption tracks in this video');pb.insertBefore(box,pb.firstChild);
+   box.addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;var l=tracks();l.forEach(function(x,i){x.mode=(i===+b.dataset.i)?'showing':'hidden'});var cc=$('bCC');if(cc)cc.classList.add('on');render();if(window.HeyA11y)HeyA11y.announce('Captions: '+(l[+b.dataset.i].label||'track '+(+b.dataset.i+1)))})}
+  var l=tracks();box.hidden=!l.length;
+  box.innerHTML='<p class="hint" style="margin:0 0 6px">Caption tracks in this video</p>'+l.map(function(x,i){var n=(x.label||x.language||('Track '+(i+1))).replace(/[<>&]/g,'');return '<button type="button" class="btn" data-i="'+i+'" aria-pressed="'+(x.mode==='showing')+'">'+n+(x.mode==='showing'?' (on)':'')+'</button>'}).join('');
+ }
+ if(v.textTracks){['addtrack','removetrack','change'].forEach(function(e){v.textTracks.addEventListener(e,render)})}
+ var cc=$('bCC');if(cc)cc.addEventListener('click',function(){setTimeout(render,0)});
+ var off=$('cOff');if(off)off.addEventListener('click',function(){setTimeout(render,0);if(window.HeyA11y)HeyA11y.announce('Captions off')});
+ sync();render();
+}catch(e){}})();
+</script>
+
 <noscript><p style="padding:40px;text-align:center">Video Player needs JavaScript.</p></noscript>
 
 

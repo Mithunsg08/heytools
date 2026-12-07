@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+// Video Player accessibility: named controls, slider values, caption-track selection, keyboard play/pause.
+// Needs a small test video; ffmpeg is used to make one when the file given in A11Y_TEST_VIDEO is absent.
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { chromium, startServer } from './_test-lib.mjs';
+const vid = process.env.A11Y_TEST_VIDEO || '/tmp/hey-a11y-test.webm';
+if (!fs.existsSync(vid)) execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=duration=6:size=320x180:rate=15', '-c:v', 'libvpx', '-b:v', '200k', vid]);
+const srv = await startServer(); const b = await chromium.launch(); let bad = 0;
+const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) bad++; };
+const ctx = await b.newContext({ viewport: { width: 900, height: 700 }, serviceWorkers: 'block' });
+const p = await ctx.newPage();
+await p.route('**/__t.webm', r => r.fulfill({ body: fs.readFileSync(vid), contentType: 'video/webm' }));
+await p.route('**/__t.vtt', r => r.fulfill({ body: 'WEBVTT\n\n00:00.000 --> 00:05.000\nHello captions', contentType: 'text/vtt' }));
+await p.goto(srv.base + 'video-player/'); await p.waitForTimeout(700);
+await p.evaluate(() => { const v = document.getElementById('v'); v.closest('.pl').classList.add('has'); v.src = '/__t.webm'; for (const [l, lang] of [['English', 'en'], ['Español', 'es']]) { const t = document.createElement('track'); t.kind = 'subtitles'; t.label = l; t.srclang = lang; t.src = '/__t.vtt'; v.append(t); } });
+await p.waitForFunction(() => document.getElementById('v').readyState >= 1, null, { timeout: 8000 }).catch(() => {});
+await p.waitForTimeout(500);
+const names = await p.evaluate(() => ['bP','bPr','bN','bM','bCC','bSh','bLp','bPip','bSet','bFs','seek','vol'].map(i => [i, document.getElementById(i).getAttribute('aria-label')]));
+ok(names.every(n => n[1] && n[1].length > 2), 'every player control has a text name: ' + names.map(n => n[1]).join(' | '));
+const vt = await p.evaluate(() => [document.getElementById('seek').getAttribute('aria-valuetext'), document.getElementById('vol').getAttribute('aria-valuetext')]);
+ok(/of .*seconds/.test(vt[0]) && /percent/.test(vt[1]), 'sliders speak values: "' + vt.join('" / "') + '"');
+ok(await p.evaluate(() => document.getElementById('toast').getAttribute('aria-live') === 'polite' && document.getElementById('err').getAttribute('role') === 'alert'), 'status messages and errors are live regions');
+await p.focus('#bP'); await p.keyboard.press('Space'); await p.waitForTimeout(600);
+const playing = await p.evaluate(() => [!document.getElementById('v').paused, document.getElementById('bP').getAttribute('aria-label')]);
+ok(playing[0] && playing[1] === 'Pause', 'Space on the play button plays and the name becomes "Pause"');
+await p.keyboard.press('Space'); await p.waitForTimeout(300);
+ok(await p.evaluate(() => document.getElementById('v').paused && document.getElementById('bP').getAttribute('aria-label') === 'Play'), 'Space again pauses and the name becomes "Play"');
+await p.focus('#bM'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+ok(await p.evaluate(() => document.getElementById('bM').getAttribute('aria-label') === 'Unmute'), 'Mute button name changes to "Unmute"');
+await p.focus('#bCC'); await p.keyboard.press('Enter'); await p.waitForTimeout(700);
+const inside = await p.evaluate(() => document.getElementById('cap').contains(document.activeElement));
+ok(inside, 'opening Subtitles moves focus into the Captions dialog');
+const list = await p.evaluate(() => [...document.querySelectorAll('#cTr button')].map(x => x.textContent));
+ok(list.length === 2, 'both caption tracks are listed for selection: ' + list.join(', '));
+await p.click('#cTr button[data-i="1"]'); await p.waitForTimeout(300);
+ok(await p.evaluate(() => { const t = [...document.getElementById('v').textTracks]; return t[1].mode === 'showing' && t[0].mode !== 'showing' && document.querySelector('#cTr button[data-i="1"]').getAttribute('aria-pressed') === 'true'; }), 'choosing the second track shows it and marks it pressed');
+await p.keyboard.press('Escape'); await p.waitForTimeout(700);
+ok(await p.evaluate(() => document.activeElement && document.activeElement.id === 'bCC'), 'Escape closes the dialog and focus returns to the Subtitles button');
+await b.close(); srv.close();
+console.log(bad ? bad + ' check(s) FAILED' : 'video accessibility checks passed'); process.exit(bad ? 1 : 0);

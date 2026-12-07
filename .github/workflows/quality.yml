@@ -47,5 +47,9 @@ jobs:
           node scripts/audit-a11y.mjs
       - name: Dialog accessibility test (focus in, focus trap, Escape, focus returns)
         run: node scripts/test-a11y-dialogs.mjs
+      - name: Video Player accessibility test (control names, slider values, caption tracks)
+        run: |
+          sudo apt-get install -y ffmpeg >/dev/null
+          node scripts/test-a11y-video.mjs
       - name: Offline test (offline tools precached and render with no network)
         run: node scripts/test-offline.mjs
