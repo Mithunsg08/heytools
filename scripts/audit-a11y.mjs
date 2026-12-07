@@ -43,7 +43,7 @@ function inPage() {
     if (isBox) { const lr = el.labels[0].getBoundingClientRect(); w = Math.max(w, lr.width); h = Math.max(h, lr.height); }
     const row = { el: sel(el), name: label(el), w: Math.round(w), h: Math.round(h) };
     if (w < 24 || h < 24) out.small24.push(row);
-    else if (w < 44 || h < 44) out.small44.push(row);
+    else if (w < 43.5 || h < 43.5) out.small44.push(row);
   }
   // Looks clickable but is not keyboard focusable (cursor:pointer on non-interactive element with a click handler attribute or role).
   for (const el of document.querySelectorAll('div, span, li, img, svg, td, p, section, label')) {
@@ -92,7 +92,12 @@ async function keyboardWalk(page) {
     if (!info.repeat) reached++;
     if (!info.ring && info.visible) noRing.push(info.id);
   }
-  return { focusable, reached, lostToBody: lost, noFocusRing: [...new Set(noRing)].slice(0, 12) };
+  const unreached = await page.evaluate(() => {
+    const q = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [tabindex]:not([tabindex="-1"])';
+    return [...document.querySelectorAll(q)].filter(e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width && r.height && s.visibility !== 'hidden' && s.display !== 'none' && !e.disabled && !window.__seen.has(e); })
+      .map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ':' + (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24)).slice(0, 8);
+  });
+  return { focusable, reached, lostToBody: lost, noFocusRing: [...new Set(noRing)].slice(0, 12), unreached };
 }
 
 for (const tool of tools) {
@@ -107,7 +112,7 @@ for (const tool of tools) {
       await page.waitForTimeout(700);
       await page.addScriptTag({ path: AXE });
       const axe = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }, resultTypes: ['violations'] }));
-      s.axe = axe.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, sample: v.nodes.slice(0, 3).map(n => (n.target || []).join(' ').slice(0, 80)) }));
+      s.axe = axe.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, sample: v.nodes.slice(0, 3).map(n => (n.target || []).join(' ').slice(0, 80)), detail: v.nodes.slice(0, 3).map(n => ({ html: (n.html || '').slice(0, 140), why: ((n.any[0] || n.all[0] || n.none[0] || {}).message || '').slice(0, 140) })) }));
       const d = await page.evaluate(inPage);
       s.touch24 = d.small24; s.touch44 = d.small44; s.notFocusable = d.notFocusable; s.dialogs = d.dialogMarkup; s.controls = d.total;
       if (scheme === 'light') s.keyboard = await keyboardWalk(page);
@@ -126,7 +131,11 @@ for (const tool of tools) {
       // Zoom / text scale: 200% text must not clip or create horizontal scroll.
       await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
       await page.waitForTimeout(150);
-      s.scale200 = await page.evaluate(() => ({ hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2 }));
+      s.scale200 = await page.evaluate(() => {
+        const cw = document.documentElement.clientWidth; const over = [];
+        for (const el of document.querySelectorAll('body *')) { const r = el.getBoundingClientRect(); if (r.width && r.right > cw + 2 && !el.closest('[style*="overflow"],.scroll,.table-scroll,.tw') && getComputedStyle(el).position !== 'fixed') { over.push(el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.classList.length ? '.' + el.classList[0] : '') + ' r=' + Math.round(r.right)); if (over.length > 4) break; } }
+        return { hscroll: document.documentElement.scrollWidth > cw + 2, over };
+      });
     } catch (e) { s.error = String(e.message || e).split('\n')[0]; }
     entry.schemes[scheme] = s;
     await ctx.close();

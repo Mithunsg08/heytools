@@ -37,3 +37,17 @@ html:not([data-hey-a11y="off"]) :is(p,li,td,th,h1,h2,h3,h4,label,summary,figcapt
   html:not([data-hey-a11y="off"]):not([data-hey-tool="cyber-rush"]):not([data-hey-tool="dice-roller"]):not([data-hey-tool="spin-wheel"]) *::after{
     animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* ---- Per-tool contrast fixes (tools whose own palette clashes with the shared skin) ---------------------- */
+html[data-hey-tool="compass"] button{color:var(--hs-ink)}
+html[data-hey-tool="compass"] .step:not(.on){background:rgba(42,23,11,.94)}
+html[data-hey-tool="compass"] .read small{color:var(--parch2)!important}
+html[data-hey-tool="scientific-calculator"] .k.ac{color:#c00014!important}
+html[data-hey-tool="compass"] .legend{opacity:1}
+html[data-hey-tool="scientific-calculator"] :is(.k.m,.k){min-height:44px}
+html[data-hey-tool="scientific-calculator"] #expr{min-height:44px}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) [data-hey-tool="scientific-calculator"] .k.ac,html[data-hey-tool="scientific-calculator"]:not([data-theme="light"]) .k.ac{color:#ff6961!important}}
+html[data-theme="dark"][data-hey-tool="scientific-calculator"] .k.ac{color:#ff6961!important}
+html[data-hey-tool="compass"] summary{color:#fff}
+html[data-hey-tool="scientific-calculator"] #expr{min-height:44px!important}
+html[data-hey-tool="internet-speed"] .seg button{min-height:44px!important}

@@ -115,7 +115,7 @@ function set(hex){if(!/^#?[0-9a-f]{3}([0-9a-f]{3})?$/i.test(hex))return;if(hex[0
  const L=lum(r,g,b),cw=ratio(1,L),cb=ratio(L,0);
  $('cw').textContent=cw.toFixed(2)+':1';$('bw').textContent=grade(cw);$('cb').textContent=cb.toFixed(2)+':1';$('bb').textContent=grade(cb);
  const P=[['Base',h],['Complement',h+180],['Analogous −30°',h-30],['Analogous +30°',h+30],['Triad +120°',h+120],['Triad +240°',h+240]];
- $('pal').innerHTML='';P.forEach(([n,hh],i)=>{const c=i?hsl2h(hh,s,l):cur,btn=document.createElement('button');btn.type='button';btn.title=n+' '+c;btn.style.background=c;btn.style.color=lum(...h2r(c))>.45?'#000':'#fff';btn.style.borderColor='var(--ink)';btn.textContent=c.toUpperCase().slice(1);btn.setAttribute('aria-label',n+' '+c);btn.onclick=()=>set(c);$('pal').appendChild(btn)})}
+ $('pal').innerHTML='';P.forEach(([n,hh],i)=>{const c=i?hsl2h(hh,s,l):cur,btn=document.createElement('button');btn.type='button';btn.title=n+' '+c;btn.style.background=c;btn.style.color=lum(...h2r(c))>.179?'#000':'#fff';btn.style.borderColor='var(--ink)';btn.textContent=c.toUpperCase().slice(1);btn.setAttribute('aria-label',n+' '+c);btn.onclick=()=>set(c);$('pal').appendChild(btn)})}
 $('pick').addEventListener('input',e=>set(e.target.value));
 $('hex').addEventListener('input',e=>set(e.target.value));
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const v=$(b.dataset.c).value;navigator.clipboard.writeText(v).then(()=>$('msg').textContent='Copied '+v,()=>$('msg').textContent='Copy failed')});

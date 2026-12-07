@@ -16,7 +16,7 @@
 
 :where(:root){
   --hs-bg:#fff;--hs-surface:#f6f6f8;--hs-ink:#0a0a0c;--hs-muted:#66666d;--hs-line:rgba(0,0,0,.08);--hs-accent:#0066cc;
-  --hs-accent-ink:#fff;--hs-danger:#d70015;--hs-ok:#248a3d;--hs-warn:#b25000;
+  --hs-accent-ink:#fff;--hs-danger:#d70015;--hs-ok:#1a7431;--hs-warn:#b25000;
   --hs-surface2:color-mix(in srgb,var(--hs-surface),var(--hs-ink) 5%);
   --hs-edge:color-mix(in srgb,var(--hs-ink) 16%,transparent);
   --hs-r:14px;--hs-r-lg:16px;--hs-r-pill:999px;
@@ -35,7 +35,7 @@
 /* an in-tool theme switch wins over the system setting */
 :where(:root[data-theme="light"]),:where(:root.light){
   --hs-bg:#fff;--hs-surface:#f6f6f8;--hs-ink:#0a0a0c;--hs-muted:#66666d;--hs-line:rgba(0,0,0,.08);--hs-accent:#0066cc;--hs-accent-ink:#fff;
-  --hs-danger:#d70015;--hs-ok:#248a3d;--hs-warn:#b25000;color-scheme:light;
+  --hs-danger:#d70015;--hs-ok:#1a7431;--hs-warn:#b25000;color-scheme:light;
 }
 :where(:root[data-theme="dark"]),:where(:root.dark){
   --hs-bg:#000;--hs-surface:#0b0b0d;--hs-ink:#f5f5f7;--hs-muted:#a1a1a8;--hs-line:rgba(255,255,255,.08);--hs-accent:#0a84ff;--hs-accent-ink:#000;
@@ -172,8 +172,8 @@ html[data-hey-tool="scientific-calculator"] .solar{display:none}
 html[data-hey-tool="scientific-calculator"] .k{background-image:none!important;border:1px solid var(--hs-line)!important;box-shadow:none!important;color:var(--hs-ink)!important}
 html[data-hey-tool="scientific-calculator"] .k.o{color:var(--hs-accent)!important}
 html[data-hey-tool="scientific-calculator"] .k.eq,html[data-hey-tool="scientific-calculator"] .k.act{background-color:var(--hs-accent)!important;color:var(--hs-accent-ink)!important;border-color:transparent!important}
-html[data-hey-tool="scientific-calculator"] .k.ac{color:var(--hs-danger)!important}
-html[data-hey-tool="scientific-calculator"] .k.m{min-height:34px!important;color:var(--hs-muted)!important}
+html[data-hey-tool="scientific-calculator"] .k.ac{background-color:var(--hs-surface2)!important;color:var(--hs-danger)!important}
+html[data-hey-tool="scientific-calculator"] .k.m{min-height:44px!important;color:var(--hs-muted)!important}
 html[data-hey-tool="scientific-calculator"] #expr{min-height:0!important;border:0!important;background-color:transparent!important;border-radius:0!important}
 html[data-hey-tool="scientific-calculator"] #res.err{color:var(--hs-danger)}
 

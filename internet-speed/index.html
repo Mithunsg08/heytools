@@ -125,7 +125,7 @@ body::after{width:600px;height:600px;bottom:-200px;right:-160px;background:radia
 .blob3{position:fixed;z-index:-1;width:420px;height:420px;top:40%;left:55%;border-radius:50%;filter:blur(100px);background:radial-gradient(circle,var(--blob3),transparent 70%);pointer-events:none}
 a{color:inherit}
 .wrap{width:min(1180px,100% - 32px);margin-inline:auto}
-.skip{position:absolute;left:-999px;top:8px;background:var(--a1);color:#fff;padding:8px 14px;border-radius:10px;z-index:100}
+.skip{position:absolute;left:-999px;top:8px;background:var(--a1);color:#fff;padding:12px 14px;border-radius:10px;z-index:100}
 .skip:focus{left:8px}
 :focus-visible{outline:3px solid var(--a2);outline-offset:3px;border-radius:8px}
 
@@ -196,7 +196,7 @@ kbd{font-family:'JetBrains Mono',monospace;background:var(--track);border:1px so
 .field{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);font-weight:600}
 select{background:var(--surface-solid);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-family:inherit;font-weight:600;font-size:.88rem;cursor:pointer}
 .seg{display:inline-flex;background:var(--track);border-radius:11px;padding:3px}
-.seg button{border:0;background:transparent;color:var(--muted);font-family:inherit;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:8px;cursor:pointer;transition:.2s}
+.seg button{border:0;background:transparent;color:var(--muted);font-family:inherit;font-weight:700;font-size:.85rem;padding:6px 14px;min-height:44px;border-radius:8px;cursor:pointer;transition:.2s}
 .seg button.on{background:var(--surface-solid);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.15)}
 
 /* info list */
@@ -242,7 +242,7 @@ canvas#chart{width:100%;height:100%;display:block}
 .q.bad .ic{background:color-mix(in srgb,var(--bad) 18%,transparent)}
 .q em{font-style:normal;font-weight:800;font-size:.75rem}
 .q.good em{color:var(--good)}.q.warn em{color:var(--warn)}.q.bad em{color:var(--bad)}
-.q.idle{opacity:.55}
+.q.idle .ic{opacity:.55}
 
 /* table */
 .table-scroll{overflow-x:auto}
@@ -426,7 +426,7 @@ footer.site{margin-top:80px;border-top:1px solid var(--border);padding:34px 0 50
           <button class="btn ghost" id="clrBtn" type="button" style="padding:7px 12px;font-size:.8rem">Clear</button>
         </span>
       </div>
-      <div class="table-scroll" id="histBox"></div>
+      <div class="table-scroll" id="histBox" tabindex="0" role="region" aria-label="Test history"></div>
     </div>
   </section>
 
@@ -462,7 +462,7 @@ footer.site{margin-top:80px;border-top:1px solid var(--border);padding:34px 0 50
       </article>
       <article>
         <h3>Recommended speeds</h3>
-        <div class="table-scroll"><table class="tbl2"><thead><tr><th>Activity</th><th>Minimum</th></tr></thead><tbody>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Speed needed per activity"><table class="tbl2"><thead><tr><th>Activity</th><th>Minimum</th></tr></thead><tbody>
           <tr><td>Web &amp; email</td><td>3 Mbps</td></tr>
           <tr><td>HD streaming</td><td>5–8 Mbps</td></tr>
           <tr><td>4K streaming</td><td>25 Mbps</td></tr>
