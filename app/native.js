@@ -2,13 +2,14 @@
 (function () {
   var C = window.Capacitor;
   var native = !!(C && C.isNativePlatform && C.isNativePlatform());
-  var P = null, A = null, SR = null, AL = null, SH = null, FS = null;
+  var P = null, A = null, SR = null, AL = null, SH = null, FS = null, SA = null;
   if (native) {
     try { P = C.registerPlugin ? C.registerPlugin('MediaLibrary') : C.Plugins.MediaLibrary; } catch (e) { P = null; }
     try { A = C.registerPlugin ? C.registerPlugin('App') : C.Plugins.App; } catch (e) { A = null; }
     try { AL = C.registerPlugin ? C.registerPlugin('HeyAlarm') : C.Plugins.HeyAlarm; } catch (e) { AL = null; }
     try { SH = C.registerPlugin ? C.registerPlugin('Share') : C.Plugins.Share; } catch (e) { SH = null; }
     try { FS = C.registerPlugin ? C.registerPlugin('Filesystem') : C.Plugins.Filesystem; } catch (e) { FS = null; }
+    try { SA = C.registerPlugin ? C.registerPlugin('StorageAccess') : C.Plugins.StorageAccess; } catch (e) { SA = null; }
     try { SR = C.registerPlugin ? C.registerPlugin('ScreenRecord') : C.Plugins.ScreenRecord; } catch (e) { SR = null; }
   }
   function url(path) {
@@ -99,6 +100,13 @@
         r.readAsDataURL(blob);
       });
     },
+    /* Optional "All files access" for the Storage Analyzer (user turns it on in Android settings). Check hasStorage first. */
+    hasStorage: native && !!SA && !!SA.listDir,
+    storageStatus: function () { return SA.status(); },
+    storageRequestAll: function () { return SA.requestAll(); },
+    storageListDir: function (path) { return SA.listDir({ path: path }); },
+    storageRead: function (path, offset, length) { return SA.readChunk({ path: path, offset: offset, length: length }); },
+    storageDelete: function (path) { return SA.deleteFile({ path: path }); },
     /* open a link outside the app (used to download the new APK) */
     openUrl: function (url) {
       try { var B = C.registerPlugin('Browser'); B.open({ url: url }); } catch (e) { window.open(url, '_blank'); }

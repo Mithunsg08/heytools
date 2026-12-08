@@ -148,8 +148,13 @@ footer{color:var(--muted);font-size:.85rem;padding:26px 0 0;text-align:center}
 <button class="btn" id="pickFiles" type="button">Choose files</button>
 <button class="btn hidden" id="pickDirRO" type="button">Folder (read-only)</button>
 </div>
+<div id="natPanel" class="hidden" style="margin:14px 0 0;text-align:left">
+<h3 style="font-size:1rem;margin:0 0 6px">Full access (Android app)</h3>
+<p id="natMsg" class="muted" style="font-size:.9rem;margin:0 0 10px" role="status"></p>
+<div class="row-btns" id="natChips" style="justify-content:flex-start"></div>
+</div>
 <div class="note" id="capNote"></div>
-<p class="muted" style="font-size:.85rem;margin:8px 0 0">HeyTools never asks for access to all your files. You choose a folder, it reads sizes and names only, and nothing leaves your phone. Choose a bigger folder (for example Downloads or DCIM) to analyse more.</p>
+<p class="muted" style="font-size:.85rem;margin:8px 0 0">In a browser, HeyTools only sees what you choose. In the Android app you can also turn on optional full access in Android settings. Either way it reads sizes and names only, it reads sizes and names only, and nothing leaves your phone. Choose a bigger folder (for example Downloads or DCIM) to analyse more.</p>
 <div id="startErr" class="err hidden" role="alert"></div>
 </section>
 
@@ -293,9 +298,57 @@ function finish(){
  if(!S.files.length){show('start',true);err(S.cancel?'Scan cancelled before any files were found.':'No files were found in that selection.');return}
  show('results',true);step(2);render();
 }
+
+/* ---- Android app: optional full access ---- */
+var NAT=(function(){try{var n=window.parent&&window.parent!==window?window.parent.HeyNative:window.HeyNative;return n&&n.hasStorage?n:null}catch(e){return window.HeyNative&&window.HeyNative.hasStorage?window.HeyNative:null}})();
+var natRoot='',natWaiting=false;
+function readRange(path,a,b){return(async function(){var out=new Uint8Array(Math.max(0,b-a)),pos=0;
+ while(a+pos<b){var n=Math.min(2*1024*1024,b-a-pos);var r=await NAT.storageRead(path,a+pos,n);var bin=atob(r.data||'');if(!bin.length)break;for(var i=0;i<bin.length;i++)out[pos+i]=bin.charCodeAt(i);pos+=bin.length}
+ return out.buffer.slice(0,pos)})()}
+function nativeFile(path,size){return{size:size,slice:function(a,b){return{arrayBuffer:function(){return readRange(path,a,b)}}},arrayBuffer:function(){return readRange(path,0,size)}}}
+async function walkNative(root,rootName){
+ var stack=[{p:root,pre:rootName+'/'}];
+ async function work(){while(stack.length&&!S.cancel){var d=stack.pop(),r;
+  try{r=await NAT.storageListDir(d.p)}catch(e){S.skipped++;continue}
+  (r.entries||[]).forEach(function(e){
+   if(e.d){stack.push({p:d.p+'/'+e.n,pre:d.pre+e.n+'/'})}
+   else{S.files.push({id:S.nid++,name:e.n,path:d.pre+e.n,size:e.s,mtime:e.m,type:typeOf(e.n),file:nativeFile(d.p+'/'+e.n,e.s),dir:null,fullPath:d.p+'/'+e.n});seen++;seenSize+=e.s}});
+  await progress(d.pre)}}
+ await Promise.all([work(),work(),work(),work()]);
+}
+async function scanNative(path,label){
+ beginScan();seen=0;seenSize=0;S.rootName=label;S.rootHandle=null;S.canDelete=true;
+ try{await walkNative(path,label)}catch(e){S.skipped++}
+ finish();
+}
+async function natRefresh(){
+ if(!NAT)return;
+ show('natPanel',true);
+ var st;try{st=await NAT.storageStatus()}catch(e){$('natMsg').textContent='Full access is not available in this version of the app.';return}
+ var chips=$('natChips');chips.textContent='';
+ if(!st.supported){$('natMsg').textContent='This Android version has no full access option. Use "Choose files" instead.';return}
+ natRoot=st.root;
+ if(!st.granted){
+  $('natMsg').textContent='To scan your phone, Android needs you to turn on "Allow access to manage all files" for HeyTools. A settings page will open. Switch it on, then come back here. HeyTools only reads names and sizes. Nothing leaves your phone, and nothing is deleted without your confirmation.';
+  var b=el('button',{cls:'btn primary',type:'button',text:'Allow full access'});
+  b.onclick=function(){natWaiting=true;NAT.storageRequestAll().catch(function(e){$('natMsg').textContent='Could not open the settings page: '+(e&&e.message||e)})};
+  chips.appendChild(b);return;
+ }
+ natWaiting=false;
+ $('natMsg').textContent='Full access is on. Choose what to scan.';
+ var all=el('button',{cls:'btn primary',type:'button',text:'Whole phone'});all.onclick=function(){scanNative(natRoot,'Phone storage')};chips.appendChild(all);
+ ['Download','DCIM','Pictures','Movies','Music','Documents','Android/media'].forEach(function(n){
+  NAT.storageListDir(natRoot+'/'+n).then(function(){var c=el('button',{cls:'btn',type:'button',text:n.replace('Android/media','App media')});c.onclick=function(){scanNative(natRoot+'/'+n,n)};chips.appendChild(c)}).catch(function(){});
+ });
+}
+if(NAT){natRefresh();
+ document.addEventListener('visibilitychange',function(){if(!document.hidden&&natWaiting)natRefresh()});
+ window.addEventListener('focus',function(){if(natWaiting)natRefresh()});
+ try{window.parent.document.addEventListener('visibilitychange',function(){if(!window.parent.document.hidden&&natWaiting)natRefresh()})}catch(e){}
+}
 function err(m){var e=$('startErr');e.textContent=m;e.classList.remove('hidden')}
 $('cancelScan').onclick=function(){S.cancel=true;$('scanTxt').textContent='Cancelling…'};
-$('pickDir').onclick=function(){$('startErr').classList.add('hidden');if(FSA)scanHandle();else $('dirInput').click()};
+$('pickDir').onclick=function(){$('startErr').classList.add('hidden');if(NAT){natRefresh().then(function(){$('natPanel').scrollIntoView({block:'center'});var b=$('natChips').querySelector('button');if(b)b.focus()});return}if(FSA)scanHandle();else $('dirInput').click()};
 $('pickDirRO').onclick=function(){$('startErr').classList.add('hidden');$('dirInput').click()};
 $('pickFiles').onclick=function(){$('startErr').classList.add('hidden');$('fileInput').click()};
 $('dirInput').onchange=function(e){var l=e.target.files;scanList(l,true);e.target.value=''};
@@ -546,11 +599,11 @@ function openDelete(){
  go.onclick=async function(){
   var ch=chosen();if(!ch.length)return;go.disabled=true;cancel.disabled=true;
   try{
-   if(S.rootHandle.queryPermission){var p=await S.rootHandle.queryPermission({mode:'readwrite'});if(p!=='granted')p=await S.rootHandle.requestPermission({mode:'readwrite'});if(p!=='granted')throw new Error('Permission to change this folder was not granted.')}
+   if(S.rootHandle&&S.rootHandle.queryPermission){var p=await S.rootHandle.queryPermission({mode:'readwrite'});if(p!=='granted')p=await S.rootHandle.requestPermission({mode:'readwrite'});if(p!=='granted')throw new Error('Permission to change this folder was not granted.')}
   }catch(e){res.textContent=String(e.message||e);res.classList.remove('hidden');go.disabled=false;cancel.disabled=false;return}
   var ok=0,fail=[],freed=0;
   for(var i=0;i<ch.length;i++){var f=ch[i];
-   try{await f.dir.removeEntry(f.name);ok++;freed+=f.size;f._gone=true}catch(e){fail.push(f.name)}
+   try{if(f.fullPath)await NAT.storageDelete(f.fullPath);else await f.dir.removeEntry(f.name);ok++;freed+=f.size;f._gone=true}catch(e){fail.push(f.name)}
    go.textContent='Deleting '+(i+1)+' of '+ch.length+'…';if(i%10===0)await tick();
   }
   var gone=new Set();ch.forEach(function(f){if(f._gone)gone.add(f.id)});

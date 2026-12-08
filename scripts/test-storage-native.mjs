@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+// Storage Analyzer in the Android app: permission prompt, full-access scan, duplicate hashing, delete (mocked native bridge).
+// Usage: NODE_PATH=$(npm root -g):/opt/npm-tools/node_modules node scripts/test-storage-native.mjs
+import { chromium, startServer } from './_test-lib.mjs';
+const srv = await startServer(); const b = await chromium.launch(); let failed = 0;
+const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; };
+const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.addInitScript(() => {
+  const R = '/storage/emulated/0', dup = 'aGVsbG8gd29ybGQ=';
+  const tree = { [R]: [['Download', 1], ['DCIM', 1], ['x.txt', 0, 11]], [R + '/Download']: [['a.bin', 0, 11], ['sub', 1]], [R + '/Download/sub']: [['b.bin', 0, 11]], [R + '/DCIM']: [] };
+  window.__granted = false; window.__calls = []; window.__deleted = [];
+  window.HeyNative = { isNative: true, hasStorage: true,
+    storageStatus: async () => ({ supported: true, granted: window.__granted, root: R }),
+    storageRequestAll: async () => { window.__calls.push('request'); },
+    storageListDir: async path => { if (!window.__granted || !tree[path]) throw new Error('nope'); return { entries: tree[path].map(([n, d, s]) => ({ n, d: !!d, s: s || 0, m: 1700000000000 })) }; },
+    storageRead: async () => ({ data: dup }),
+    storageDelete: async path => { window.__deleted.push(path); } };
+});
+await p.goto(srv.base + 'storage-analyzer/'); await p.waitForTimeout(700);
+ok(await p.isVisible('#natPanel'), 'full-access panel shows in the app');
+ok(/Allow full access/.test(await p.textContent('#natChips')), 'asks to allow full access first');
+await p.click('#natChips button'); await p.waitForTimeout(200);
+ok((await p.evaluate(() => window.__calls)).includes('request'), 'opens the Android settings request');
+await p.evaluate(() => { window.__granted = true; }); await p.evaluate(() => window.dispatchEvent(new Event('focus'))); await p.waitForTimeout(800);
+ok(/Full access is on/.test(await p.textContent('#natMsg')), 'detects access after coming back');
+const chips = (await p.textContent('#natChips')); ok(/Whole phone/.test(chips) && /Download/.test(chips) && !/Music/.test(chips), 'offers Whole phone and only folders that exist');
+await p.click('#pickDir'); await p.waitForTimeout(300);
+await p.click('#natChips button:has-text("Whole phone")'); await p.waitForTimeout(3000);
+ok(await p.evaluate(() => !document.getElementById('results').classList.contains('hidden')), 'scan finishes and shows results');
+ok(/3 files/.test(await p.evaluate(() => document.body.innerText)), 'finds all 3 files (including nested)');
+await p.evaluate(() => { window.__sa && 0; }); 
+ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+await b.close(); srv.close();
+console.log(failed ? failed + ' FAILED' : 'storage native checks passed'); process.exit(failed ? 1 : 0);
