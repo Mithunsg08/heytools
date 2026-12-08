@@ -257,16 +257,16 @@
   "Exports one A4 PDF (margin choice) or PNG/JPEG, all offline. Text recognition (OCR) is not included"
  ],
  "clipboard-manager": [
-  "Tap Paste & save or type to add; a text box appears if clipboard access is blocked",
-  "Encrypted history: search, pin, copy back, delete or clear all; duplicates merged, up to 200 items",
-  "Auto-expiry: off, 1 hour, 24 hours, 7 days or 30 days; pinned items are kept",
-  "OTPs, card numbers, password-like text and keys are masked and not saved by default"
+  "First time, you choose: Allow all access (everything you copy is saved automatically) or Only paste manually",
+  "Shows your last 50 copies, newest first. Search, pin, copy back or delete any of them",
+  "Honest limit: Android and browsers only let a tool read the clipboard while it is open on screen, so copies are picked up when you open or return to it",
+  "Passwords, one-time codes, card numbers and keys are skipped or masked by default. Auto-expiry from 1 hour to 30 days"
  ],
  "storage-analyzer": [
-  "Pick a folder: breakdown by type and the 50 largest files",
-  "Old-files view for 6, 12 or 24 months",
+  "Pick a folder (browsers) or, in the Android app, turn on optional All files access and scan the whole phone or a common folder like Downloads or DCIM",
+  "Breakdown by type, the 50 largest files and an old-files view for 6, 12 or 24 months",
   "Duplicates found by size and SHA-256, with the space you could save",
-  "Nothing is uploaded; deleting needs a browser that allows it and a per-file confirmation, otherwise export a CSV list"
+  "Nothing is uploaded. Deleting always asks for confirmation; where deleting is not possible you can export a CSV list"
  ],
  "privacy-dashboard": [
   "Permission status for camera, microphone, location, notifications and more, with what each is used for",
