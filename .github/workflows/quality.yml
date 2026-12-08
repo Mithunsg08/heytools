@@ -43,7 +43,7 @@ jobs:
         run: node scripts/test-all-tools.mjs
       - name: Accessibility audit (axe-core, touch targets, keyboard, reduced motion) - report only
         run: |
-          npm install --no-save axe-core
+          npm install --no-save playwright axe-core
           node scripts/audit-a11y.mjs
       - name: Dialog accessibility test (focus in, focus trap, Escape, focus returns)
         run: node scripts/test-a11y-dialogs.mjs
