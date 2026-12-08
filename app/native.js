@@ -95,7 +95,14 @@
           var data = String(r.result).split(',')[1] || '';
           var safe = String(name || 'file').replace(/[^\w.\- ]+/g, '_');
           FS.writeFile({ path: 'share/' + Date.now() + '-' + safe, data: data, directory: 'CACHE', recursive: true })
-            .then(function (w) { return SH.share({ title: title || 'HeyTools', files: [w.uri], dialogTitle: title || 'Share' }); })
+            .then(function (w) {
+              return SH.share({ title: title || 'HeyTools', files: [w.uri], dialogTitle: title || 'Share' })
+                .catch(function (e) {
+                  var m = String((e && e.message) || e || '');
+                  if (/cancel|dismiss/i.test(m)) throw e;
+                  return SH.share({ title: title || 'HeyTools', url: w.uri, dialogTitle: title || 'Share' });   /* some Android versions only take a single url */
+                });
+            })
             .then(resolve, reject);
         };
         r.readAsDataURL(blob);

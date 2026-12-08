@@ -22,7 +22,7 @@ let r = await run(() => { window.__calls = []; window.HeyNative = { hasShare: tr
 ok(r.calls.length === 1 && r.calls[0][0] === 'native' && r.calls[0][2] === 50, 'uses the native share sheet with the file (' + JSON.stringify(r.calls) + ')');
 console.log('native share fails');
 r = await run(() => { window.__calls = []; window.HeyNative = { hasShare: true, shareBlob: () => Promise.reject(new Error('boom')) }; });
-ok(/boom/.test(r.toast) && !/saved instead/.test(r.toast), 'shows the real error, does not silently download (' + r.toast + ')');
+ok(/boom/.test(r.toast) && /saved instead/.test(r.toast), 'shows the real error and then saves the file instead (' + r.toast + ')');
 console.log('browser Web Share');
 r = await run(() => { window.__calls = []; navigator.canShare = () => true; navigator.share = d => { window.__calls.push(['web', d.files.length]); return Promise.resolve(); }; });
 ok(r.calls.length === 1 && r.calls[0][0] === 'web', 'uses navigator.share with the file');

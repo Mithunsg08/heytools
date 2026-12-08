@@ -21,6 +21,16 @@ await p.waitForTimeout(1200);
 await p.click('#qr').catch(() => {}); await p.waitForTimeout(1200);
 const n = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('geocam', 2); r.onsuccess = () => { const q = r.result.transaction('p').objectStore('p').count(); q.onsuccess = () => res(q.result); }; }));
 ok(n === 2, 'both photos were saved (' + n + ')');
+// delete: one tap removes it, Undo brings it back
+await p.waitForSelector('#shView.open, #shView[aria-hidden="false"]', { timeout: 3000 }).catch(() => {});
+await p.click('#vDel'); await p.waitForTimeout(600);
+const n2 = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('geocam', 2); r.onsuccess = () => { const q = r.result.transaction('p').objectStore('p').count(); q.onsuccess = () => res(q.result); }; }));
+ok(n2 === 1, 'one tap on Delete removes the photo, no second confirmation (' + n2 + ' left)');
+ok(await p.isVisible('#undo'), 'an Undo bar is shown');
+await p.click('#undoBtn'); await p.waitForTimeout(800);
+const n3 = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('geocam', 2); r.onsuccess = () => { const q = r.result.transaction('p').objectStore('p').count(); q.onsuccess = () => res(q.result); }; }));
+ok(n3 === 2, 'Undo restores the photo (' + n3 + ')');
+ok(await p.evaluate(() => { const b = document.querySelectorAll('.gc-va .gc-bt'); const r = [...b].map(x => x.getBoundingClientRect()); return r.length === 3 && Math.abs(r[0].width - r[1].width) < 2 && Math.abs(r[1].width - r[2].width) < 2 && Math.abs(r[0].top - r[2].top) < 1; }), 'Save, Share and Delete are equal width and level');
 ok(errs.length === 0, 'no page errors ' + errs.join('|'));
 await b.close(); srv.close();
 console.log(failed ? failed + ' FAILED' : 'geo capture checks passed'); process.exit(failed ? 1 : 0);
