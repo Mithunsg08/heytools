@@ -55,5 +55,6 @@ jobs:
         run: |
           node scripts/test-a11y-games.mjs
           node scripts/test-a11y-calculator.mjs
+          node scripts/test-geo-share.mjs
       - name: Offline test (offline tools precached and render with no network)
         run: node scripts/test-offline.mjs

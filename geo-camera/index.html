@@ -893,10 +893,23 @@
   function downloadRec(rec) {
     const a = document.createElement('a'), u = URL.createObjectURL(rec.blob); a.href = u; a.download = rec.name; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 15000);
   }
+  const hostNative = () => { try { const n = window.parent && window.parent !== window ? window.parent.HeyNative : window.HeyNative; return n || null; } catch (e) { return window.HeyNative || null; } };
   async function shareRec(rec) {
-    if (!rec.blob && rec.getBlob) rec.blob = await rec.getBlob();
+    try {
+      if (!rec.blob && rec.getBlob) rec.blob = await rec.getBlob();
+      if (!rec.blob) { toast('Could not open this file to share'); return; }
+    } catch (e) { toast('Could not open this file to share'); return; }
     const type = rec.blob.type || (kindOf(rec) === 'video' ? 'video/webm' : 'image/jpeg'), file = new File([rec.blob], rec.name, {type});
-    try { if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:'Geo Camera'}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    /* 1. the Android app: real share sheet */
+    const N = hostNative();
+    if (N && N.hasShare) {
+      try { await N.shareBlob(rec.blob, rec.name, 'Geo Camera'); return; }
+      catch (e) { const m = String((e && e.message) || e || ''); if (/cancel|dismiss/i.test(m)) return; toast('Could not open the share sheet: ' + (m.slice(0, 80) || 'unknown error')); return; }
+    }
+    /* 2. browsers that can share files */
+    try { if (navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))) { await navigator.share({files:[file], title:'Geo Camera'}); return; } }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+    /* 3. nothing can share: say so and save the file instead */
     downloadRec(rec); toast('Sharing is not available here, so the file was saved instead');
   }
 

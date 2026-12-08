@@ -2,11 +2,13 @@
 (function () {
   var C = window.Capacitor;
   var native = !!(C && C.isNativePlatform && C.isNativePlatform());
-  var P = null, A = null, SR = null, AL = null;
+  var P = null, A = null, SR = null, AL = null, SH = null, FS = null;
   if (native) {
     try { P = C.registerPlugin ? C.registerPlugin('MediaLibrary') : C.Plugins.MediaLibrary; } catch (e) { P = null; }
     try { A = C.registerPlugin ? C.registerPlugin('App') : C.Plugins.App; } catch (e) { A = null; }
     try { AL = C.registerPlugin ? C.registerPlugin('HeyAlarm') : C.Plugins.HeyAlarm; } catch (e) { AL = null; }
+    try { SH = C.registerPlugin ? C.registerPlugin('Share') : C.Plugins.Share; } catch (e) { SH = null; }
+    try { FS = C.registerPlugin ? C.registerPlugin('Filesystem') : C.Plugins.Filesystem; } catch (e) { FS = null; }
     try { SR = C.registerPlugin ? C.registerPlugin('ScreenRecord') : C.Plugins.ScreenRecord; } catch (e) { SR = null; }
   }
   function url(path) {
@@ -81,6 +83,22 @@
     startPlayback: function (title, artist, playing) { if (P && P.startPlayback) P.startPlayback({ title: title || 'HeyTools', artist: artist || 'Now playing', playing: playing !== false }).catch(function () {}); },
     updatePlayback: function (title, artist, playing) { if (P && P.updatePlayback) P.updatePlayback({ title: title || 'HeyTools', artist: artist || 'Now playing', playing: playing !== false }).catch(function () {}); },
     stopPlayback: function () { if (P && P.stopPlayback) P.stopPlayback().catch(function () {}); },
+    /* Share a file through the Android share sheet. blob -> cache file -> Share. Older builds lack the plugins, so check hasShare. */
+    hasShare: native && !!SH && !!FS,
+    shareBlob: function (blob, name, title) {
+      return new Promise(function (resolve, reject) {
+        var r = new FileReader();
+        r.onerror = function () { reject(new Error('Could not read the file')); };
+        r.onload = function () {
+          var data = String(r.result).split(',')[1] || '';
+          var safe = String(name || 'file').replace(/[^\w.\- ]+/g, '_');
+          FS.writeFile({ path: 'share/' + Date.now() + '-' + safe, data: data, directory: 'CACHE', recursive: true })
+            .then(function (w) { return SH.share({ title: title || 'HeyTools', files: [w.uri], dialogTitle: title || 'Share' }); })
+            .then(resolve, reject);
+        };
+        r.readAsDataURL(blob);
+      });
+    },
     /* open a link outside the app (used to download the new APK) */
     openUrl: function (url) {
       try { var B = C.registerPlugin('Browser'); B.open({ url: url }); } catch (e) { window.open(url, '_blank'); }
