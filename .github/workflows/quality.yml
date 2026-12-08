@@ -58,5 +58,6 @@ jobs:
           node scripts/test-geo-share.mjs
           node scripts/test-storage-native.mjs
           node scripts/test-clipboard.mjs
+          node scripts/test-geo-capture.mjs
       - name: Offline test (offline tools precached and render with no network)
         run: node scripts/test-offline.mjs

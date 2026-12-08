@@ -44,6 +44,9 @@
   .gc-grid.on{opacity:1}
   .gc-stamp{position:absolute;pointer-events:none;z-index:2}
   .gc-fx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
+  .gc-qr{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 346px);width:92px;padding:0;border:2px solid #fff;border-radius:16px;overflow:hidden;background:#000;z-index:7;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:gcqr .22s ease-out}
+  .gc-qr[hidden]{display:none}.gc-qr img{display:block;width:100%;height:auto}
+  @keyframes gcqr{from{transform:scale(.6) translateY(20px);opacity:0}to{transform:none;opacity:1}}
   .gc-fx.go{animation:gcfx .22s ease-out}
   @keyframes gcfx{from{opacity:.85}to{opacity:0}}
   .gc-count{position:absolute;left:50%;top:38%;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid var(--y);display:none;place-items:center;font-size:76px;font-weight:700;color:#fff;z-index:5;pointer-events:none;animation:gcpulse 1s ease-in-out infinite}
@@ -201,6 +204,7 @@
     <div class="gc-msg" id="msg" hidden></div>
     <div class="gc-count" id="count" aria-live="assertive"></div>
     <div class="gc-fx" id="fx"></div>
+    <button class="gc-qr hs-keep" id="qr" type="button" aria-label="Photo captured. Open it" hidden><img alt=""></button>
   </div>
 
   <div class="gc-head gc-bg" id="head">
@@ -331,9 +335,11 @@
 
   /* ---------- Settings (remembered on this device) ---------- */
   const defaults = {lang:'en', alpha:72, radius:18, tpl:'classic', map:true, flag:true, addr:true, showCoords:true, showTime:true, tz:true, weather:true, alt:true, compass:true,
-                    coords:'dec', h12:'12', datef:'dmy', units:'metric', caption:'', mark:'', res:'max', quality:92, autosave:true, grid:false, timer:0, priv:'exact', aspect:'full', mirror:true};
+                    coords:'dec', h12:'12', datef:'dmy', units:'metric', caption:'', mark:'', res:'fast', quality:92, autosave:true, grid:false, timer:0, priv:'exact', aspect:'full', mirror:true};
   let st = {...defaults};
   try { Object.assign(st, JSON.parse(localStorage.getItem('geocam') || '{}')); } catch (e) {}
+  /* one-time: the old default 'Full camera size' took 5-10 s per photo, so move everyone to the instant mode (it can be switched back in Settings) */
+  try { if (!localStorage.getItem('geocam.fast1')) { if (st.res === 'max') st.res = 'fast'; localStorage.setItem('geocam.fast1', '1'); localStorage.setItem('geocam', JSON.stringify(st)); } } catch (e) {}
   const save = () => { try { localStorage.setItem('geocam', JSON.stringify(st)); } catch (e) {} };
   const TPLS = {
     classic: ['Classic card', 'Map, place, address, coordinates and time'],
@@ -765,9 +771,9 @@
     return {x, y, w:Math.min(1 - x, frame.w / (vw * s)), h:Math.min(1 - y, frame.h / (vh * s))};
   }
   async function grabFrame() {
-    if (window.ImageCapture && track && track.readyState === 'live') {
+    if (st.res === 'max' && window.ImageCapture && track && track.readyState === 'live') {
       try {
-        const blob = await Promise.race([new ImageCapture(track).takePhoto(), new Promise((_, rej) => setTimeout(rej, 4000))]);
+        const blob = await Promise.race([new ImageCapture(track).takePhoto(), new Promise((_, rej) => setTimeout(rej, 2500))]);
         const bmp = await createImageBitmap(blob, {imageOrientation:'from-image'});
         if (Math.abs(bmp.width / bmp.height - video.videoWidth / video.videoHeight) < .03) return {src:bmp, w:bmp.width, h:bmp.height};
         bmp.close && bmp.close();
@@ -789,17 +795,26 @@
     try {
       shutterFx(); enableCompass();
       const ts = nowMs(), d = buildData(ts), n = cropNorm(), mir = isMirror(), f = await grabFrame();
-      let ow = n.w * f.w, oh = n.h * f.h; const lim = st.res === 'hd' ? 1920 : 4096, k = Math.min(1, lim / Math.max(ow, oh)); ow = Math.round(ow * k); oh = Math.round(oh * k);
+      let ow = n.w * f.w, oh = n.h * f.h; const lim = st.res === 'max' ? 4096 : 1920, k = Math.min(1, lim / Math.max(ow, oh)); ow = Math.round(ow * k); oh = Math.round(oh * k);
       const cv = $('canvas'); cv.width = ow; cv.height = oh; const ctx = cv.getContext('2d');
       ctx.save(); if (mir) { ctx.translate(ow, 0); ctx.scale(-1, 1); } ctx.drawImage(f.src, n.x * f.w, n.y * f.h, n.w * f.w, n.h * f.h, 0, 0, ow, oh); ctx.restore();
       if (f.src.close) f.src.close();
       const sc = stampCanvas(ow, d); ctx.drawImage(sc, 0, oh - sc.height); drawMark(ctx, ow, oh, d.mark);
       const blob = await toBlob(cv, 'image/jpeg', st.quality / 100);
       const rec = {id:Date.now(), kind:'photo', name:stampName(ts, 'photo', 'jpg'), blob, thumb:await thumbOf(cv), ...metaFor(d)};
-      await dbAdd(rec); await loadList(); updatePrev();
-      if (share) await shareRec(rec); else { if (st.autosave) downloadRec(rec); toast('Photo saved'); }
+      /* show it straight away; saving to the private store continues in the background */
+      list.unshift(rec); updatePrev(); quickReview(rec);
+      busy = false; shutter.disabled = !stream;
+      const saving = pendingSave = Promise.all([pendingSave, dbAdd(rec)]).then(() => {}).catch(e => { console.warn('save failed', e); toast('The photo could not be saved'); });
+      if (share) { await saving; await shareRec(rec); } else if (st.autosave) { downloadRec(rec); }
     } catch (e) { console.warn('capture failed', e); toast('The photo could not be taken'); }
     finally { busy = false; shutter.disabled = !stream; }
+  }
+  let qrT = 0, qrUrl = null, pendingSave = Promise.resolve();
+  function quickReview(rec) {
+    const b = $('qr'), img = b.querySelector('img'); if (qrUrl) URL.revokeObjectURL(qrUrl);
+    qrUrl = URL.createObjectURL(rec.thumb || rec.blob); img.src = qrUrl; b.hidden = false; b.onclick = async () => { b.hidden = true; await pendingSave; await loadList(); updatePrev(); if (list.length) openViewer(0); };
+    clearTimeout(qrT); qrT = setTimeout(() => { b.hidden = true; }, 3500); toast('Photo saved');
   }
   async function thumbOf(src) { const w = 256, h = Math.round(256 * src.height / src.width), t = mk(w, h); t.getContext('2d').drawImage(src, 0, 0, w, h); return toBlob(t, 'image/jpeg', .72); }
 
@@ -1074,7 +1089,7 @@
     const box = $('setList'); box.innerHTML = ''; const sec = t => { const s = document.createElement('div'); s.className = 'gc-sec'; s.textContent = t; box.appendChild(s); };
     sec('Capture');
     box.appendChild(segField('timer', 'Self-timer', [[0, 'Off'], [3, '3 s'], [5, '5 s'], [10, '10 s']]));
-    box.appendChild(segField('res', 'Photo size', [['max', 'Full camera size'], ['hd', 'HD (1920 px)']]));
+    box.appendChild(segField('res', 'Photo size', [['fast', 'Instant (live preview)'], ['hd', 'HD 1920 px (instant)'], ['max', 'Full camera size (slower)']]));
     box.appendChild(segField('quality', 'JPEG quality', [[92, 'High'], [80, 'Medium'], [65, 'Low']]));
     box.appendChild(switchRow('autosave', 'Save a copy to this device')); box.appendChild(switchRow('mirror', 'Mirror front camera'));
     sec('Stamp');
