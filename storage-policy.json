@@ -618,6 +618,14 @@
    "why": "Recorder quality and audio settings; no personal content, intentionally unencrypted."
   },
   {
+   "pattern": "geocam.fast1",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "geo-camera",
+   "kind": "web",
+   "why": "One-time flag so the old slow photo-size default is moved to Instant once; no personal content, intentionally unencrypted."
+  },
+  {
    "pattern": "geocam",
    "class": "preferences",
    "encrypted": false,
