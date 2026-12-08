@@ -7,7 +7,7 @@
 ## Why the warning appears (and what is done about it)
 - Chrome and Play Protect flag rare, sideloaded APKs by reputation, not because they found something. Reputation builds as more people download the same signed file.
 - Every build is signed with the same key, so updates install over the old version and the app's identity stays stable.
-- Maintainer steps that reduce flags: scan the release APK on virustotal.com and keep the result linked from the release notes; report a false positive at https://safebrowsing.google.com/safebrowsing/report_error/ and https://support.google.com/googleplay/android-developer/contact/protectappeals; keep the download URL stable; avoid sensitive permissions that are not needed (HeyTools deliberately does not request "all files access").
+- Maintainer steps that reduce flags: scan the release APK on virustotal.com and keep the result linked from the release notes; report a false positive at https://safebrowsing.google.com/safebrowsing/report_error/ and https://support.google.com/googleplay/android-developer/contact/protectappeals; keep the download URL stable; avoid sensitive permissions that are not needed (the only broad one is the optional "all files access" for the Storage Analyzer, which stays off until the person turns it on in Android settings).
 - Anti-Theft Guard uses Android's device-admin screen lock. Some security scanners treat that capability cautiously.
 
 This is not a security certification.
