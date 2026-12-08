@@ -51,5 +51,9 @@ jobs:
         run: |
           sudo apt-get install -y ffmpeg >/dev/null
           node scripts/test-a11y-video.mjs
+      - name: Games and Calculator accessibility tests (canvas text equivalents, spoken results, keyboard focus)
+        run: |
+          node scripts/test-a11y-games.mjs
+          node scripts/test-a11y-calculator.mjs
       - name: Offline test (offline tools precached and render with no network)
         run: node scripts/test-offline.mjs

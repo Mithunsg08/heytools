@@ -243,6 +243,9 @@ const full=['North','North-Northeast','Northeast','East-Northeast','East','East-
 let decl=0,lastEvt=0,rot=0;
 const norm=d=>((d%360)+360)%360;
 
+/* Screen readers: say the direction once the needle has settled for a moment on a new one (the sensor updates many times a second). */
+let spokenDir='',speakT=0;
+function speakHeading(){clearTimeout(speakT);speakT=setTimeout(()=>{const d=full[Math.round(heading/22.5)%16];if(d===spokenDir)return;spokenDir=d;if(window.HeyA11y)HeyA11y.announce('Facing '+d+', '+Math.round(heading)%360+' degrees')},1500)}
 function render(h){
   heading=norm(h);
   const dd=((-heading-rot)%360+540)%360-180;rot+=dd;   // always turn the short way, never spin through north
@@ -251,6 +254,8 @@ function render(h){
   $('card').textContent=pts[Math.round(heading/22.5)%16];
   $('facing').textContent='Facing '+full[Math.round(heading/22.5)%16];
   $('dial').setAttribute('aria-label','Compass heading '+Math.round(heading)+' degrees '+pts[Math.round(heading/22.5)%16]);
+  speakHeading();
+  const sl=$('slider');if(sl)sl.setAttribute('aria-valuetext',Math.round(heading)%360+' degrees, '+full[Math.round(heading/22.5)%16]);
   updateTurn();
 }
 

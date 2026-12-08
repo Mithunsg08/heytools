@@ -53,3 +53,13 @@ html[data-hey-tool="scientific-calculator"] #expr{min-height:44px!important}
 html[data-hey-tool="internet-speed"] .seg button{min-height:44px!important}
 html[data-hey-tool="recorder"] .srow{min-height:44px}
 html[data-hey-tool="recorder"] :is(button.on,#modes button,.modes button,.tabs button){min-height:44px}
+
+/* ---- Large text and zoom: nothing may push the page sideways (WCAG 1.4.4 / 1.4.10) --------------------- */
+html:not([data-hey-a11y="off"]) :is(section,aside,article,main,.panel){min-width:0}
+html:not([data-hey-a11y="off"]) :is(input,select,textarea,button){max-width:100%}
+html:not([data-hey-a11y="off"]) :is(p,li,td,th,code,small,span,b,strong,a,.pill){overflow-wrap:anywhere}
+@media (max-width:640px){
+  html:not([data-hey-a11y="off"]) table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html:not([data-hey-a11y="off"]) :is(nav,header,.menu,.stats,.row,.tools):not(table){flex-wrap:wrap}
+}
+html[data-hey-tool="alarm-clock"] body{overflow-x:clip}

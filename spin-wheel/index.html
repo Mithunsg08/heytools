@@ -111,7 +111,7 @@ button.x{min-height:44px;min-width:44px}
 <div class="wrap" role="main">
 <h1>Spin Wheel</h1>
 <p class="lead">Add your choices, spin, and let the wheel decide.</p>
-<div class="card" style="text-align:center"><div class="wheelw"><div class="ptr"></div><canvas id="cv" width="680" height="680" aria-label="Spinning wheel"></canvas></div>
+<div class="card" style="text-align:center"><div class="wheelw"><div class="ptr"></div><canvas id="cv" width="680" height="680" role="img" aria-label="Spinning wheel. Add at least 2 options."></canvas></div>
 <div class="win" id="win" aria-live="polite">Ready to spin</div><div class="sub" id="sub">Tap spin to pick a winner.</div>
 <div class="row" style="justify-content:center"><button id="spin" type="button" style="min-width:150px;padding:14px 26px;font-size:1.05rem">Spin</button><button id="rm" class="g hide" type="button">Remove winner</button></div></div>
 <div class="card"><h2>Options</h2><label for="ops" style="margin-top:0">One per line (up to 30)</label><textarea id="ops" spellcheck="false"></textarea>
@@ -146,7 +146,8 @@ try{const s=await HeySecure.getJSON(K,null);if(s){$('ops').value=s.ops||'';hist=
 if(!$('ops').value)$('ops').value=PRE['Dinner'];
 const read=()=>{ops=$('ops').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,30)};
 const save=()=>SAVE(K,{ops:$('ops').value,hist:hist.slice(0,30),theme,saved});
-function draw(){const W=cv.width,R=W/2-8,n=Math.max(ops.length,1),seg=Math.PI*2/n;c.clearRect(0,0,W,W);c.save();c.translate(W/2,W/2);c.rotate(rot);
+let lastLbl='';function wheelLabel(){const l=ops.length?'Spinning wheel with '+ops.length+' options: '+ops.map((o,i)=>(i+1)+', '+o).join('; ')+'. Press the Spin button to pick one.':'Spinning wheel. Add at least 2 options.';if(l!==lastLbl){lastLbl=l;cv.setAttribute('aria-label',l)}}
+function draw(){wheelLabel();const W=cv.width,R=W/2-8,n=Math.max(ops.length,1),seg=Math.PI*2/n;c.clearRect(0,0,W,W);c.save();c.translate(W/2,W/2);c.rotate(rot);
  for(let i=0;i<n;i++){const a0=i*seg-Math.PI/2,a1=a0+seg;c.beginPath();c.moveTo(0,0);c.arc(0,0,R,a0,a1);c.closePath();c.fillStyle=ops.length?colAt(theme,i,n):'#ccc';c.fill();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.stroke();
   if(ops.length){c.save();c.rotate(a0+seg/2);c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=4;c.textAlign='right';c.textBaseline='middle';const fs=Math.max(22,Math.min(46,R*0.9*seg*0.5,520/Math.max(n,6)*2));c.font='700 '+fs+'px Geist,system-ui,sans-serif';let t=ops[i];while(c.measureText(t).width>R*0.72&&t.length>3)t=t.slice(0,-2);if(t!==ops[i])t+='…';c.fillText(t,R-26,0);c.restore()}}
  c.beginPath();c.arc(0,0,38,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.restore()}
@@ -154,7 +155,7 @@ function winner(){const n=ops.length,seg=Math.PI*2/n,a=((-rot)%(Math.PI*2)+Math.
 function spin(){read();if(ops.length<2){$('win').textContent='Add at least 2 options';return}if(spinning)return;spinning=true;$('spin').disabled=true;$('rm').classList.add('hide');$('win').textContent='Spinning…';$('sub').textContent='';
  const start=rot,extra=(Math.PI*2)*(5+Math.random()*3)+Math.random()*Math.PI*2,dur=matchMedia('(prefers-reduced-motion:reduce)').matches?900:4600,t0=performance.now();let last=-1;
  (function frame(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3.4);rot=start+extra*e;draw();const w=winner();if(w!==last){last=w;if(p<1&&navigator.vibrate)navigator.vibrate(8)}
-  if(p<1)requestAnimationFrame(frame);else{spinning=false;$('spin').disabled=false;const win=ops[winner()];$('win').textContent=win;$('sub').textContent='The wheel has spoken.';$('rm').classList.remove('hide');hist.unshift({w:win,t:Date.now()});hist=hist.slice(0,30);save();showHist();if(navigator.vibrate)navigator.vibrate([60,40,60])}})(t0)}
+  if(p<1)requestAnimationFrame(frame);else{spinning=false;$('spin').disabled=false;if(!document.activeElement||document.activeElement===document.body)$('spin').focus({preventScroll:true});const win=ops[winner()];$('win').textContent=win;$('sub').textContent='The wheel has spoken.';$('rm').classList.remove('hide');hist.unshift({w:win,t:Date.now()});hist=hist.slice(0,30);save();showHist();if(navigator.vibrate)navigator.vibrate([60,40,60])}})(t0)}
 function showHist(){const L=$('hist');$('hclr').classList.toggle('hide',!hist.length);
  if(!hist.length){L.innerHTML='<li class="hey-empty" style="display:grid"><p class="hey-empty__title">No spins yet</p><p class="hey-empty__text">Your results will appear here, newest first.</p></li>';return}
  L.innerHTML=hist.slice(0,12).map((h,i)=>'<li><b style="flex:1;min-width:0;overflow-wrap:anywhere">'+esc(h.w)+'</b><span class="hist-t">'+(h.t?new Date(h.t).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'#'+(hist.length-i))+'</span></li>').join('')}

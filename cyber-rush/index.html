@@ -264,6 +264,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 14px;colo
   .hstats .chip:nth-child(2){display:none}
   #stage{height:clamp(520px,calc(100vh - 100px),900px)}
 }
+.srlive{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <script src="../install-prompt.js" defer></script>
@@ -292,7 +293,8 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 14px;colo
 
 <main>
   <div id="stage" role="application" aria-label="Cyber Rush game">
-    <div id="gl"></div>
+    <div id="gl" role="img" aria-label="3D game view. The game is played with the keyboard or the on-screen Jump, Slide and Boost buttons. Everything that happens is announced as text."></div>
+    <div id="srlive" class="srlive" role="status" aria-live="polite" aria-atomic="true"></div>
     <div id="fallback"><div><h2 class="orb">WEBGL NOT AVAILABLE</h2><p>Cyber Rush needs WebGL and an internet connection to load the 3D engine. Please use a current version of Chrome, Edge, Firefox or Safari and reload.</p></div></div>
     <div id="vig"></div>
     <div id="pops" aria-hidden="true"></div>
@@ -1017,7 +1019,26 @@ const suddenGap = L => Math.max(1.7,5.4-L*.36);
 function setOverlays(list){
   ['menu','hud','pause','crash','clear','garage'].forEach(n=>$('ov-'+n).classList.toggle('on',list.includes(n)));
   $('touch').classList.toggle('on',list.includes('hud')&&!list.includes('pause'));
-  if(document.activeElement&&document.activeElement.blur&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();
+  const wasBtn=document.activeElement&&document.activeElement.tagName==='BUTTON';
+  const prim={pause:'b-resume',crash:'b-retry',clear:'b-next'}, key=['pause','crash','clear'].find(n=>list.includes(n));
+  const prev=lastOv; lastOv=key||list[list.length-1];
+  /* keyboard users: put focus on the main button of the new screen instead of dropping it */
+  if(key){ const id=prim[key], st=G.state; setTimeout(()=>{ if(G.state===st){ const b=$(id); if(b)b.focus({preventScroll:true}); } }, key==='pause'?0:700); }
+  else if(list.includes('menu')){ if(wasBtn){ const b=$('b-start'); if(b)b.focus({preventScroll:true}); } }
+  else if(wasBtn&&document.activeElement.blur)document.activeElement.blur();
+  srSay(prev,lastOv);
+}
+let lastOv='', srPct=0;
+function srSay(prev,now){
+  const el=$('srlive'); if(!el||prev===now)return; let t='';
+  if(now==='menu')t='Main menu. Level '+G.sel+'. Press Start run.';
+  else if(now==='hud')t=(prev==='pause'?'Resumed.':'Run started. Level '+G.level+'. Goal '+fmt(G.goal)+' metres. A and D or arrow keys change lane, W or up jumps, S or down slides, Space boosts, P pauses.');
+  else if(now==='pause')t='Paused. Press Resume, or P.';
+  else if(now==='crash')t='Crashed. '+fmt(G.run.dist)+' of '+fmt(G.goal)+' metres, '+G.run.coins+' coins. Retry level or go to menu.';
+  else if(now==='clear')t='Level '+G.level+' cleared. '+G.run.coins+' coins. Press Next level.';
+  else if(now==='garage')t='Garage. Left and right arrows change ship, Escape closes.';
+  if(prev==='hud'||now==='hud')srPct=0;
+  if(t){el.textContent='';setTimeout(()=>{el.textContent=t},50)}
 }
 function startRun(){
   AU.init(); AU.apply(); MU.start();
@@ -1173,7 +1194,7 @@ function setTxt(id,v){ if(hc[id]!==v){ hc[id]=v; $(id).textContent=v; } }
 function hudUpdate(force){
   setTxt('hd-dist',fmt(G.dist)+' m'); setTxt('hd-cred','+'+fmt(G.run.credits));
   setTxt('combo',G.combo>1?'COMBO ×'+G.combo:'×1');
-  const pct=Math.min(100,Math.floor(G.dist/G.goal*100)); setTxt('hd-pct',pct+'%'); setTxt('hd-lv','LEVEL '+G.level);
+  const pct=Math.min(100,Math.floor(G.dist/G.goal*100)); setTxt('hd-pct',pct+'%'); if(pct>=srPct+25&&pct<100){srPct=pct-pct%25;const el=$('srlive');if(el){el.textContent='';el.textContent=srPct+' percent of the level, '+fmt(G.dist)+' metres'}} setTxt('hd-lv','LEVEL '+G.level);
   $('hd-bar').style.width=pct+'%';
   const e=Math.round(G.energy/G.energyMax*100); $('en-bar').style.width=e+'%'; setTxt('en-txt',G.lock?'RECHARGING':Math.round(G.energy)+''); $('en-box').classList.toggle('low',G.lock||e<25);
   const f=[]; if(G.shield>0)f.push(`<span class="fxc s">🛡 ×${G.shield}</span>`); if(G.magnet>0)f.push(`<span class="fxc m">🧲 ${Math.ceil(G.magnet)}s</span>`); if(G.warp>0)f.push(`<span class="fxc w">⏳ ${Math.ceil(G.warp)}s</span>`);

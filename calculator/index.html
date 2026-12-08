@@ -227,7 +227,7 @@ footer{padding:30px 0 48px;text-align:center;color:var(--muted);font-size:.88rem
 
   
     <!-- CALCULATOR -->
-    <article class="panel" id="p-calc" role="tabpanel" hidden>
+    <div class="panel" id="p-calc" role="tabpanel" hidden>
       <h2>Online Scientific Calculator</h2>
       <p class="lead">Type with your keyboard or tap the keys. Brackets, powers, percentages, roots, logs and trigonometry.</p>
       <div class="cols">
@@ -235,7 +235,7 @@ footer{padding:30px 0 48px;text-align:center;color:var(--muted);font-size:.88rem
           <div class="disp">
             <label class="sr" for="c-in">Expression</label>
             <input id="c-in" inputmode="none" autocomplete="off" spellcheck="false" placeholder="0" aria-label="Expression">
-            <div class="out" id="c-out" aria-live="polite"></div>
+            <div class="out" id="c-out"></div><div class="sr" id="c-sr" role="status" aria-live="polite" aria-atomic="true"></div>
           </div>
           <div style="height:14px"></div>
           <div class="keys fn">
@@ -255,10 +255,10 @@ footer{padding:30px 0 48px;text-align:center;color:var(--muted);font-size:.88rem
           <p class="note">Tip: type 50% for 0.5, or 200+10% to add ten percent.</p>
         </div>
       </div>
-    </article>
+    </div>
 
     <!-- TIP -->
-    <article class="panel" id="p-tip" role="tabpanel" hidden>
+    <div class="panel" id="p-tip" role="tabpanel" hidden>
       <h2>Tip Calculator &amp; Bill Splitter</h2>
       <p class="lead">Enter the bill, choose a tip, split it between friends.</p>
       <div class="cols">
@@ -274,10 +274,10 @@ footer{padding:30px 0 48px;text-align:center;color:var(--muted);font-size:.88rem
           <div class="kv"><div><span>Tip total</span><span id="t-tip">–</span></div><div><span>Bill + tip</span><span id="t-total">–</span></div><div><span>Tip per person</span><span id="t-tpp">–</span></div></div>
         </div>
       </div>
-    </article>
+    </div>
 
     <!-- FUEL -->
-    <article class="panel" id="p-fuel" role="tabpanel" hidden>
+    <div class="panel" id="p-fuel" role="tabpanel" hidden>
       <h2>Fuel Cost &amp; Trip Cost Calculator</h2>
       <p class="lead">Plan a drive: see how much fuel you need and what it costs, per person too.</p>
       <div class="cols">
@@ -304,10 +304,10 @@ footer{padding:30px 0 48px;text-align:center;color:var(--muted);font-size:.88rem
           <div class="kv"><div><span>Fuel needed</span><span id="f-fuel">–</span></div><div><span>Total distance</span><span id="f-td">–</span></div><div><span>Cost per km</span><span id="f-ckm">–</span></div><div><span>Cost per person</span><span id="f-pp">–</span></div></div>
         </div>
       </div>
-    </article>
+    </div>
 
     <!-- PERCENT -->
-    <article class="panel" id="p-pct" role="tabpanel" hidden>
+    <div class="panel" id="p-pct" role="tabpanel" hidden>
       <h2>Percentage Calculator</h2>
       <p class="lead">Three common percentage questions, answered instantly.</p>
       <div class="stack">
@@ -321,10 +321,10 @@ footer{padding:30px 0 48px;text-align:center;color:var(--muted);font-size:.88rem
           <div class="row2" style="margin:14px 0"><label class="f">From (X)<input id="p3x" type="number" step="any" value="80"></label><label class="f">To (Y)<input id="p3y" type="number" step="any" value="100"></label></div>
           <div class="big" id="p3r" style="margin:0">–</div></div>
       </div>
-    </article>
+    </div>
 
     <!-- DISCOUNT -->
-    <article class="panel" id="p-disc" role="tabpanel" hidden>
+    <div class="panel" id="p-disc" role="tabpanel" hidden>
       <h2>Discount &amp; Sale Price Calculator</h2>
       <p class="lead">See the real price after one or two discounts and tax.</p>
       <div class="cols">
@@ -342,10 +342,10 @@ footer{padding:30px 0 48px;text-align:center;color:var(--muted);font-size:.88rem
           <div class="kv"><div><span>You save</span><span id="d-save">–</span></div><div><span>Effective discount</span><span id="d-eff">–</span></div><div><span>Tax</span><span id="d-taxv">–</span></div></div>
         </div>
       </div>
-    </article>
+    </div>
 
     <!-- EMI -->
-    <article class="panel" id="p-emi" role="tabpanel" hidden>
+    <div class="panel" id="p-emi" role="tabpanel" hidden>
       <h2>EMI &amp; Loan Calculator</h2>
       <p class="lead">Monthly instalment, total interest and total payment for any loan.</p>
       <div class="cols">
@@ -364,10 +364,10 @@ footer{padding:30px 0 48px;text-align:center;color:var(--muted);font-size:.88rem
           <div class="kv"><div><span>Total interest</span><span id="e-int">–</span></div><div><span>Total payment</span><span id="e-tot">–</span></div></div>
         </div>
       </div>
-    </article>
+    </div>
 
     <!-- GST -->
-    <article class="panel" id="p-gst" role="tabpanel" hidden>
+    <div class="panel" id="p-gst" role="tabpanel" hidden>
       <h2>GST / VAT Calculator</h2>
       <p class="lead">Add tax to a price or pull it back out of a tax-inclusive total.</p>
       <div class="cols">
@@ -384,10 +384,10 @@ footer{padding:30px 0 48px;text-align:center;color:var(--muted);font-size:.88rem
           <div class="kv"><div><span>Net amount</span><span id="g-net">–</span></div><div><span>Tax</span><span id="g-tax">–</span></div><div><span>CGST (half)</span><span id="g-c">–</span></div><div><span>SGST (half)</span><span id="g-s">–</span></div></div>
         </div>
       </div>
-    </article>
+    </div>
 
     <!-- BMI -->
-    <article class="panel" id="p-bmi" role="tabpanel" hidden>
+    <div class="panel" id="p-bmi" role="tabpanel" hidden>
       <h2>BMI Calculator</h2>
       <p class="lead">A quick body mass index check. A guide only, not medical advice.</p>
       <div class="cols">
@@ -403,10 +403,10 @@ footer{padding:30px 0 48px;text-align:center;color:var(--muted);font-size:.88rem
           <p class="note">Underweight below 18.5, healthy 18.5 to 24.9, overweight 25 to 29.9, obese 30 and above.</p>
         </div>
       </div>
-    </article>
+    </div>
 
     <!-- AGE -->
-    <article class="panel" id="p-age" role="tabpanel" hidden>
+    <div class="panel" id="p-age" role="tabpanel" hidden>
       <h2>Age Calculator</h2>
       <p class="lead">Exact age in years, months and days, plus your next birthday.</p>
       <div class="cols">
@@ -419,7 +419,7 @@ footer{padding:30px 0 48px;text-align:center;color:var(--muted);font-size:.88rem
           <div class="kv"><div><span>Total days</span><span id="a-d">–</span></div><div><span>Total weeks</span><span id="a-w">–</span></div><div><span>Next birthday in</span><span id="a-n">–</span></div></div>
         </div>
       </div>
-    </article>
+    </div>
   </main>
 
   <section class="seo" aria-labelledby="all-tools">
@@ -533,21 +533,29 @@ function calcEval(src){
   }
   var r=expr();if(i<s.length||!isFinite(r))throw 0;return Number(r.toPrecision(12));
 }
-var cin=id("c-in"),cout=id("c-out");
+var cin=id("c-in"),cout=id("c-out"),csr=id("c-sr");
+/* Screen readers: say what a key does, and speak the current expression and result after each key. */
+var KEYN={"÷":"divide","×":"times","−":"minus","+":"plus","(":"open bracket",")":"close bracket",".":"decimal point","√(":"square root","π":"pi","e":"Euler's number","^":"xʸ, x to the power of y","sin(":"sin, sine","cos(":"cos, cosine","tan(":"tan, tangent","log(":"log, base 10","ln(":"ln, natural log"};
+document.querySelectorAll("#p-calc .key").forEach(function(b){var k=b.getAttribute("data-k"),a=b.getAttribute("data-a");
+  if(a==="ac")b.setAttribute("aria-label","AC, all clear");else if(k&&KEYN[k])b.setAttribute("aria-label",KEYN[k])});
+function say(t){csr.textContent="";setTimeout(function(){csr.textContent=t},40)}
+function spoken(t){return t.replace(/−/g," minus ").replace(/×/g," times ").replace(/÷/g," divided by ").replace(/\+/g," plus ").replace(/\^/g," to the power of ").replace(/√\(/g," square root of (").replace(/π/g," pi ").replace(/\s+/g," ").trim()}
+function sayInput(){var t=cin.value.trim();if(!t){say("Cleared. Expression is empty.");return}var m;try{m="equals "+num(calcEval(t),10)}catch(e){m=""}say("Expression "+spoken(t)+(m?", "+m:""))}
+function setDeg(){var b=id("deg");b.removeAttribute("aria-pressed");b.setAttribute("aria-label",deg?"DEG, angle mode degrees. Switch to radians":"RAD, angle mode radians. Switch to degrees")};setDeg()
 function preview(){var t=cin.value.trim();if(!t){cout.textContent="";return}try{cout.textContent="= "+num(calcEval(t),10)}catch(e){cout.textContent=""}}
-function commit(){var t=cin.value.trim();if(!t)return;try{var r=calcEval(t);hist.unshift([t,r]);hist=hist.slice(0,30);saveHist();cin.value=String(r);cout.textContent="";renderHist()}catch(e){cout.textContent="Check your expression"}}
+function commit(){var t=cin.value.trim();if(!t)return;try{var r=calcEval(t);hist.unshift([t,r]);hist=hist.slice(0,30);saveHist();cin.value=String(r);cout.textContent="";renderHist();say("Result "+num(r,10)+". "+spoken(t)+" equals "+num(r,10))}catch(e){cout.textContent="Check your expression";say("Check your expression")}}
 function renderHist(){var h=id("hist");h.innerHTML="";if(!hist.length){h.innerHTML="<span>Your calculations appear here.</span>";return}
   hist.slice(0,12).forEach(function(x){var row=document.createElement("div");row.className="hr";var b=document.createElement("button");b.className="he";b.type="button";b.setAttribute("aria-label","Reuse result "+num(x[1],10)+" of "+x[0]);var a=document.createElement("span");a.textContent=x[0];var c=document.createElement("b");c.className="hv";c.textContent="= "+num(x[1],10);b.appendChild(a);b.appendChild(c);b.onclick=function(){cin.value=String(x[1]);preview();cin.focus()};row.appendChild(b);h.appendChild(row)});
   var n=document.createElement("div");n.className="hint";n.textContent="Tap a line to reuse its result.";h.appendChild(n);
   var cl=document.createElement("button");cl.className="hx";cl.type="button";cl.textContent="Clear history";cl.onclick=function(){hist=[];saveHist();renderHist()};h.appendChild(cl)}
 $("#p-calc").addEventListener("click",function(e){
   var b=e.target.closest(".key");if(!b)return;
-  if(b.id==="deg"){deg=!deg;b.textContent=deg?"DEG":"RAD";b.setAttribute("aria-pressed",deg);preview();return}
+  if(b.id==="deg"){deg=!deg;b.textContent=deg?"DEG":"RAD";setDeg();preview();say("Angle mode "+(deg?"degrees":"radians"));return}
   var a=b.getAttribute("data-a"),k=b.getAttribute("data-k");
-  if(a==="ac"){cin.value="";cout.textContent=""}
-  else if(a==="del"){cin.value=cin.value.slice(0,-1);preview()}
+  if(a==="ac"){cin.value="";cout.textContent="";sayInput()}
+  else if(a==="del"){cin.value=cin.value.slice(0,-1);preview();sayInput()}
   else if(a==="eq"){commit()}
-  else if(k){cin.value+=k;preview()}
+  else if(k){cin.value+=k;preview();sayInput()}
 });
 cin.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();commit()}});
 cin.addEventListener("input",preview);
