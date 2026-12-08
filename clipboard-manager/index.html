@@ -106,7 +106,12 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
 <main>
 <section class="card" aria-label="Save to history">
   <button class="big" id="paste" type="button"><span aria-hidden="true">📋</span> Paste &amp; save</button>
-  <p class="hint">Copy something anywhere, come back here and tap. Your phone only lets this tool read the clipboard when you tap.</p>
+  <div class="pending" id="access" hidden role="region" aria-label="Clipboard access">
+    <p><b>Allow clipboard access?</b> With <b>Allow all access</b>, everything you copy is added here automatically and the last 50 are shown. With <b>Only paste manually</b>, nothing is read until you tap Paste &amp; save. Everything stays on this device. Your phone only lets this tool read the clipboard while it is open on screen, so copies are picked up when you open or return to it.</p>
+    <div class="row"><button class="btn dark" id="allowAll" type="button">Allow all access</button><button class="btn" id="manualOnly" type="button">Only paste manually</button></div>
+  </div>
+  <div class="note" id="autobar" hidden><span id="autostat" role="status"></span> <button class="btn" id="autoOff" type="button">Turn off</button></div>
+  <p class="hint" id="pasteHint"></p>
   <details class="add" id="addbox">
     <summary>Add text yourself</summary>
     <label class="sr" for="manual">Text to save</label>
@@ -137,13 +142,14 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
     <select id="expiry"><option value="0">Never (Off)</option><option value="1h">1 hour</option><option value="24h">24 hours</option><option value="7d">7 days</option><option value="30d">30 days</option></select>
   </label>
   <label for="nosens"><span>Don't save sensitive items<br><span class="note">Passwords, codes, card numbers, keys</span></span><input type="checkbox" id="nosens"></label>
+  <div class="row"><button class="btn" id="modeBtn" type="button">Allow all access</button><span class="note">Automatic capture of everything you copy.</span></div>
   <div class="row"><button class="btn danger" id="clear" type="button">Clear all</button><span class="note">Pinned items are removed too.</span></div>
 </section>
 
 <section class="card note" aria-label="Limits">
   <h2>What this can't do</h2>
   <ul>
-    <li>It can't watch your clipboard in the background. Android 10+ and browsers block that, so items are only added when you tap Paste &amp; save or Save.</li>
+    <li>It can't watch your clipboard in the background. Android 10+ and browsers block that. With Allow all access, copies are picked up while this tool is open on screen. If you copy several things before coming back, only the latest one is captured. In manual mode, items are only added when you tap Paste &amp; save or Save.</li>
     <li>Sensitive detection is a best guess. It can miss things or flag harmless text.</li>
     <li>Items are kept on this device only. There is no sync, and clearing app or browser data erases them.</li>
   </ul>
@@ -157,15 +163,16 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
 <script>
 (async function () {
   'use strict';
-  var KEY = 'heytools.clipboard.v1', MAX = 200, SENS_MS = 300000;
+  var KEY = 'heytools.clipboard.v1', MAX = 50, SENS_MS = 300000;
   var TTL = { '1h': 36e5, '24h': 864e5, '7d': 6048e5, '30d': 2592e6 };
   var storageOk = true, lockedErr = false, saved = null;
   try { saved = await HeySecure.getJSON(KEY, null); } catch (e) { lockedErr = true; storageOk = false; }
-  var state = { items: [], expiry: '24h', noSens: true };
+  var state = { items: [], expiry: '24h', noSens: true, mode: 'ask' };
   if (saved && Array.isArray(saved.items)) {
     state.items = saved.items.filter(function (i) { return i && typeof i.text === 'string' && typeof i.ts === 'number'; });
     if (saved.expiry === '0' || TTL[saved.expiry]) state.expiry = saved.expiry;
     if (typeof saved.noSens === 'boolean') state.noSens = saved.noSens;
+    if (saved.mode === 'auto' || saved.mode === 'manual') state.mode = saved.mode;
   }
   var $ = function (id) { return document.getElementById(id); };
   var revealed = {}, expanded = {}, pending = null, q = '', clearArm = 0;
@@ -215,16 +222,16 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
 
   /* ---------- actions ---------- */
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-  function addItem(text, sens) {
+  function addItem(text, sens, quiet) {
     var ex = state.items.filter(function (i) { return i.text === text; })[0];
-    if (ex) { ex.ts = Date.now(); ex.sens = ex.sens || sens; toast('Already saved. Moved to the top.'); return true; }
-    if (state.items.length >= MAX) {
+    if (ex) { ex.ts = Date.now(); ex.sens = ex.sens || sens; if (!quiet) toast('Already saved. Moved to the top.'); return true; }
+    while (state.items.length >= MAX) {
       var old = state.items.filter(function (i) { return !i.pinned; }).sort(function (a, b) { return a.ts - b.ts; })[0];
-      if (!old) { toast('History is full of pinned items. Unpin or delete one first.'); return false; }
+      if (!old) { if (!quiet) toast('History is full of pinned items. Unpin or delete one first.'); return false; }
       state.items.splice(state.items.indexOf(old), 1);
     }
     state.items.push({ id: uid(), text: text, ts: Date.now(), pinned: false, sens: sens });
-    toast(sens ? 'Saved as sensitive. Removed after 5 minutes.' : 'Saved.');
+    if (!quiet) toast(sens ? 'Saved as sensitive. Removed after 5 minutes.' : 'Saved.');
     return true;
   }
   function submit(text) {
@@ -250,13 +257,62 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
     });
   }
 
+  /* Reads the clipboard: the Android app's native reader first (the WebView blocks the web one), then the browser's. */
+  function hostNative() { try { var n = window.parent && window.parent !== window ? window.parent.HeyNative : window.HeyNative; return n || window.HeyNative || null; } catch (e) { return window.HeyNative || null; } }
+  function readClip() {
+    var N = hostNative();
+    if (N && N.hasClipboard) return N.clipboardRead();
+    if (navigator.clipboard && navigator.clipboard.readText) return navigator.clipboard.readText();
+    return Promise.reject(new Error('unsupported'));
+  }
   $('paste').addEventListener('click', function () {
-    if (!navigator.clipboard || !navigator.clipboard.readText) return fallback('This browser cannot read the clipboard directly.');
-    navigator.clipboard.readText().then(function (t) {
+    readClip().then(function (t) {
       if (!t || !t.trim()) return toast('Your clipboard is empty. Copy some text first.');
       submit(t);
-    }, function () { fallback('Clipboard access was blocked.'); });
+    }, function (e) { fallback(e && e.message === 'unsupported' ? 'This browser cannot read the clipboard directly.' : 'Clipboard access was blocked.'); });
   });
+
+  /* ---------- access choice and automatic capture ---------- */
+  var lastSeen = null, fails = 0, busy = false, skipped = 0;
+  function applyMode() {
+    var m = state.mode;
+    $('access').hidden = m !== 'ask';
+    $('autobar').hidden = m !== 'auto';
+    $('modeBtn').textContent = m === 'auto' ? 'Switch to manual only' : 'Allow all access';
+    $('paste').querySelector('span').nextSibling.textContent = m === 'auto' ? ' Paste now' : ' Paste & save';
+    $('pasteHint').textContent = m === 'auto'
+      ? 'Auto-capture is on. Whatever you copy is added when you open or return to this tool. The last ' + MAX + ' are kept.'
+      : 'Copy something anywhere, come back here and tap. Only what you tap to paste is saved.';
+    $('autostat').textContent = fails >= 3 ? 'Waiting for clipboard access. Allow it in your browser or phone settings.' : 'Auto-capture is on. Showing the last ' + MAX + ' copies.';
+    document.body.dataset.mode = m;
+  }
+  function setMode(m) { state.mode = m; persist(); applyMode(); if (m === 'auto') { lastSeen = null; fails = 0; capture(true); } }
+  function capture(first) {
+    if (state.mode !== 'auto' || busy || (!first && (document.hidden || !document.hasFocus()))) return;
+    busy = true;
+    readClip().then(function (t) {
+      busy = false; fails = 0;
+      if (first) applyMode();
+      if (!t || !t.trim() || t === lastSeen) return;
+      lastSeen = t;
+      var why = sensitiveWhy(t);
+      if (why && state.noSens) { skipped++; toast('Skipped a sensitive item (' + why + ').'); return; }
+      if (addItem(t, !!why, true)) { persist(); render(); }
+    }, function (e) {
+      busy = false; fails++;
+      if (first || fails === 3) {
+        if (e && e.message === 'unsupported') { state.mode = 'manual'; persist(); applyMode(); toast('This browser cannot read the clipboard, so automatic capture is off. You can still paste manually.', 5000); }
+        else { applyMode(); toast('Clipboard access was blocked. Allow it, or paste manually.', 5000); }
+      }
+    });
+  }
+  $('allowAll').addEventListener('click', function () { setMode('auto'); });
+  $('manualOnly').addEventListener('click', function () { setMode('manual'); toast('Manual only. Nothing is read until you tap Paste & save.'); });
+  $('modeBtn').addEventListener('click', function () { setMode(state.mode === 'auto' ? 'manual' : 'auto'); });
+  $('autoOff').addEventListener('click', function () { setMode('manual'); });
+  setInterval(function () { capture(false); }, 1500);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) capture(false); });
+  window.addEventListener('focus', function () { capture(false); });
   function fallback(msg) {
     $('addbox').open = true;
     toast(msg + ' Paste into the box and tap Save.', 5000);
@@ -351,7 +407,7 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
 
   $('expiry').value = state.expiry; $('nosens').checked = state.noSens;
-  prune(); render(); if (storageOk) persist();
+  prune(); render(); applyMode(); if (state.mode === 'auto') capture(true); if (storageOk) persist();
   if (lockedErr) toast('Your clipboard history could not be unlocked. Changes will not be saved. Please restart the app.', 6000);
 })();
 </script>
