@@ -19,7 +19,7 @@ HeyTools is a free Android app, installable web app and website that replaces a 
 - **Media that keeps playing.** Music and video keep playing when you leave the tool or lock the screen, with media controls in the Android notification.
 - **Alarms and reminders** with a master switch, quiet hours, a test notification and an *alarm reliability* check (notification permission, exact alarms, battery limits).
 - **Recording.** Voice, video and screen recording, saved on your device.
-- **Clipboard Manager.** Choose *Allow all access* to keep your last 50 copies automatically, or *Only paste manually* to decide each time.
+- **Clipboard Manager.** Choose *Allow all access* to keep your last 1000 copies automatically while the tool is open, add copies from a notification button even when the app is closed, merge several copies into one, or choose *Only paste manually*.
 - **Storage Analyzer.** Finds big, old and duplicate files. In the Android app you can turn on optional full access in Android settings to scan the whole phone.
 - **Long jobs keep going.** Compressing, converting and background removal continue if you switch apps.
 - **Search, pinned tools, categories and recent tools** on the home screen.
@@ -54,7 +54,7 @@ HeyTools is a free Android app, installable web app and website that replaces a 
 | 🔐 [Password Generator](https://mithunsg08.github.io/heytools/password-generator/) | Utilities | Works offline | Strong passwords, passphrases and PINs. |
 | 📷 [QR & Barcode Scanner](https://mithunsg08.github.io/heytools/qr-scanner/) | Utilities | Works offline | Scan codes with your camera. Nothing is uploaded. |
 | 📄 [Document Scanner](https://mithunsg08.github.io/heytools/document-scanner/) | Image & PDF | Works offline | Scan pages with your camera, straighten them and save a PDF. |
-| 📋 [Clipboard Manager](https://mithunsg08.github.io/heytools/clipboard-manager/) | Utilities | Works offline | A private clipboard history. Auto-save your last 50 copies, or paste only what you choose. |
+| 📋 [Clipboard Manager](https://mithunsg08.github.io/heytools/clipboard-manager/) | Utilities | Works offline | A private clipboard history. Keep your last 1000 copies, merge several into one, or paste only what you choose. |
 | 🗂️ [Storage Analyzer](https://mithunsg08.github.io/heytools/storage-analyzer/) | Utilities | Works offline | Find big, old and duplicate files in a folder you pick, or scan the whole phone with optional full access. |
 | 🔍 [Privacy Dashboard](https://mithunsg08.github.io/heytools/privacy-dashboard/) | Utilities | Works offline | See permissions, where each tool sends data, and what is stored. |
 | 🧭 [Compass](https://mithunsg08.github.io/heytools/compass/) | Utilities | Works offline | Heading, cardinal points and bearing to a place. |

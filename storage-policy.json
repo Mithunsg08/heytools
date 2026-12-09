@@ -270,6 +270,15 @@
    "exception": "Same as heytools_native_alarms: direct-boot alarm schedule, intentionally unencrypted."
   },
   {
+   "pattern": "sharedprefs:heytools_clipq",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "clipboard-manager",
+   "kind": "sharedprefs",
+   "why": "Temporary queue of text saved with the optional notification button while the app was closed.",
+   "exception": "Not encrypted while waiting (the app cannot unlock the encrypted history in the background). It is app-private, excluded from backup, and emptied into the encrypted history the next time the Clipboard Manager opens."
+  },
+  {
    "pattern": "sharedprefs:heytools_alarm_log",
    "class": "personal",
    "encrypted": false,

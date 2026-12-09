@@ -136,6 +136,7 @@ public class MainActivity extends BridgeActivity {
   public void onCreate(Bundle savedInstanceState) {
     registerPlugin(MediaLibraryPlugin.class);
     registerPlugin(StorageAccessPlugin.class);
+    registerPlugin(ClipboardQueuePlugin.class);
     registerPlugin(SecureStoragePlugin.class);
     registerPlugin(HeyAlarmPlugin.class);
     registerPlugin(ChargeGuardPlugin.class);

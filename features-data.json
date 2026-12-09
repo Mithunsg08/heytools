@@ -258,9 +258,9 @@
  ],
  "clipboard-manager": [
   "First time, you choose: Allow all access (everything you copy is saved automatically) or Only paste manually",
-  "Shows your last 50 copies, newest first. Search, pin, copy back or delete any of them",
-  "Honest limit: Android and browsers only let a tool read the clipboard while it is open on screen, so copies are picked up when you open or return to it",
-  "Passwords, one-time codes, card numbers and keys are skipped or masked by default. Auto-expiry from 1 hour to 30 days"
+  "Keeps your last 1000 copies, newest first. Search, pin, copy back or delete any of them",
+  "Select several copies and merge them into one, in the order you tap, with a blank line between each. The merged copy is pinned so you can reuse it later",
+  "In the Android app, an optional notification button saves what you just copied even while the app is closed. Honest limit: Android only lets an app read the clipboard while it is on screen, so without that button copies are picked up when you open the tool"
  ],
  "storage-analyzer": [
   "Pick a folder (browsers) or, in the Android app, turn on optional All files access and scan the whole phone or a common folder like Downloads or DCIM",

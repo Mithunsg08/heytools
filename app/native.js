@@ -2,7 +2,7 @@
 (function () {
   var C = window.Capacitor;
   var native = !!(C && C.isNativePlatform && C.isNativePlatform());
-  var P = null, A = null, SR = null, AL = null, SH = null, FS = null, SA = null, CB = null;
+  var P = null, A = null, SR = null, AL = null, SH = null, FS = null, SA = null, CB = null, CQ = null;
   if (native) {
     try { P = C.registerPlugin ? C.registerPlugin('MediaLibrary') : C.Plugins.MediaLibrary; } catch (e) { P = null; }
     try { A = C.registerPlugin ? C.registerPlugin('App') : C.Plugins.App; } catch (e) { A = null; }
@@ -11,6 +11,7 @@
     try { FS = C.registerPlugin ? C.registerPlugin('Filesystem') : C.Plugins.Filesystem; } catch (e) { FS = null; }
     try { SA = C.registerPlugin ? C.registerPlugin('StorageAccess') : C.Plugins.StorageAccess; } catch (e) { SA = null; }
     try { CB = C.registerPlugin ? C.registerPlugin('Clipboard') : C.Plugins.Clipboard; } catch (e) { CB = null; }
+    try { CQ = C.registerPlugin ? C.registerPlugin('ClipQueue') : C.Plugins.ClipQueue; } catch (e) { CQ = null; }
     try { SR = C.registerPlugin ? C.registerPlugin('ScreenRecord') : C.Plugins.ScreenRecord; } catch (e) { SR = null; }
   }
   function url(path) {
@@ -119,6 +120,11 @@
     /* Read the clipboard through Android (the WebView blocks navigator.clipboard.readText). Works only while the app is in front. */
     hasClipboard: native && !!CB && !!CB.read,
     clipboardRead: function () { return CB.read().then(function (r) { return r && r.type && r.type.indexOf('text') !== 0 ? '' : String((r && r.value) || ''); }); },
+    /* Clipboard quick-save: a notification button that saves what was just copied, even while the app is closed. */
+    hasClipQueue: native && !!CQ && !!CQ.drain,
+    clipQueueEnable: function (on) { return CQ.enable({ on: !!on }); },
+    clipQueueStatus: function () { return CQ.status(); },
+    clipQueueDrain: function () { return CQ.drain().then(function (r) { return (r && r.items) || []; }); },
     /* open a link outside the app (used to download the new APK) */
     openUrl: function (url) {
       try { var B = C.registerPlugin('Browser'); B.open({ url: url }); } catch (e) { window.open(url, '_blank'); }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clipboard Manager – Private Clipboard History, Free</title>
-<meta name="description" content="Free private clipboard history. Allow all access to keep your last 50 copies automatically, or paste only what you choose. Search, pin and copy back. Passwords, OTPs and card numbers are masked and not saved by default. Works offline in your browser.">
+<meta name="description" content="Free private clipboard history. Allow all access to keep your last 1000 copies automatically, or paste only what you choose. Search, pin and copy back. Passwords, OTPs and card numbers are masked and not saved by default. Works offline in your browser.">
 <meta name="keywords" content="clipboard manager, clipboard history, private clipboard, copy paste history, android clipboard, save copied text">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
@@ -13,14 +13,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HeyTools">
 <meta property="og:title" content="Clipboard Manager – Private Clipboard History, Free">
-<meta property="og:description" content="Free private clipboard history. Allow all access to keep your last 50 copies automatically, or paste only what you choose. Search, pin and copy back. Passwords, OTPs and card numbers are masked and not saved by default. Works offline in your browser.">
+<meta property="og:description" content="Free private clipboard history. Allow all access to keep your last 1000 copies automatically, or paste only what you choose. Search, pin and copy back. Passwords, OTPs and card numbers are masked and not saved by default. Works offline in your browser.">
 <meta property="og:url" content="https://mithunsg08.github.io/heytools/clipboard-manager/">
 <meta property="og:image" content="https://mithunsg08.github.io/heytools/og/clipboard-manager.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Clipboard Manager – Private Clipboard History, Free">
-<meta name="twitter:description" content="Free private clipboard history. Allow all access to keep your last 50 copies automatically, or paste only what you choose. Search, pin and copy back. Passwords, OTPs and card numbers are masked and not saved by default. Works offline in your browser.">
+<meta name="twitter:description" content="Free private clipboard history. Allow all access to keep your last 1000 copies automatically, or paste only what you choose. Search, pin and copy back. Passwords, OTPs and card numbers are masked and not saved by default. Works offline in your browser.">
 <meta name="twitter:image" content="https://mithunsg08.github.io/heytools/og/clipboard-manager.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8B%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../fonts/fonts.css">
@@ -28,7 +28,7 @@
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebApplication","name":"Clipboard Manager","url":"https://mithunsg08.github.io/heytools/clipboard-manager/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Private clipboard history with search, pins, auto-expiry and masking of sensitive text. Runs in your browser."},
 {"@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Does it save everything I copy automatically?","acceptedAnswer":{"@type":"Answer","text":"Only if you choose Allow all access, and only while the tool is open on screen. Android and web browsers do not let an app read the clipboard in the background, so copies are picked up when you open or return to the tool, and the last 50 are kept. If you prefer, choose Only paste manually and tap Paste and save yourself."}},
+{"@type":"Question","name":"Does it save everything I copy automatically?","acceptedAnswer":{"@type":"Answer","text":"Only if you choose Allow all access, and only while the tool is open on screen. Android and web browsers do not let an app read the clipboard in the background, so copies are picked up when you open or return to the tool, and the last 1000 are kept. If you prefer, choose Only paste manually and tap Paste and save yourself."}},
 {"@type":"Question","name":"Is my clipboard history uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Everything stays on your device. Nothing is sent to a server."}},
 {"@type":"Question","name":"What happens to passwords and one-time codes?","acceptedAnswer":{"@type":"Answer","text":"Text that looks like an OTP, password, card number or API key is marked Sensitive and masked. By default it is not saved at all. If you choose to save it, it expires after 5 minutes."}},
 {"@type":"Question","name":"How long are items kept?","acceptedAnswer":{"@type":"Answer","text":"You choose: off, 1 hour, 24 hours, 7 days or 30 days. Pinned items never expire. Up to 200 items are kept."}}]}]}
@@ -91,6 +91,18 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.bar{display:flex;gap:8px;align-items:center}.bar .search{min-width:0}
+.selbar{position:sticky;bottom:8px;z-index:5;display:flex;gap:8px;align-items:center;margin:10px 0;padding:10px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.selbar[hidden]{display:none}.selbar span{flex:1;font-weight:600;font-size:.92rem}
+li.item.sel{position:relative;padding-left:58px}
+.chk{position:absolute;left:8px;top:8px;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 .95rem inherit;cursor:pointer}
+.chk[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.chk:disabled{opacity:.35;cursor:not-allowed}
+dialog#mdlg{width:min(560px,calc(100% - 24px));border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);padding:16px}
+dialog#mdlg::backdrop{background:rgba(0,0,0,.5)}dialog#mdlg textarea{width:100%;min-height:200px;font:.95rem/1.45 ui-monospace,Menlo,Consolas,monospace}
+dialog#mdlg h2{margin:0 0 6px;font-size:1.15rem}.chk-row{display:flex;align-items:center;gap:10px;min-height:44px;margin:8px 0}.chk-row input{width:22px;height:22px}
+dialog#mdlg .row{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 <link rel="stylesheet" href="../hey-skin.css">
 <link rel="stylesheet" href="../hey-a11y.css">
@@ -107,7 +119,7 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
 <section class="card" aria-label="Save to history">
   <button class="big" id="paste" type="button"><span aria-hidden="true">📋</span> Paste &amp; save</button>
   <div class="pending" id="access" hidden role="region" aria-label="Clipboard access">
-    <p><b>Allow clipboard access?</b> With <b>Allow all access</b>, everything you copy is added here automatically and the last 50 are shown. With <b>Only paste manually</b>, nothing is read until you tap Paste &amp; save. Everything stays on this device. Your phone only lets this tool read the clipboard while it is open on screen, so copies are picked up when you open or return to it.</p>
+    <p><b>Allow clipboard access?</b> With <b>Allow all access</b>, everything you copy is added here automatically and the last 1000 are kept. With <b>Only paste manually</b>, nothing is read until you tap Paste &amp; save. Everything stays on this device. Your phone only lets this tool read the clipboard while it is open on screen. In the Android app you can also switch on a notification button that saves what you just copied, even while the app is closed.</p>
     <div class="row"><button class="btn dark" id="allowAll" type="button">Allow all access</button><button class="btn" id="manualOnly" type="button">Only paste manually</button></div>
   </div>
   <div class="note" id="autobar" hidden><span id="autostat" role="status"></span> <button class="btn" id="autoOff" type="button">Turn off</button></div>
@@ -127,7 +139,21 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
 <div class="bar">
   <label class="sr" for="q">Search history</label>
   <input class="search" id="q" type="search" placeholder="Search history" autocomplete="off">
+  <button class="btn" id="selBtn" type="button" aria-pressed="false">Select</button>
 </div>
+<div class="selbar" id="selbar" hidden role="region" aria-label="Merge copies">
+  <span id="selN" aria-live="polite">Tap items to select them</span>
+  <button class="btn dark" id="mergeBtn" type="button" disabled>Merge</button>
+  <button class="btn" id="selCancel" type="button">Cancel</button>
+</div>
+<dialog id="mdlg" aria-labelledby="mttl">
+  <h2 id="mttl">Merge copies</h2>
+  <p class="note" id="mnote"></p>
+  <label class="sr" for="mtext">Merged text</label>
+  <textarea id="mtext" rows="10"></textarea>
+  <label class="chk-row" for="mdel"><input type="checkbox" id="mdel"> Delete the originals after merging</label>
+  <div class="row"><button class="btn dark" id="msave" type="button">Save merged</button><button class="btn" id="mcopy" type="button">Save and copy</button><button class="btn" id="mcancel" type="button">Cancel</button></div>
+</dialog>
 <p class="count" id="count" aria-live="polite"></p>
 <ul id="list"></ul>
 <div class="empty" id="empty" hidden>
@@ -142,6 +168,7 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
     <select id="expiry"><option value="0">Never (Off)</option><option value="1h">1 hour</option><option value="24h">24 hours</option><option value="7d">7 days</option><option value="30d">30 days</option></select>
   </label>
   <label for="nosens"><span>Don't save sensitive items<br><span class="note">Passwords, codes, card numbers, keys</span></span><input type="checkbox" id="nosens"></label>
+  <div class="row" id="quickRow" hidden><button class="btn" id="quickBtn" type="button">Turn on quick-save button</button><span class="note">A notification button that saves what you just copied, even when the app is closed.</span></div>
   <div class="row"><button class="btn" id="modeBtn" type="button">Allow all access</button><span class="note">Automatic capture of everything you copy.</span></div>
   <div class="row"><button class="btn danger" id="clear" type="button">Clear all</button><span class="note">Pinned items are removed too.</span></div>
 </section>
@@ -151,6 +178,7 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
   <ul>
     <li>It can't watch your clipboard in the background. Android 10+ and browsers block that. With Allow all access, copies are picked up while this tool is open on screen. If you copy several things before coming back, only the latest one is captured. In manual mode, items are only added when you tap Paste &amp; save or Save.</li>
     <li>Sensitive detection is a best guess. It can miss things or flag harmless text.</li>
+    <li>The optional notification button (Android app) keeps what you save in a small private queue until the tool opens, then moves it into the encrypted history. The button disappears after a restart until you open this tool again.</li>
     <li>Items are kept on this device only. There is no sync, and clearing app or browser data erases them.</li>
   </ul>
 </section>
@@ -163,16 +191,17 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
 <script>
 (async function () {
   'use strict';
-  var KEY = 'heytools.clipboard.v1', MAX = 50, SENS_MS = 300000;
+  var KEY = 'heytools.clipboard.v1', MAX = window.__HEY_CLIP_MAX || 1000, SENS_MS = 300000;
   var TTL = { '1h': 36e5, '24h': 864e5, '7d': 6048e5, '30d': 2592e6 };
   var storageOk = true, lockedErr = false, saved = null;
   try { saved = await HeySecure.getJSON(KEY, null); } catch (e) { lockedErr = true; storageOk = false; }
-  var state = { items: [], expiry: '24h', noSens: true, mode: 'ask' };
+  var state = { items: [], expiry: '30d', noSens: true, mode: 'ask', quick: false };
   if (saved && Array.isArray(saved.items)) {
     state.items = saved.items.filter(function (i) { return i && typeof i.text === 'string' && typeof i.ts === 'number'; });
     if (saved.expiry === '0' || TTL[saved.expiry]) state.expiry = saved.expiry;
     if (typeof saved.noSens === 'boolean') state.noSens = saved.noSens;
     if (saved.mode === 'auto' || saved.mode === 'manual') state.mode = saved.mode;
+    if (typeof saved.quick === 'boolean') state.quick = saved.quick;
   }
   var $ = function (id) { return document.getElementById(id); };
   var revealed = {}, expanded = {}, pending = null, q = '', clearArm = 0;
@@ -222,15 +251,15 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
 
   /* ---------- actions ---------- */
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-  function addItem(text, sens, quiet) {
+  function addItem(text, sens, quiet, ts) {
     var ex = state.items.filter(function (i) { return i.text === text; })[0];
-    if (ex) { ex.ts = Date.now(); ex.sens = ex.sens || sens; if (!quiet) toast('Already saved. Moved to the top.'); return true; }
+    if (ex) { ex.ts = ts || Date.now(); ex.sens = ex.sens || sens; if (!quiet) toast('Already saved. Moved to the top.'); return true; }
     while (state.items.length >= MAX) {
       var old = state.items.filter(function (i) { return !i.pinned; }).sort(function (a, b) { return a.ts - b.ts; })[0];
       if (!old) { if (!quiet) toast('History is full of pinned items. Unpin or delete one first.'); return false; }
       state.items.splice(state.items.indexOf(old), 1);
     }
-    state.items.push({ id: uid(), text: text, ts: Date.now(), pinned: false, sens: sens });
+    state.items.push({ id: uid(), text: text, ts: ts || Date.now(), pinned: false, sens: sens });
     if (!quiet) toast(sens ? 'Saved as sensitive. Removed after 5 minutes.' : 'Saved.');
     return true;
   }
@@ -342,6 +371,8 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
     var li = b.closest('li'), id = li.dataset.id, it = state.items.filter(function (i) { return i.id === id; })[0];
     if (!it) return;
     var a = b.dataset.a;
+    if (a === 'tick') { if (!it.sens) toggleSel(id); return; }
+    if (selecting && a === 'text') { if (!it.sens) toggleSel(id); return; }
     if (a === 'copy') copyText(it.text).then(function () { toast('Copied.'); }, function () { toast('Could not copy. Press and hold the text to copy it.'); });
     else if (a === 'pin') { it.pinned = !it.pinned; persist(); render(); toast(it.pinned ? 'Pinned. It will not expire.' : 'Unpinned.'); }
     else if (a === 'del') { state.items = state.items.filter(function (i) { return i.id !== id; }); persist(); render(); toast('Deleted.'); }
@@ -369,13 +400,15 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
     var all = sorted();
     var shown = all.filter(function (i) { return !q || (!i.sens && i.text.toLowerCase().indexOf(q) >= 0); });
     shown.forEach(function (it) {
-      var li = el('li', 'item' + (it.pinned ? ' pinned' : '')); li.dataset.id = it.id;
+      var li = el('li', 'item' + (it.pinned ? ' pinned' : '') + (selecting ? ' sel' : '')); li.dataset.id = it.id;
+      if (selecting) { var k = sel.indexOf(it.id), cb = el('button', 'chk', k >= 0 ? String(k + 1) : ''); cb.type = 'button'; cb.dataset.a = 'tick'; cb.setAttribute('aria-pressed', k >= 0 ? 'true' : 'false'); cb.setAttribute('aria-label', 'Select item' + (k >= 0 ? ', number ' + (k + 1) : '')); if (it.sens) { cb.disabled = true; cb.setAttribute('aria-label', 'Sensitive items cannot be merged'); } li.appendChild(cb); }
       var masked = it.sens && !revealed[it.id];
       var t = el('button', 'txt' + (expanded[it.id] && !masked ? ' open' : ''), masked ? '••••••••' : it.text);
       t.type = 'button'; t.dataset.a = 'text'; t.setAttribute('aria-label', masked ? 'Sensitive item, tap to reveal' : 'Show more or less');
       li.appendChild(t);
       var meta = el('div', 'meta');
       if (it.sens) meta.appendChild(el('span', 'tag', 'Sensitive'));
+      if (it.merged) meta.appendChild(el('span', 'tag', 'Merged · ' + it.merged));
       if (it.pinned) meta.appendChild(el('span', null, 'Pinned'));
       meta.appendChild(el('span', null, ago(now - it.ts)));
       var e = expiresAt(it); if (e !== null) meta.appendChild(el('span', null, 'expires in ' + left(e - now)));
@@ -397,6 +430,73 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
     }
   }
 
+
+  /* ---------- select and merge ---------- */
+  var selecting = false, sel = [];
+  function updSel() {
+    $('selN').textContent = sel.length ? sel.length + ' selected' : 'Tap items to select them';
+    $('mergeBtn').disabled = sel.length < 2; $('mergeBtn').textContent = sel.length > 1 ? 'Merge ' + sel.length : 'Merge';
+  }
+  function setSelecting(on) {
+    selecting = on; if (!on) sel = [];
+    $('selbar').hidden = !on; $('selBtn').setAttribute('aria-pressed', on ? 'true' : 'false'); $('selBtn').textContent = on ? 'Done' : 'Select';
+    updSel(); render();
+  }
+  function toggleSel(id) {
+    var i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else sel.push(id);
+    updSel(); render();
+  }
+  $('selBtn').addEventListener('click', function () { setSelecting(!selecting); });
+  $('selCancel').addEventListener('click', function () { setSelecting(false); });
+  $('mergeBtn').addEventListener('click', function () {
+    var items = sel.map(function (id) { return state.items.filter(function (i) { return i.id === id; })[0]; }).filter(Boolean);
+    if (items.length < 2) return;
+    $('mtext').value = items.map(function (i) { return i.text; }).join('\n\n');
+    $('mnote').textContent = items.length + ' items, in the order you tapped them, with a blank line between each. You can edit the text before saving.';
+    $('mttl').textContent = 'Merge ' + items.length + ' copies'; $('mdel').checked = false;
+    $('mdlg').showModal(); $('mtext').focus();
+  });
+  function saveMerged(copy) {
+    var text = $('mtext').value; if (!text.trim()) { toast('Nothing to save.'); return; }
+    var n = sel.length, ids = sel.slice(), why = sensitiveWhy(text);
+    if (addItem(text, !!why, true)) {
+      var it = state.items.filter(function (i) { return i.text === text; })[0];
+      if (it) { it.merged = n; if (!why) it.pinned = true; }
+      if ($('mdel').checked) state.items = state.items.filter(function (i) { return ids.indexOf(i.id) < 0 || i === it; });
+      persist();
+    }
+    $('mdlg').close(); setSelecting(false);
+    if (copy) copyText(text).then(function () { toast('Merged, saved and copied.'); }, function () { toast('Merged and saved. Could not copy automatically.'); });
+    else toast('Merged and saved. It is pinned so it stays.');
+  }
+  $('msave').addEventListener('click', function () { saveMerged(false); });
+  $('mcopy').addEventListener('click', function () { saveMerged(true); });
+  $('mcancel').addEventListener('click', function () { $('mdlg').close(); });
+
+  /* ---------- quick-save button (Android app): copies saved while the app was closed ---------- */
+  function importQueued() {
+    var N = hostNative(); if (!N || !N.hasClipQueue || !storageOk) return;
+    N.clipQueueDrain().then(function (list) {
+      var added = 0, skipped = 0;
+      (list || []).forEach(function (o) {
+        var t = o && typeof o.t === 'string' ? o.t : ''; if (!t.trim()) return;
+        var why = sensitiveWhy(t);
+        if (why && state.noSens) { skipped++; return; }
+        if (addItem(t, !!why, true, o.ts)) added++;
+      });
+      if (added || skipped) { persist(); render(); toast((added ? 'Added ' + added + ' item' + (added === 1 ? '' : 's') + ' you saved with the notification button.' : '') + (skipped ? ' Skipped ' + skipped + ' sensitive.' : '')); }
+    }, function () {});
+  }
+  function applyQuick() {
+    var N = hostNative(), ok = !!(N && N.hasClipQueue);
+    $('quickRow').hidden = !ok;
+    $('quickBtn').textContent = state.quick ? 'Turn off quick-save button' : 'Turn on quick-save button';
+    if (ok) N.clipQueueEnable(!!state.quick).catch(function () {});
+  }
+  $('quickBtn').addEventListener('click', function () { state.quick = !state.quick; persist(); applyQuick(); toast(state.quick ? 'On. Copy something, then pull down the notification and tap Save what you just copied.' : 'Quick-save button is off.', 5000); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) importQueued(); });
+  window.addEventListener('focus', importQueued);
+
   var tt;
   function toast(m, ms) {
     var t = $('toast'); t.textContent = m; t.classList.add('show');
@@ -407,7 +507,7 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.8rem}
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
 
   $('expiry').value = state.expiry; $('nosens').checked = state.noSens;
-  prune(); render(); applyMode(); if (state.mode === 'auto') capture(true); if (storageOk) persist();
+  prune(); render(); applyMode(); applyQuick(); importQueued(); if (state.mode === 'auto') capture(true); if (storageOk) persist();
   if (lockedErr) toast('Your clipboard history could not be unlocked. Changes will not be saved. Please restart the app.', 6000);
 })();
 </script>
