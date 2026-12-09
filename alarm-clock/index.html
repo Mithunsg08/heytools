@@ -59,6 +59,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .days button{flex:1;aspect-ratio:1;max-width:46px;border-radius:50%;border:0;background:var(--bg);font-weight:650;font-size:.85rem}
 .days button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .tones{display:grid;gap:2px}
+.addtone{margin-top:10px}.addtone .note{margin:8px 2px 0;font-size:.85rem;color:var(--mut,#6e6e73)}.tone .rm{color:#c00014}.tone .grp{font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#6e6e73);padding:10px 4px 2px}
 .tone{display:flex;align-items:center;gap:10px;padding:9px 4px;border-radius:12px}
 .tone input{accent-color:var(--accent);width:20px;height:20px}
 .tone span{flex:1}
@@ -138,7 +139,10 @@ h1{background:linear-gradient(120deg,var(--ink) 55%,var(--accent));-webkit-backg
   <div class="field"><label for="fDate">Specific date (optional)</label><input id="fDate" type="date"><small style="display:block;color:var(--muted);margin-top:5px">Choose today or a later date for a one-time alarm. Leave blank to use repeat days.</small></div>
   <div class="field"><label for="fLabel">Label</label><input id="fLabel" type="text" maxlength="40" placeholder="Wake up"></div>
   <div class="field"><label>Repeat</label><div class="days" id="fDays" role="group" aria-label="Repeat on"></div></div>
-  <div class="field"><label>Tone</label><div class="tones" id="fTones" role="radiogroup" aria-label="Alarm tone"></div></div>
+  <div class="field"><label>Tone</label><div class="tones" id="fTones" role="radiogroup" aria-label="Alarm tone"></div>
+    <div class="addtone" id="addToneBox" hidden><input type="file" id="fToneFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" hidden>
+      <button class="btn sec" id="fAddTone" type="button">+ Add your own tone</button>
+      <p class="note" id="fToneNote" role="status" aria-live="polite">Pick a sound from your phone (MP3, M4A, WAV or OGG, up to 8 MB). It stays on this device.</p></div></div>
   <div class="field"><label for="fSnooze">Snooze</label><select id="fSnooze"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="0">Off</option></select></div>
   <div class="row"><button class="btn sec" id="sCancel" type="button">Cancel</button><button class="btn" id="sSave" type="button">Save</button></div>
   <div class="row" id="delRow" hidden><button class="btn bad" id="sDel" type="button">Delete alarm</button></div>
@@ -150,6 +154,7 @@ h1{background:linear-gradient(120deg,var(--ink) 55%,var(--accent));-webkit-backg
 </div>
 
 <script src="../tones.js"></script>
+<script src="../heytones-custom.js"></script>
 <script src="../heynotify.js"></script>
 <script>
 (function () {
@@ -225,7 +230,7 @@ h1{background:linear-gradient(120deg,var(--ink) 55%,var(--accent));-webkit-backg
       var f = fmt(a.time), li = document.createElement('li'); li.className = 'al' + (a.on ? '' : ' off');
       var t = document.createElement('button'); t.type = 'button'; t.className = 't'; t.setAttribute('aria-label', 'Edit alarm at ' + f.t + ' ' + f.ap); t.innerHTML = f.t + (f.ap ? '<small>' + f.ap + '</small>' : '');
       t.onclick = function () { openSheet(a); };
-      var meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = (a.label ? a.label + ' · ' : '') + repeatText(a) + ' · ' + (HeyTones.byId[a.tone] || {}).name;
+      var meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = (a.label ? a.label + ' · ' : '') + repeatText(a) + ' · ' + toneName(a.tone);
       var sz = snoozeInfo[a.id];
       if (sz && sz > Date.now()) {
         meta.textContent += ' · Snoozed until ' + new Date(sz).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -271,16 +276,44 @@ h1{background:linear-gradient(120deg,var(--ink) 55%,var(--accent));-webkit-backg
   window.addEventListener('focus', function () { ensurePerm(); sync(); });
 
   /* ----- editor ----- */
+  function toneName(id) { return (HeyTones.byId[id] || {}).name || (HeyTones.custom && HeyTones.custom.name(id)) || 'Classic'; }
+  function toneRow(t, isCustom) {
+    var box = $('fTones');
+    var row = document.createElement('div'); row.className = 'tone';
+    var r = document.createElement('input'); r.type = 'radio'; r.name = 'tone'; r.value = t.id; r.id = 'tn-' + t.id; r.checked = t.id === formTone; r.onchange = function () { formTone = t.id; playPreview(t.id); };
+    var l = document.createElement('label'); l.htmlFor = r.id; l.textContent = t.name; l.style.flex = '1'; l.style.margin = '0'; l.style.fontSize = '1rem'; l.style.color = 'inherit'; l.style.fontWeight = '500'; l.style.overflowWrap = 'anywhere';
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = '▶'; b.setAttribute('aria-label', 'Preview ' + t.name); b.onclick = function () { playPreview(t.id); };
+    row.appendChild(r); row.appendChild(l); row.appendChild(b);
+    if (isCustom) { var x = document.createElement('button'); x.type = 'button'; x.className = 'rm'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove tone ' + t.name); x.onclick = function () { removeCustom(t); }; row.appendChild(x); }
+    box.appendChild(row);
+  }
   function buildTones() {
     var box = $('fTones'); box.textContent = '';
-    HeyTones.list.forEach(function (t) {
-      var row = document.createElement('div'); row.className = 'tone';
-      var r = document.createElement('input'); r.type = 'radio'; r.name = 'tone'; r.value = t.id; r.id = 'tn-' + t.id; r.checked = t.id === formTone; r.onchange = function () { formTone = t.id; playPreview(t.id); };
-      var l = document.createElement('label'); l.htmlFor = r.id; l.textContent = t.name; l.style.flex = '1'; l.style.margin = '0'; l.style.fontSize = '1rem'; l.style.color = 'inherit'; l.style.fontWeight = '500';
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = '▶'; b.setAttribute('aria-label', 'Preview ' + t.name); b.onclick = function () { playPreview(t.id); };
-      row.appendChild(r); row.appendChild(l); row.appendChild(b); box.appendChild(row);
-    });
+    if (HeyTones.custom && !HeyTones.custom.has(formTone) && HeyTones.custom.isCustom(formTone)) formTone = 'classic';
+    var mine = HeyTones.custom ? HeyTones.custom.list() : [];
+    if (mine.length) { var g = document.createElement('div'); g.className = 'grp'; g.textContent = 'Your tones'; box.appendChild(g); mine.forEach(function (t) { toneRow(t, true); }); var g2 = document.createElement('div'); g2.className = 'grp'; g2.textContent = 'Built-in tones'; box.appendChild(g2); }
+    HeyTones.list.forEach(function (t) { toneRow(t, false); });
+    $('addToneBox').hidden = !(HeyTones.custom && HeyTones.custom.supported());
   }
+  function toneNote(m) { $('fToneNote').textContent = m; }
+  function removeCustom(t) {
+    HeyTones.custom.remove(t.id).then(function () {
+      var changed = false; alarms.forEach(function (a) { if (a.tone === t.id) { a.tone = 'classic'; changed = true; } });
+      if (formTone === t.id) formTone = 'classic';
+      if (changed) { save(); sync(); render(); }
+      buildTones(); toneNote('Removed "' + t.name + '".' + (changed ? ' Alarms that used it now use Classic.' : ''));
+    }, function (e) { toneNote('Could not remove it: ' + (e && e.message || e)); });
+  }
+  $('fAddTone').onclick = function () { $('fToneFile').click(); };
+  $('fToneFile').onchange = function (e) {
+    var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    toneNote('Adding "' + f.name + '"…');
+    HeyTones.custom.add(f).then(function (r) {
+      formTone = r.id; buildTones(); playPreview(r.id);
+      var N = window.HeyNative || (window.parent && window.parent.HeyNative);
+      toneNote('Added "' + r.name + '" and selected it.' + (N && N.isNative && r.nativeSaved === false ? ' It could not be copied for when the app is closed. Please update the app.' : ''));
+    }, function (err) { toneNote((err && err.message) || 'Could not add that file.'); });
+  };
   function playPreview(id) { if (stopPreview) stopPreview(); stopPreview = HeyTones.play(id, { seconds: 4 }); }
   function buildDays() {
     var box = $('fDays'); box.textContent = '';
@@ -307,6 +340,7 @@ h1{background:linear-gradient(120deg,var(--ink) 55%,var(--accent));-webkit-backg
     closeSheet(); ensurePerm(); sync(); render();
   };
   $('sDel').onclick = function () { if (!editing) return; HeyNotify.cancelAlarmIds ? HeyNotify.cancelAlarmIds([editing.id]) : HeyNotify.cancelIds([editing.id]); alarms = alarms.filter(function (a) { return a !== editing; }); closeSheet(); sync(); render(); };
+  if (HeyTones.custom) HeyTones.custom.ready().then(function () { render(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('scrim').hidden) closeSheet(); });
 
   /* ----- ringing: browser while the page is open, and Snooze / Stop buttons on the Android notification ----- */

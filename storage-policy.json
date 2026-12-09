@@ -627,6 +627,15 @@
    "why": "Recorder quality and audio settings; no personal content, intentionally unencrypted."
   },
   {
+   "pattern": "idb:heytools-alarm-tones",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "alarm-clock",
+   "kind": "indexeddb",
+   "why": "Sound files the person added as their own alarm tones.",
+   "exception": "Audio the person chose; kept unencrypted so the tone can play when an alarm rings. A copy for the Android app lives in the app's private files (alarm_tones/)."
+  },
+  {
    "pattern": "geocam.fast1",
    "class": "preferences",
    "encrypted": false,

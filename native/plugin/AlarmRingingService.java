@@ -10,6 +10,7 @@ import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.content.res.AssetFileDescriptor;
+import java.io.File;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
@@ -95,18 +96,32 @@ public class AlarmRingingService extends Service {
     ensureAudible();
     stopPlayer();
     String safe=(name==null?"classic":name).replaceAll("[^a-z0-9_]","");
-    int res=getResources().getIdentifier("tone_"+safe,"raw",getPackageName());
-    if(res==0)res=getResources().getIdentifier("tone_classic","raw",getPackageName());
+    /* a tone the person added: a copy lives in the app's private files (alarm_tones/custom_xxxx) */
+    File customFile=safe.startsWith("custom_")?new File(new File(getFilesDir(),"alarm_tones"),safe):null;
+    boolean useFile=customFile!=null&&customFile.isFile()&&customFile.length()>0;
+    int res=0;
+    if(!useFile){
+      res=getResources().getIdentifier("tone_"+safe,"raw",getPackageName());
+      if(res==0)res=getResources().getIdentifier("tone_classic","raw",getPackageName());
+    }
     try{
       player=new MediaPlayer();
       player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-      AssetFileDescriptor afd=getResources().openRawResourceFd(res);
-      if(afd==null)throw new IllegalStateException("Alarm tone resource is unavailable");
-      try { player.setDataSource(afd.getFileDescriptor(),afd.getStartOffset(),afd.getLength()); }
-      finally { afd.close(); }
+      if(useFile){
+        player.setDataSource(customFile.getAbsolutePath());
+      }else{
+        AssetFileDescriptor afd=getResources().openRawResourceFd(res);
+        if(afd==null)throw new IllegalStateException("Alarm tone resource is unavailable");
+        try { player.setDataSource(afd.getFileDescriptor(),afd.getStartOffset(),afd.getLength()); }
+        finally { afd.close(); }
+      }
       player.setLooping(true);player.setVolume(1f,1f);player.prepare();player.start();
       AlarmScheduler.note(this,"ringing with tone "+safe);
-    }catch(Exception e){AlarmScheduler.note(this,"tone failed: "+e);stopPlayer();}
+    }catch(Exception e){
+      AlarmScheduler.note(this,"tone failed: "+e);stopPlayer();
+      /* the added tone could not be played (deleted or damaged): ring the built-in one rather than stay silent */
+      if(useFile)playTone("classic");
+    }
   }
   private void stopPlayer(){if(player!=null){try{if(player.isPlaying())player.stop();player.release();}catch(Exception ignored){}player=null;}}
   @Override public void onDestroy(){

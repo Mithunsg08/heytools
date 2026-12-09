@@ -44,7 +44,7 @@ HeyTools is a free Android app, installable web app and website that replaces a 
 | 💸 [Expense Tracker](https://mithunsg08.github.io/heytools/expense-tracker/) | Daily life | Works offline | Log spending, see it by category, track a monthly budget. |
 | ✅ [Habit Tracker](https://mithunsg08.github.io/heytools/habit-tracker/) | Daily life | Works offline | One-tap daily check-ins with streaks. |
 | ⏱️ [Focus Timer](https://mithunsg08.github.io/heytools/focus-timer/) | Daily life | Works offline | Pomodoro work and break sessions with a chime. |
-| ⏰ [Alarm Clock](https://mithunsg08.github.io/heytools/alarm-clock/) | Daily life | Works offline | 14 alarm tones, repeat days and snooze. Rings even when the app is closed. |
+| ⏰ [Alarm Clock](https://mithunsg08.github.io/heytools/alarm-clock/) | Daily life | Works offline | 14 alarm tones or your own sound, repeat days and snooze. Rings even when the app is closed. |
 | 📝 [Notes & To Do](https://mithunsg08.github.io/heytools/notes-to-do-list/) | Daily life | Works offline | Pinned notes and daily tasks with reminders. |
 | 🌐 [World Clock & Stopwatch](https://mithunsg08.github.io/heytools/world-clock/) | Daily life | Works offline | Times in 400+ zones and a lap stopwatch. |
 | 🧮 [Calculator Suite](https://mithunsg08.github.io/heytools/calculator/) | Utilities | Works offline | EMI, GST, tip, fuel, BMI, age and more. |

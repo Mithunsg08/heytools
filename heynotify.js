@@ -158,7 +158,7 @@
     if(g==='habit')return 'HABIT';if(g==='focus')return 'FOCUS';return '';
   }
   function toNative(it,wd){
-    var n={id:it.id,title:it.title,body:it.body||'',channelId:it.tone?'tone_'+it.tone:CHANNEL_DEFAULT,
+    var n={id:it.id,title:it.title,body:it.body||'',channelId:it.tone&&!/^custom_/.test(it.tone)?'tone_'+it.tone:CHANNEL_DEFAULT,
       extra:{group:it.group||'',tone:it.tone||'',label:it.body||'',kind:it.kind||''},smallIcon:'ic_stat_hey'};
     var a=actionType(it);if(a)n.actionTypeId=a;
     if(it.repeat)n.schedule={on:{weekday:wd,hour:it.repeat.hour,minute:it.repeat.minute},allowWhileIdle:true};

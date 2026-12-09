@@ -125,6 +125,17 @@
     clipQueueEnable: function (on) { return CQ.enable({ on: !!on }); },
     clipQueueStatus: function () { return CQ.status(); },
     clipQueueDrain: function () { return CQ.drain().then(function (r) { return (r && r.items) || []; }); },
+    /* Custom alarm tones: a copy in the app's private files lets the native alarm ring with it when the app is closed. */
+    hasToneFiles: native && !!FS,
+    saveAlarmTone: function (id, blob) {
+      return new Promise(function (resolve, reject) {
+        var r = new FileReader();
+        r.onerror = function () { reject(new Error('Could not read the tone')); };
+        r.onload = function () { FS.writeFile({ path: 'alarm_tones/' + String(id).replace(/[^a-z0-9_]/g, ''), data: String(r.result).split(',')[1] || '', directory: 'DATA', recursive: true }).then(resolve, reject); };
+        r.readAsDataURL(blob);
+      });
+    },
+    deleteAlarmTone: function (id) { return FS.deleteFile({ path: 'alarm_tones/' + String(id).replace(/[^a-z0-9_]/g, ''), directory: 'DATA' }); },
     /* open a link outside the app (used to download the new APK) */
     openUrl: function (url) {
       try { var B = C.registerPlugin('Browser'); B.open({ url: url }); } catch (e) { window.open(url, '_blank'); }
