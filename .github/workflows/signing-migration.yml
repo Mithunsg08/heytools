@@ -95,5 +95,13 @@ jobs:
           F="$(keytool -list -v -keystore "$RUNNER_TEMP/chk.p12" -storetype PKCS12 -alias heytools -storepass "$KS_PASS" 2>/dev/null | awk -F': ' '/SHA256:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
           test "$F" = "$EXPECTED_SIGNER_SHA256" || { echo "::error::The secrets do not contain the real HeyTools key. Not deleting the cache."; exit 1; }
           rm -f "$RUNNER_TEMP/chk.p12"
-          gh cache delete heytools-signing-v1 --all || gh api -X DELETE "repos/$GH_REPO/actions/caches?key=heytools-signing-v1"
-          echo "Legacy cache deleted."
+          # Count first: deleting a key that does not exist is a 404, and "already gone" is a success, not a failure.
+          N="$(gh api "repos/$GH_REPO/actions/caches?key=heytools-signing-v1" --jq '.total_count')"
+          if [ "$N" = "0" ]; then
+            echo "No cached copy of the signing key exists. It was already removed. Nothing to delete."
+          else
+            gh api -X DELETE "repos/$GH_REPO/actions/caches?key=heytools-signing-v1"
+            N2="$(gh api "repos/$GH_REPO/actions/caches?key=heytools-signing-v1" --jq '.total_count')"
+            test "$N2" = "0" || { echo "::error::The cached key is still there after deleting."; exit 1; }
+            echo "Legacy cache deleted ($N cop$( [ "$N" = 1 ] && echo y || echo ies ))."
+          fi
