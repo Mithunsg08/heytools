@@ -398,3 +398,18 @@ html[data-hey-app][data-hey-tool="cyber-rush"] .cta .btn{width:100%;height:auto!
 html[data-hey-app][data-hey-tool="cyber-rush"] .btn::before,html[data-hey-app][data-hey-tool="cyber-rush"] .btn::after{display:none!important}
 html[data-hey-app][data-hey-tool="video-loop"]{--grad:var(--hs-accent)}
 html[data-hey-app][data-hey-tool="video-loop"] :is(.drop .ic,.pre.on,.btn){background-image:none!important;box-shadow:none!important}
+
+/* ---- alignment pass: tables fill their card, number columns line up, rows share one height ---- */
+html[data-hey-app] :is(.card,.panel,section) > table:not([class*="cal"]):not(.keys){display:table!important;width:100%;border-collapse:collapse}
+html[data-hey-app] table td:last-child:not(:first-child),html[data-hey-app] table th:last-child:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+html[data-hey-app] :is(select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])){min-height:44px;box-sizing:border-box}
+html[data-hey-app] :is(.row,.btns,.actions,.toolbar,.bar){align-items:center}
+
+/* form grids: labels of different length must not push one input lower than its neighbour */
+html[data-hey-app] :is(.grid2,.grid,.two,.cols,.fields,.frow){align-items:end}
+/* notice banners keep their action button whole */
+html[data-hey-app] :is(.perm,.banner,.notice){flex-wrap:wrap}
+html[data-hey-app] :is(.perm,.banner,.notice) > :is(button,.btn){flex:0 0 auto;white-space:nowrap}
+/* empty states stack and centre instead of splitting into two columns */
+html[data-hey-app] :is(.hey-empty,li.hey-empty){display:grid!important;grid-template-columns:1fr!important;justify-items:center;text-align:center}
+html[data-hey-app] .hey-empty :is(p,.hey-empty__title,.hey-empty__text){text-align:center;margin:0}

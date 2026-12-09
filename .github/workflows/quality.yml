@@ -60,5 +60,6 @@ jobs:
           node scripts/test-clipboard.mjs
           node scripts/test-geo-capture.mjs
           node scripts/test-alarm-custom-tone.mjs
+          node scripts/test-theme-font.mjs
       - name: Offline test (offline tools precached and render with no network)
         run: node scripts/test-offline.mjs

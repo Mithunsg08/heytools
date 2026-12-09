@@ -45,7 +45,7 @@
   function get(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
 
-  var PREFS = Object.assign({ theme: 'auto', layout: 'grid', density: 'comfortable', desc: true, text: false, resume: true }, get('heytools.prefs.v2', {}));
+  var PREFS = Object.assign({ theme: 'auto', font: 'geist', layout: 'grid', density: 'comfortable', desc: true, text: false, resume: true }, get('heytools.prefs.v2', {}));
   if (!PREFS.themeAutoV1) { PREFS.theme = 'auto'; PREFS.themeAutoV1 = 1; put('heytools.prefs.v2', PREFS); }   /* once: follow the system theme */
   if (PREFS.theme !== 'auto' && !themeById[PREFS.theme]) PREFS.theme = 'auto';
   var LAYOUT = get('heytools.layout.v1', { order: [], hidden: [] });
@@ -102,6 +102,24 @@
      so inside the app every tool must be opened by its real file: /calculator/index.html */
   function toolPath(t) { return '../' + t.id + '/' + (NATIVE.isNative ? 'index.html' : ''); }
 
+
+  /* ---------- fonts: 10 choices, applied to the app and to every tool ---------- */
+  var SYS = ',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif';
+  var FONTS = [
+    { id: 'geist',   name: 'Geist',             kind: 'Modern',  stack: '"Geist"' + SYS },
+    { id: 'inter',   name: 'Inter',             kind: 'Modern',  stack: '"Inter"' + SYS },
+    { id: 'jakarta', name: 'Plus Jakarta',      kind: 'Modern',  stack: '"Plus Jakarta Sans"' + SYS },
+    { id: 'outfit',  name: 'Outfit',            kind: 'Modern',  stack: '"Outfit"' + SYS },
+    { id: 'sora',    name: 'Sora',              kind: 'Modern',  stack: '"Sora"' + SYS },
+    { id: 'nunito',  name: 'Nunito',            kind: 'Curved',  stack: '"Nunito"' + SYS },
+    { id: 'fredoka', name: 'Fredoka',           kind: 'Curved',  stack: '"Fredoka"' + SYS },
+    { id: 'poppins', name: 'Poppins',           kind: 'Round',   stack: '"Poppins"' + SYS },
+    { id: 'lora',    name: 'Lora',              kind: 'Serif',   stack: '"Lora",Georgia,"Times New Roman",serif' },
+    { id: 'jetbrains', name: 'JetBrains Mono',  kind: 'Code',    stack: '"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' }
+  ];
+  var fontById = {}; FONTS.forEach(function (f) { fontById[f.id] = f; });
+  if (!fontById[PREFS.font]) PREFS.font = 'geist';
+  function curFont() { return fontById[PREFS.font] || fontById.geist; }
   /* ---------- theme + preferences ---------- */
   function resolveTheme() {
     if (PREFS.theme !== 'auto') return themeById[PREFS.theme];
@@ -112,6 +130,8 @@
     s.setProperty('--bg', t.bg); s.setProperty('--panel', t.panel); s.setProperty('--panel2', t.panel2);
     s.setProperty('--ink', t.ink); s.setProperty('--muted', t.muted); s.setProperty('--line', t.line);
     s.setProperty('--accent', t.accent); s.setProperty('--accent-ink', t.accentInk); s.setProperty('--glass', rgba(t.bg, 0.78));
+    s.setProperty('--app-font', curFont().stack);
+    document.documentElement.setAttribute('data-font', PREFS.font);
     document.documentElement.setAttribute('data-theme', PREFS.theme);
     try { Object.keys(frames).forEach(function (k) { pushTheme(byId[k], frames[k]); }); } catch (e) { /* frames not ready yet */ }
     document.documentElement.setAttribute('data-tone', t.tone);
@@ -126,6 +146,16 @@
       if (t.id === 'auto') { sw.style.background = 'linear-gradient(105deg,#F5F5F7 50%,#000 50%)'; sw.children[0].style.background = '#fff'; sw.children[1].style.background = '#006EDC'; sw.children[2].style.background = '#2997FF'; }
       var b = el('button', { 'class': 'theme', type: 'button', role: 'radio', 'aria-checked': String(PREFS.theme === t.id), 'data-theme-id': t.id }, [sw, el('span', { 'class': 'tn', text: t.name })]);
       b.addEventListener('click', function () { PREFS.theme = t.id; savePrefs(); applyTheme(); renderThemes(); });
+      box.appendChild(b);
+    });
+  }
+  function renderFonts() {
+    var box = $('fonts'); if (!box) return; box.textContent = '';
+    FONTS.forEach(function (f) {
+      var a = el('span', { 'class': 'fa', text: 'Aa' }); a.style.fontFamily = f.stack;
+      var n = el('span', { 'class': 'fn', text: f.name }); n.style.fontFamily = f.stack;
+      var b = el('button', { 'class': 'fontopt', type: 'button', role: 'radio', 'aria-checked': String(PREFS.font === f.id), 'data-font-id': f.id }, [a, n, el('span', { 'class': 'fk', text: f.kind })]);
+      b.addEventListener('click', function () { PREFS.font = f.id; savePrefs(); applyTheme(); renderFonts(); });
       box.appendChild(b);
     });
   }
@@ -412,7 +442,7 @@
 
   /* ---------- settings sheet ---------- */
   function sheetOpen() { return !$('sheetWrap').hidden; }
-  function openSheet() { applyPrefs(); renderThemes(); if (window.paintSettingsExtras) window.paintSettingsExtras(); $('sheetWrap').hidden = false; $('closeSheet').focus(); }
+  function openSheet() { applyPrefs(); renderThemes(); renderFonts(); if (window.paintSettingsExtras) window.paintSettingsExtras(); $('sheetWrap').hidden = false; $('closeSheet').focus(); }
   function closeSheet() { $('sheetWrap').hidden = true; }
   $('openSettings').addEventListener('click', openSheet);
   $('topSettings').addEventListener('click', openSheet);
@@ -870,6 +900,8 @@
       r.setProperty('--hs-bg', th.bg); r.setProperty('--hs-surface', th.panel); r.setProperty('--hs-ink', th.ink);
       r.setProperty('--hs-muted', th.muted); r.setProperty('--hs-line', th.line); r.setProperty('--hs-accent', th.accent); r.setProperty('--hs-accent-ink', th.accentInk);
       r.setProperty('color-scheme', th.tone);
+      r.setProperty('--hs-font', curFont().stack); r.setProperty('--app-font', curFont().stack);
+      if (!d.getElementById('hey-fonts') && d.head) { var lk = d.createElement('link'); lk.id = 'hey-fonts'; lk.rel = 'stylesheet'; lk.href = BASE + 'fonts/fonts.css'; d.head.appendChild(lk); }
       if (!t.themed) return;
       r.setProperty('--bg', th.bg); r.setProperty('--panel', th.panel); r.setProperty('--panel2', th.panel2);
       r.setProperty('--ink', th.ink); r.setProperty('--muted', th.muted); r.setProperty('--line', th.line);

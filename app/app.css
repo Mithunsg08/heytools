@@ -195,7 +195,7 @@ iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
 .note-line{display:none}
 
 /* typography: Geist, bundled with the app so it looks the same offline */
-body{font-family:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-feature-settings:"cv11";letter-spacing:-.006em}
+body{font-family:var(--app-font,"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif);font-feature-settings:"cv11";letter-spacing:-.006em}
 .home-title{font-weight:750;letter-spacing:-.045em}
 .name{font-weight:650;letter-spacing:-.012em}
 .desc,.home-sub{letter-spacing:-.004em}
@@ -493,3 +493,12 @@ body[data-density=compact] .ico{width:40px;height:40px;font-size:1.2rem;border-r
   .home-inner{padding:20px 16px calc(48px + env(safe-area-inset-bottom))}
   .grid{gap:12px}
 }
+
+/* font picker (Settings) */
+.fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.fontopt{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:10px 12px;min-height:56px;border:2px solid transparent;border-radius:16px;background:var(--panel2);color:var(--ink);text-align:left}
+.fontopt[aria-checked=true]{border-color:var(--accent)}
+.fontopt .fa{grid-row:1/3;font-size:1.5rem;line-height:1;width:2.2rem;text-align:center}
+.fontopt .fn{font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fontopt .fk{font-size:.72rem;color:var(--muted);font-family:var(--app-font,inherit)}
+button,input,select,textarea{font-family:inherit}

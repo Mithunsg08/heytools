@@ -83,25 +83,36 @@ async function toWebp(png, out) {
   const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
   const list = TOOLS.filter((t) => !only.length || only.includes(t.id));
   let total = 0;
+  /* One app session: every tool is shot INSIDE the app (shared theme, font, top bar), the way people see it. */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 700 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce', colorScheme: 'dark', serviceWorkers: 'block', permissions: ['geolocation', 'camera', 'microphone'], geolocation: { latitude: 12.9716, longitude: 77.5946 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('heytools.onboarded.v1', 'true'); localStorage.setItem('heytools.prefs.v2', JSON.stringify({ theme: 'dark', themeAutoV1: 1, resume: false, layout: 'grid', density: 'comfortable', desc: true })); localStorage.setItem('heytools.track.consent', 'no'); localStorage.setItem('heytools.consent', 'no'); } catch (e) {} });
+  await ctx.route('**/*', (route) => { const u = route.request().url(); return u.startsWith(base) || u.startsWith('data:') || u.startsWith('blob:') ? route.continue() : route.abort(); });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.goto(base + '/app/', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#hs-pw', { timeout: 4000 }).then(async () => { await page.fill('#hs-pw', 'screenshot-pass-1'); await page.fill('#hs-pw2', 'screenshot-pass-1'); await page.click('#hs-go'); await sleep(1500); }).catch(() => {});
   for (const t of list) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 700 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'no-preference', colorScheme: 'dark', permissions: ['geolocation', 'camera', 'microphone'], geolocation: { latitude: 51.5074, longitude: -0.1278 }, locale: 'en-US', timezoneId: 'Europe/London' });
-    await ctx.addInitScript(() => {
-      try { localStorage.setItem('heytools.track.consent', 'no'); localStorage.setItem('heytools.consent', 'no'); } catch (e) {}
-    });
-    await ctx.route('**/*', (route) => { const u = route.request().url(); return u.startsWith(base) || u.startsWith('data:') || u.startsWith('blob:') ? route.continue() : route.abort(); });
-    const page = await ctx.newPage();
-    const errs = [];
-    page.on('pageerror', (e) => errs.push(e.message));
+    errs.length = 0;
     try {
-      await page.goto(base + '/' + t.id + '/index.html', { waitUntil: 'domcontentloaded', timeout: 15000 });
-      await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
-      await sleep(900);
-      /* show the tool the way the app does: registry `hide` selectors remove marketing/SEO sections */
-      if (t.hide) await page.addStyleTag({ content: t.hide + '{display:none !important}' }).catch(() => {});
-      /* dismiss popups */
-      await page.evaluate(() => { document.querySelectorAll('[id*=consent i],[class*=consent i],[id*=cookie i],[class*=cookie i],[class*=onboard i]').forEach((n) => { if (getComputedStyle(n).position === 'fixed') n.remove(); }); }).catch(() => {});
-      if (prep[t.id]) { try { await prep[t.id](page); } catch (e) { console.log('  prepare failed for', t.id, e.message.split('\n')[0]); } await sleep(500); }
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate((h) => { location.hash = h; }, '/' + t.id);
+      await sleep(1200);
+      /* permission gate (camera, location, videos...): press Allow so the tool itself is shown */
+      if (await page.locator('#gate:not([hidden]) button').count()) { await page.locator('#gate:not([hidden]) button').first().click().catch(() => {}); await sleep(1500); }
+      await sleep(600);
+      const handle = await page.$('#frames iframe:not([hidden])');
+      const frame = handle ? await handle.contentFrame() : null;
+      if (!frame) {   /* needs the phone's folders (players): show the tool's own page */
+        const sp = await ctx.newPage();
+        await sp.goto(base + '/' + t.id + '/index.html', { waitUntil: 'domcontentloaded', timeout: 15000 });
+        await sp.evaluate(() => document.fonts && document.fonts.ready).catch(() => {}); await sleep(1200);
+        if (t.hide) await sp.addStyleTag({ content: t.hide + '{display:none !important}' }).catch(() => {});
+        const png2 = path.join(tmpDir, t.id + '.png'); await sp.screenshot({ path: png2, clip: { x: 0, y: 0, width: 390, height: 700 } });
+        const out2 = path.join(outDir, t.id + '.webp'); await toWebp(png2, out2); await sp.close();
+        console.log((Math.round(fs.statSync(out2).size / 1024) + ' KB').padStart(7), t.id, '(own page)'); continue;
+      }
+      const fp = frame ? new Proxy(frame, { get: (o, k) => (k === 'keyboard' ? page.keyboard : typeof o[k] === 'function' ? o[k].bind(o) : o[k]) }) : page;
+      if (prep[t.id]) { try { await prep[t.id](fp); } catch (e) { console.log('  prepare failed for', t.id, e.message.split('\n')[0]); } await sleep(500); }
       const png = path.join(tmpDir, t.id + '.png');
       await page.screenshot({ path: png, clip: { x: 0, y: 0, width: 390, height: 700 } });
       const out = path.join(outDir, t.id + '.webp');
@@ -110,8 +121,8 @@ async function toWebp(png, out) {
       total += kb;
       console.log((kb + ' KB').padStart(7), t.id, errs.length ? '(page errors: ' + errs[0].slice(0, 60) + ')' : '');
     } catch (e) { console.log('FAILED', t.id, e.message.split('\n')[0]); }
-    await ctx.close();
   }
+  await ctx.close();
   console.log('total', total, 'KB for', list.length, 'tools');
   await browser.close();
   server.close();
