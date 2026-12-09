@@ -16,7 +16,9 @@ refuse to update it. The expected certificate fingerprint (SHA-256) is pinned in
 | GitHub Actions cache (`heytools-signing-v1`) | **Removed on 9 December 2026.** The repository's Caches page showed 0 caches after the purge run. The build no longer reads any cache. |
 
 The build verifies the key against the pinned fingerprint and refuses to build if it differs or if the secrets are
-missing or invalid. It never generates a new key and never falls back to another copy.
+missing or invalid. It never falls back to another copy.
+
+One exception, for pull requests only: GitHub gives pull requests (Dependabot, forks) no secrets, so their build makes a **throwaway key** just to prove the app compiles. That APK is never uploaded, never published and is not installable as an update; pushes to `main` can never take this path.
 
 ## History (for the record)
 The key was first created inside the build and kept in the GitHub Actions cache. In a public repository a cache can be read by

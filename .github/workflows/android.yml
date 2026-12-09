@@ -55,6 +55,16 @@ jobs:
               rm -f "$DIR/heytools.p12"
             fi
           fi
+          CI_ONLY=false
+          if [ -z "$PASS" ] && [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            # Pull requests (Dependabot, forks) never receive secrets. They only need to prove the app compiles, so they use a
+            # throwaway key made for this run. That APK is never uploaded or published, and pushes to main never take this path.
+            PASS="$(openssl rand -hex 16)"
+            keytool -genkeypair -alias "$HEY_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 2 -storetype PKCS12 \
+              -dname "CN=HeyTools PR check, O=not a release key" -keystore "$DIR/heytools.p12" -storepass "$PASS" >/dev/null 2>&1
+            CI_ONLY=true
+            echo "::notice::Pull request build: using a throwaway key. This APK is for the compile check only and is not published."
+          fi
           if [ -z "$PASS" ]; then
             echo "::error::No valid signing key found. Set the ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD secrets (see SIGNING.md). Do not generate a replacement key."
             exit 1
@@ -63,10 +73,11 @@ jobs:
           chmod 600 "$DIR/heytools.p12"
           keytool -list -keystore "$DIR/heytools.p12" -storetype PKCS12 -alias "$HEY_KEY_ALIAS" -storepass "$PASS" >/dev/null
           FINGERPRINT="$(keytool -list -v -keystore "$DIR/heytools.p12" -storetype PKCS12 -alias "$HEY_KEY_ALIAS" -storepass "$PASS" | awk -F': ' '/SHA256:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
-          if [ "$FINGERPRINT" != "$EXPECTED_SIGNER_SHA256" ]; then
+          if [ "$CI_ONLY" != "true" ] && [ "$FINGERPRINT" != "$EXPECTED_SIGNER_SHA256" ]; then
             echo "::error::Signing certificate mismatch. Refusing to publish an incompatible Android update."
             exit 1
           fi
+          echo "HEY_CI_ONLY=$CI_ONLY" >> "$GITHUB_ENV"
           echo "HEY_KEYSTORE=$DIR/heytools.p12" >> "$GITHUB_ENV"
           echo "HEY_KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
           echo "Verified HeyTools signing certificate: $FINGERPRINT"
@@ -105,7 +116,7 @@ jobs:
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs HeyTools.apk | tee apk-signature.txt
           CERT="$(awk -F': ' '/certificate SHA-256 digest:/{print $NF; exit}' apk-signature.txt | tr -d ':' | tr '[:upper:]' '[:lower:]')"
-          test "$CERT" = "$EXPECTED_SIGNER_SHA256"
+          if [ "$HEY_CI_ONLY" = "true" ]; then echo "Pull request build (throwaway key): certificate pin not applied."; else test "$CERT" = "$EXPECTED_SIGNER_SHA256"; fi
           echo "Available Android package tools:"
           ls -l "$BUILD_TOOLS"/aapt*
           BADGING="$("$BUILD_TOOLS/aapt2" dump badging HeyTools.apk)"
@@ -123,6 +134,7 @@ jobs:
           echo "cert=$CERT" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: env.HEY_CI_ONLY != 'true'
         with:
           name: HeyTools-apk
           path: HeyTools.apk
