@@ -14,6 +14,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
 import java.io.RandomAccessFile;
+import java.security.MessageDigest;
 
 /**
  * Optional "All files access" for the Storage Analyzer. Nothing works until the person turns the permission on
@@ -127,5 +128,60 @@ public class StorageAccessPlugin extends Plugin {
       if (!f.delete()) { call.reject("Could not delete"); return; }
       call.resolve();
     } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+  }
+
+  private static String hex(byte[] b) {
+    StringBuilder sb = new StringBuilder(b.length * 2);
+    for (byte x : b) { sb.append(Character.forDigit((x >> 4) & 15, 16)); sb.append(Character.forDigit(x & 15, 16)); }
+    return sb.toString();
+  }
+
+  private static void feed(RandomAccessFile raf, MessageDigest md, long from, long count) throws Exception {
+    byte[] buf = new byte[1024 * 1024];
+    raf.seek(from);
+    long left = count;
+    while (left > 0) {
+      int n = raf.read(buf, 0, (int) Math.min(buf.length, left));
+      if (n < 0) break;
+      md.update(buf, 0, n);
+      left -= n;
+    }
+  }
+
+  /**
+   * SHA-256 done on the phone, so no file data crosses into the web view. mode "quick" hashes the size plus the first and
+   * last 64 KB, "edges" the size plus the first and last 4 MB, "full" the whole file. Runs on its own thread.
+   */
+  @PluginMethod
+  public void hashFile(final PluginCall call) {
+    final String path = call.getString("path");
+    final String mode = call.getString("mode") == null ? "full" : call.getString("mode");
+    new Thread(new Runnable() {
+      @Override public void run() {
+        try {
+          File f = checked(path);
+          long size = f.length();
+          MessageDigest md = MessageDigest.getInstance("SHA-256");
+          RandomAccessFile raf = new RandomAccessFile(f, "r");
+          try {
+            if ("full".equals(mode)) {
+              feed(raf, md, 0, size);
+            } else {
+              long edge = "quick".equals(mode) ? 64L * 1024L : 4L * 1024L * 1024L;
+              if (size <= edge * 2) {
+                feed(raf, md, 0, size);
+              } else {
+                feed(raf, md, 0, edge);
+                feed(raf, md, size - edge, edge);
+                md.update(Long.toString(size).getBytes("UTF-8"));
+              }
+            }
+          } finally { raf.close(); }
+          JSObject r = new JSObject();
+          r.put("h", hex(md.digest()));
+          call.resolve(r);
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+      }
+    }, "heytools-hash").start();
   }
 }

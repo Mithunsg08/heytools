@@ -15,6 +15,8 @@ await p.addInitScript(() => {
     storageRequestAll: async () => { window.__calls.push('request'); },
     storageListDir: async path => { if (!window.__granted || !tree[path]) throw new Error('nope'); return { entries: tree[path].map(([n, d, s]) => ({ n, d: !!d, s: s || 0, m: 1700000000000 })) }; },
     storageRead: async () => ({ data: dup }),
+    storageHash: async (path, mode) => { window.__calls.push('hash:' + mode); return { h: (path.endsWith('x.txt') && mode === 'quick' ? 'other-' : 'same-') + mode }; },
+    startWork: () => { window.__calls.push('work'); }, stopWork: () => { window.__calls.push('workstop'); },
     storageDelete: async path => { window.__deleted.push(path); } };
 });
 await p.goto(srv.base + 'storage-analyzer/'); await p.waitForTimeout(700);
@@ -30,6 +32,13 @@ await p.click('#natChips button:has-text("Whole phone")'); await p.waitForTimeou
 ok(await p.evaluate(() => !document.getElementById('results').classList.contains('hidden')), 'scan finishes and shows results');
 ok(/3 files/.test(await p.evaluate(() => document.body.innerText)), 'finds all 3 files (including nested)');
 await p.evaluate(() => { window.__sa && 0; }); 
+await p.click('[role=tab]:has-text("Duplicates"), button:has-text("Duplicates")'); await p.waitForTimeout(400);
+await p.click('button:has-text("Find duplicates")'); await p.waitForFunction(() => /2 copies/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
+const calls = await p.evaluate(() => window.__calls);
+ok(/2 copies/.test(await p.evaluate(() => document.body.innerText)), 'duplicates found with the native hasher (2 copies)');
+ok(calls.includes('hash:quick') && calls.includes('hash:full'), 'quick check first, full hash only for the survivors');
+ok(calls.filter(c => c === 'hash:full').length === 2, 'the file that failed the quick check is not read in full');
+ok(calls.includes('work') && calls.includes('workstop'), 'app is kept alive while checking, then released');
 ok(errs.length === 0, 'no page errors ' + errs.join('|'));
 await b.close(); srv.close();
 console.log(failed ? failed + ' FAILED' : 'storage native checks passed'); process.exit(failed ? 1 : 0);

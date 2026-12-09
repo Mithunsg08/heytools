@@ -114,6 +114,7 @@
     storageRequestAll: function () { return SA.requestAll(); },
     storageListDir: function (path) { return SA.listDir({ path: path }); },
     storageRead: function (path, offset, length) { return SA.readChunk({ path: path, offset: offset, length: length }); },
+    storageHash: function (path, mode) { return SA.hashFile({ path: path, mode: mode || 'full' }); },
     storageDelete: function (path) { return SA.deleteFile({ path: path }); },
     /* Read the clipboard through Android (the WebView blocks navigator.clipboard.readText). Works only while the app is in front. */
     hasClipboard: native && !!CB && !!CB.read,

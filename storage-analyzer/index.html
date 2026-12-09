@@ -317,9 +317,9 @@ async function walkNative(root,rootName){
  await Promise.all([work(),work(),work(),work()]);
 }
 async function scanNative(path,label){
- beginScan();seen=0;seenSize=0;S.rootName=label;S.rootHandle=null;S.canDelete=true;
+ beginScan();seen=0;seenSize=0;S.rootName=label;S.rootHandle=null;S.canDelete=true;hostWork(true,'Scanning storage');
  try{await walkNative(path,label)}catch(e){S.skipped++}
- finish();
+ hostWork(false);finish();
 }
 async function natRefresh(){
  if(!NAT)return;
@@ -484,6 +484,9 @@ function hexbuf(b){var u=new Uint8Array(b),s='';for(var i=0;i<u.length;i++)s+=(u
 var BIG=200*1024*1024,EDGE=4*1024*1024,CH=4*1024*1024,SMALL=16*1024*1024;
 async function hashFile(f,cancelled,onBytes){
  var file=f.file,size=file.size;
+ if(f.fullPath&&NAT&&NAT.storageHash){   /* Android app: hash natively, no file data crosses the bridge */
+  var nr=await NAT.storageHash(f.fullPath,size>BIG?'edges':'full');onBytes(size>BIG?2*EDGE:size);return{h:nr.h,partial:size>BIG};
+ }
  if(size>BIG){
   var a=new Uint8Array(await file.slice(0,EDGE).arrayBuffer()),b=new Uint8Array(await file.slice(size-EDGE,size).arrayBuffer());
   var m=new Uint8Array(a.length+b.length+8);m.set(a,0);m.set(b,a.length);new DataView(m.buffer).setFloat64(a.length+b.length,size);
@@ -494,23 +497,43 @@ async function hashFile(f,cancelled,onBytes){
  for(var o=0;o<size;o+=CH){if(cancelled())return null;var u=new Uint8Array(await file.slice(o,Math.min(size,o+CH)).arrayBuffer());s.update(u);onBytes(u.length);await tick()}
  return{h:s.hex(),partial:false};
 }
+var QK=64*1024;
+/* cheap fingerprint: size + first 64 KB + last 64 KB. Files that differ here cannot be duplicates, so most never need a full read. */
+async function quickHash(f){
+ if(f.fullPath&&NAT&&NAT.storageHash){return (await NAT.storageHash(f.fullPath,'quick')).h}
+ var file=f.file,size=file.size;
+ var a=new Uint8Array(await file.slice(0,Math.min(QK,size)).arrayBuffer()),b=size>QK?new Uint8Array(await file.slice(Math.max(QK,size-QK),size).arrayBuffer()):new Uint8Array(0);
+ var m=new Uint8Array(a.length+b.length);m.set(a,0);m.set(b,a.length);return hexbuf(await crypto.subtle.digest('SHA-256',m));
+}
+function withTimeout(p,ms){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error('timeout'))},ms);p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)})})}
+async function pool(items,n,fn){var i=0;async function w(){while(i<items.length&&!S.cancel){var k=i++;await fn(items[k],k)}}var ws=[];for(var j=0;j<n;j++)ws.push(w());await Promise.all(ws)}
+function hostWork(on,msg){try{var h=window.parent&&window.parent!==window?window.parent.HeyNative:window.HeyNative;if(h){on?h.startWork&&h.startWork('Storage Analyzer',msg||'Working'):h.stopWork&&h.stopWork()}}catch(e){}}
 async function findDups(statusEl,barEl){
  var by={};S.files.forEach(function(f){if(f.size>0){(by[f.size]=by[f.size]||[]).push(f)}});
  var cand=[];Object.keys(by).forEach(function(k){if(by[k].length>1)cand=cand.concat(by[k])});
- var todo=0;cand.forEach(function(f){todo+=f.size>BIG?2*EDGE:f.size});
- var done=0,groups={},cancelled=false;S.cancel=false;S.busy=true;
+ var groups={},cancelled=false;S.cancel=false;S.busy=true;hostWork(true,'Checking for duplicate files');
  statusEl.cancel=function(){S.cancel=true};
- for(var i=0;i<cand.length;i++){
-  if(S.cancel){cancelled=true;break}
-  var f=cand[i];
-  try{var r=await hashFile(f,function(){return S.cancel},function(n){done+=n;barEl.style.width=(todo?Math.min(100,done/todo*100):100)+'%'});
-   if(!r){cancelled=true;break}
-   var k=f.size+':'+r.h;(groups[k]=groups[k]||{files:[],partial:false}).files.push(f);if(r.partial)groups[k].partial=true}
-  catch(e){S.skipped++}
-  statusEl.textContent='Compared '+(i+1)+' of '+cand.length+' candidates · '+fmt(done)+' read';
-  if(i%5===0)await tick();
- }
- S.busy=false;
+ var conc=NAT?4:2;
+ try{
+  /* step 1: quick fingerprint of every candidate */
+  var qg={},qd=0,lastUi=0;
+  await pool(cand,conc,async function(f){
+   try{var q=await withTimeout(quickHash(f),60000);var k=f.size+':'+q;(qg[k]=qg[k]||[]).push(f)}catch(e){S.skipped++}
+   qd++;var n=performance.now();if(n-lastUi>120){lastUi=n;statusEl.textContent='Step 1 of 2: quick check '+qd.toLocaleString()+' of '+cand.length.toLocaleString();barEl.style.width=(qd/cand.length*45)+'%';await tick()}
+  });
+  if(S.cancel)cancelled=true;
+  var c2=[];Object.keys(qg).forEach(function(k){if(qg[k].length>1)c2=c2.concat(qg[k])});
+  /* step 2: full hash, only for files that still look identical */
+  var todo=0;c2.forEach(function(f){todo+=f.size>BIG?2*EDGE:f.size});
+  var done=0,fi=0;lastUi=0;
+  if(!cancelled)await pool(c2,conc,async function(f){
+   try{var r=await withTimeout(hashFile(f,function(){return S.cancel},function(n){done+=n}),f.size>BIG?180000:Math.max(60000,f.size/200000));
+    if(r){var k=f.size+':'+r.h;(groups[k]=groups[k]||{files:[],partial:false}).files.push(f);if(r.partial)groups[k].partial=true}}
+   catch(e){S.skipped++}
+   fi++;var n=performance.now();if(n-lastUi>120){lastUi=n;statusEl.textContent='Step 2 of 2: confirmed '+fi.toLocaleString()+' of '+c2.length.toLocaleString()+' · '+fmt(done)+' of '+fmt(todo)+' read';barEl.style.width=(45+(todo?Math.min(1,done/todo):1)*55)+'%';await tick()}
+  });
+  if(S.cancel)cancelled=true;
+ }finally{S.busy=false;hostWork(false)}
  var out=[];Object.keys(groups).forEach(function(k){var g=groups[k];if(g.files.length>1){g.files.sort(function(a,b){return a.mtime-b.mtime});out.push(g)}});
  out.sort(function(a,b){return b.files[0].size*(b.files.length-1)-a.files[0].size*(a.files.length-1)});
  S.dups={groups:out,cancelled:cancelled,cands:cand.length};
@@ -527,7 +550,7 @@ function vDups(v){
    cancel.onclick=function(){S.cancel=true};
    await findDups(status,pb);render()};
   v.appendChild(el('div',{cls:'empty'},[el('div',{cls:'big',text:'🧬'}),el('h2',{text:c.toLocaleString()+' files share a size with another file'}),
-   el('p',{text:'To confirm, the tool will read about '+fmt(sz)+' of those files on this device to compute a SHA-256 hash. Nothing is uploaded. Files over 200 MB are checked by their first and last 4 MB only.'}),
+   el('p',{text:'A quick check of the start and end of each file removes most non-duplicates first. Only files that still look identical are read in full for a SHA-256 hash (at most about '+fmt(sz)+', usually far less). Nothing is uploaded. Files over 200 MB are checked by their first and last 4 MB only.'}),
    el('div',{cls:'row-btns',style:'justify-content:center'},[run,cancel]),pr,status]));
   return;
  }
