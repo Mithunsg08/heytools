@@ -35,15 +35,6 @@ jobs:
       # ANDROID_KEYSTORE_PASSWORD). Secrets are encrypted and never visible in this public
       # repository. Never generate a replacement key: it would break updates for everyone
       # who already has the app installed (the certificate is pinned below).
-      #
-      # TEMPORARY MIGRATION FALLBACK: until the secrets are set, the old Actions cache copy is
-      # read (restore only, never saved again). Run "Signing key migration" -> set-secrets or
-      # export, then purge. See SIGNING.md. Once purged this step does nothing.
-      - name: Restore legacy cached key (fallback until the secrets are valid)
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/heytools-signing
-          key: heytools-signing-v1
 
       - name: Prepare and verify the signing key
         env:
@@ -52,7 +43,6 @@ jobs:
         run: |
           set -euo pipefail
           DIR="$RUNNER_TEMP/heytools-signing"
-          LEGACY="$HOME/heytools-signing"
           mkdir -p "$DIR"
           fp() { keytool -list -v -keystore "$1" -storetype PKCS12 -alias "$HEY_KEY_ALIAS" -storepass "$2" 2>/dev/null | awk -F': ' '/SHA256:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]'; }
           PASS=""
@@ -61,14 +51,9 @@ jobs:
             if printf '%s' "$KS_B64" | tr -d '[:space:]' | base64 --decode > "$DIR/heytools.p12" 2>/dev/null && [ "$(fp "$DIR/heytools.p12" "$KS_PASS")" = "$EXPECTED_SIGNER_SHA256" ]; then
               PASS="$KS_PASS"; echo "Using the signing key from GitHub Secrets."
             else
-              echo "::warning::The ANDROID_KEYSTORE_* secrets are set but are not a valid HeyTools key (bad base64, wrong password or wrong certificate). Fix them (see SIGNING.md). Trying the legacy cache copy instead."
+              echo "::error::The ANDROID_KEYSTORE_* secrets are set but are not a valid HeyTools key (bad base64, wrong password or wrong certificate). Fix them (see SIGNING.md). Not building with any other key."
               rm -f "$DIR/heytools.p12"
             fi
-          fi
-          if [ -z "$PASS" ] && [ -s "$LEGACY/heytools.p12" ] && [ -s "$LEGACY/pass.txt" ]; then
-            cp "$LEGACY/heytools.p12" "$DIR/heytools.p12"
-            PASS="$(cat "$LEGACY/pass.txt")"
-            echo "::warning::Signing key came from the legacy Actions cache. Move it to GitHub Secrets and purge the cache (see SIGNING.md)."
           fi
           if [ -z "$PASS" ]; then
             echo "::error::No valid signing key found. Set the ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD secrets (see SIGNING.md). Do not generate a replacement key."

@@ -12,35 +12,22 @@ refuse to update it. The expected certificate fingerprint (SHA-256) is pinned in
 
 | Place | Status |
 |---|---|
-| **GitHub Secrets** (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`) | The only intended home. Encrypted, never shown in logs or to visitors. |
-| GitHub Actions cache (`heytools-signing-v1`) | **Legacy.** In a public repository the cache can be read by anyone who can open the repo's workflows. The build only reads it as a temporary fallback and prints a warning. Move the key to Secrets and purge it. |
+| **GitHub Secrets** (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`) | The only home. Encrypted, never shown in logs or to visitors. |
+| GitHub Actions cache (`heytools-signing-v1`) | **Removed on 9 December 2026.** The repository's Caches page showed 0 caches after the purge run. The build no longer reads any cache. |
 
-The build verifies the key against the pinned fingerprint and refuses to build if it differs. It never
-generates a new key.
+The build verifies the key against the pinned fingerprint and refuses to build if it differs or if the secrets are
+missing or invalid. It never generates a new key and never falls back to another copy.
 
-## One-time migration (about 5 minutes)
+## History (for the record)
+The key was first created inside the build and kept in the GitHub Actions cache. In a public repository a cache can be read by
+anyone who can open the repo's workflows, so it was moved to Secrets (29 November 2026) and the cache copy was purged
+(9 December 2026). A one-time "Signing key migration" workflow did this and has been removed. Workflow artifacts of earlier runs
+never contained the key; only the cache did. The key cannot be rotated for already-installed apps without a reinstall, so the
+period in which the cache copy was readable cannot be undone; there is no evidence the key was misused.
 
-Pick **A** (everything inside GitHub, works from a phone) or **B** (you download it once).
-
-### A. Let a workflow copy it into Secrets
-1. GitHub → *Settings → Developer settings → Fine-grained tokens* → create a token for **this repository only**,
-   permission **Secrets: Read and write**, expiry 1 day.
-2. Repo → *Settings → Secrets and variables → Actions* → new secret `GH_ADMIN_TOKEN` = that token.
-3. *Actions → Signing key migration → Run workflow →* `set-secrets`.
-4. Delete the `GH_ADMIN_TOKEN` secret and the token.
-
-### B. Encrypted download
-1. Create a secret `KEY_EXPORT_PASSPHRASE` with 20+ random characters (`openssl rand -base64 24`) and keep a copy.
-2. *Actions → Signing key migration → Run workflow →* `export`. Download the `heytools-signing-encrypted` artifact (kept for 1 day).
-3. Decrypt on your computer:
-   `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in heytools-signing.tar.enc | tar -x`
-4. Set the secrets: `base64 -w0 heytools.p12` → `ANDROID_KEYSTORE_BASE64`, contents of `pass.txt` → `ANDROID_KEYSTORE_PASSWORD`.
-5. Delete the decrypted files and the `KEY_EXPORT_PASSPHRASE` secret. Keep one offline backup of the key somewhere private (password manager / encrypted drive).
-
-### Finish (both)
-1. Run **Build Android app**. The log must say *Using the signing key from GitHub Secrets*.
-2. Run *Signing key migration* → `purge` (it refuses to run unless both secrets exist). This deletes the cached copy.
-
-Note: GitHub Actions *artifacts* of earlier runs never contained the key; only the cache did.
-If you ever suspect the key leaked, it cannot be rotated for already-installed apps without a reinstall,
-so treat the cache exposure as the reason to purge it now.
+## What the owner still needs to do
+1. **Keep one offline backup** of `heytools.p12` and its password (password manager or encrypted drive, stored separately).
+   GitHub Secrets cannot be read back, so if the secrets are lost and there is no backup, installed apps can no longer be updated.
+2. Check *Settings → Secrets and variables → Actions* now and then: only the two `ANDROID_KEYSTORE_*` secrets should be there.
+3. If the key is ever replaced on purpose, tell users to uninstall and reinstall, and update the fingerprint above and in
+   `android.yml` in the same change.
