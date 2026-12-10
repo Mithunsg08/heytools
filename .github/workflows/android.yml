@@ -151,7 +151,7 @@ jobs:
 
       - name: Publish the latest APK as a release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: android-latest
           name: HeyTools for Android (latest)
@@ -174,7 +174,7 @@ jobs:
 
       - name: Publish a permanent numbered release (kept, never overwritten)
         if: github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && env.HEY_CI_ONLY != 'true'
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ inputs.release_tag }}
           name: HeyTools ${{ steps.ver.outputs.version }} (build ${{ github.run_number }})
