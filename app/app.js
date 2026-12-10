@@ -274,7 +274,7 @@
   function render() {
     renderCats(); renderNav(); renderGrid(); renderPinned(); renderRecent(); renderTray(); paintSaved();
     var hidden = LAYOUT.hidden.length;
-    $('homeSub').textContent = visibleTools().length + ' tools' + (hidden ? ' · ' + hidden + ' hidden' : '') + ' · Version 1.0';
+    $('homeSub').textContent = visibleTools().length + ' tools' + (hidden ? ' · ' + hidden + ' hidden' : '') + ' · Version ' + (window.HEY_VERSION || '1.0');
     var active = netFilter !== 'all' ? 1 : 0;
     $('filterCount').hidden = !active; $('filterCount').textContent = active;
   }
@@ -1547,6 +1547,9 @@
   });
   $('relExactBtn').addEventListener('click', function () { HN.requestExactPermission().then(paintReliability); });
 
+  document.querySelector('.sheet-body .jump').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var g = $(b.getAttribute('data-g')); if (g) g.scrollIntoView({ block: 'start', behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
   $('diagCopy').addEventListener('click', function () {
     diagText().then(function (txt) {
       var done = function (ok) { $('diagMsg').textContent = ok ? 'Copied. Paste it into your bug report.' : 'Could not copy. Select and copy it from the box below.'; if (!ok) { var b = $('diagBox'); b.hidden = false; b.value = txt; b.select(); } };

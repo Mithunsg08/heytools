@@ -502,3 +502,17 @@ body[data-density=compact] .ico{width:40px;height:40px;font-size:1.2rem;border-r
 .fontopt .fn{font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fontopt .fk{font-size:.72rem;color:var(--muted);font-family:var(--app-font,inherit)}
 button,input,select,textarea{font-family:inherit}
+
+/* large text and narrow screens: grids wrap instead of pushing the sheet sideways (WCAG reflow) */
+.themes{grid-template-columns:repeat(auto-fill,minmax(min(100%,6rem),1fr))!important}
+.fonts{grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr))!important}
+.sheet-body{overflow-wrap:anywhere}
+.sheet-body,.sheet-body>*,.set,.themes>*,.fonts>*,.set>div{min-width:0}
+.sheet-body{overflow-x:hidden}
+.sheet-body .btn,.sheet-body button.btn,.sheet-body a.btn{white-space:normal;max-width:100%;height:auto;min-height:44px;text-align:center}
+.sheet-head{flex-wrap:wrap;gap:8px}
+
+/* settings groups */
+.sheet-body .grp{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:26px 2px 8px;font-weight:700;scroll-margin-top:64px}
+.sheet-body .jump{position:sticky;top:0;z-index:2;display:flex;gap:8px;overflow-x:auto;padding:8px 0;margin:0 0 4px;background:var(--bg);scrollbar-width:none}
+.sheet-body .jump button{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:600;font-size:.88rem}

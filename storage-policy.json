@@ -297,6 +297,15 @@
    "exception": "Diagnostic log; intentionally unencrypted, can be cleared from the app."
   },
   {
+   "pattern": "heytools.devicetest.v1",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "device-test",
+   "kind": "web",
+   "why": "Pass/fail answers and short notes typed on the device-test page.",
+   "exception": "Plain local storage; holds only the tester's own test answers and is cleared with Start over."
+  },
+  {
    "pattern": "heytools.errlog",
    "class": "temporary",
    "encrypted": false,

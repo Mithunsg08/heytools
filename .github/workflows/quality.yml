@@ -22,6 +22,12 @@ jobs:
           node-version: 22
       - name: Validate tool registry, offline cache, manifests and JavaScript
         run: node scripts/validate-repo.js
+      - name: Version is consistent (version.json, app, build, changelog)
+        run: node scripts/sync-version.js --check
+      - name: App to Android bridge contract (every call has a native method)
+        run: node scripts/check-bridge.mjs
+      - name: Device-test page matches DEVICE_TESTING.md
+        run: node scripts/build-device-test.mjs --check
       - name: Every .js file and inline script parses
         run: node scripts/check-js-syntax.mjs
       - name: Generated website pages are up to date
@@ -69,5 +75,7 @@ jobs:
           node scripts/test-alarm-custom-tone.mjs
           node scripts/test-theme-font.mjs
           node scripts/test-error-log.mjs
+          node scripts/test-device-page.mjs
+          node scripts/test-reflow.mjs --tools
       - name: Offline test (offline tools precached and render with no network)
         run: node scripts/test-offline.mjs

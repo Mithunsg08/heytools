@@ -1,6 +1,6 @@
 # Real-device test checklist
 
-Automated tests check logic only. They cannot prove an alarm rings on every phone. Run this on at least one Xiaomi/POCO, one Samsung, one Motorola and Android 13, 14, 15 and 16 where possible. Mark each line Pass / Fail / Not tested.
+Automated tests check logic only. They cannot prove an alarm rings on every phone. Run this on at least one Xiaomi/POCO, one Samsung, one Motorola and Android 13, 14, 15 and 16 where possible. Mark each line Pass / Fail / Not tested. The easiest way is the interactive page at `device-test/` (open it on the phone, ideally inside the app): it records your answers, then copies a report or opens a prefilled GitHub issue. It is generated from this table by `scripts/build-device-test.mjs`, so edit the table here.
 
 | Area | Test |
 |---|---|

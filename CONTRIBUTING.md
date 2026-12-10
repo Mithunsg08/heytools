@@ -21,3 +21,11 @@ The same list runs in CI (`.github/workflows/quality.yml`). A change is ready wh
 2. Bump `VERSION` in `heytools-sw.js` when a precached file changes.
 3. Never create, export or commit a signing key. See `SIGNING.md`.
 4. Native features cannot be proven by these tests: add the case to `DEVICE_TESTING.md` and say plainly in the pull request what was not tested on a phone.
+
+## Releasing
+
+1. Put changes under `## Unreleased` in `CHANGELOG.md` as you work.
+2. Set the new number in `version.json`, then run `node scripts/sync-version.js` (CI runs it with `--check`).
+3. Rename `## Unreleased` to `## <version> (<date>)` and add a fresh empty `## Unreleased` above it.
+4. Push to `main`. The rolling `android-latest` release updates by itself.
+5. For a permanent numbered release, run the "Build Android app" workflow manually with `release_tag` set (for example `v1.1`). Its notes come from `scripts/release-notes.mjs`.

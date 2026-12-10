@@ -2,6 +2,11 @@ name: Build Android app
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Also publish a permanent numbered release with this tag (for example v1.0.140). Leave empty for a normal build.'
+        required: false
+        default: ''
   push:
     branches: [main]
     paths-ignore: ['**.md', 'dashboard/**']
@@ -24,6 +29,9 @@ jobs:
       EXPECTED_SIGNER_SHA256: 321beac46b1dbb353c1bd6cae9f6960301dd636d1141eed9a049cbfd6ff6f9e7
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Read the version (version.json is the single source)
+        id: ver
+        run: echo "version=$(node -p "require('./version.json').version")" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
@@ -131,7 +139,7 @@ jobs:
           echo "Verified APK metadata: package=$ACTUAL_PACKAGE versionCode=$ACTUAL_CODE versionName=$ACTUAL_NAME"
           test "$ACTUAL_PACKAGE" = "com.heytools.app"
           test "$ACTUAL_CODE" = "$GITHUB_RUN_NUMBER"
-          test "$ACTUAL_NAME" = "1.0"
+          test "$ACTUAL_NAME" = "$(node -p "require('./version.json').version")"
           echo "sha=$(sha256sum HeyTools.apk | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "cert=$CERT" >> "$GITHUB_OUTPUT"
 
@@ -148,7 +156,7 @@ jobs:
           tag_name: android-latest
           name: HeyTools for Android (latest)
           body: |
-            HeyTools 1.0 · Build ${{ github.run_number }}
+            HeyTools ${{ steps.ver.outputs.version }} · Build ${{ github.run_number }}
 
             Download HeyTools.apk on your phone and open it.
             The APK signature is verified against the existing HeyTools update certificate.
@@ -156,6 +164,22 @@ jobs:
             SHA-256: ${{ steps.apk.outputs.sha }}
             Check it on a computer: download HeyTools.apk.sha256 into the same folder and run `sha256sum -c HeyTools.apk.sha256`.
             Signing certificate SHA-256: ${{ steps.apk.outputs.cert }}
+          files: |
+            HeyTools.apk
+            HeyTools.apk.sha256
+
+      - name: Cut release notes from the changelog
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && env.HEY_CI_ONLY != 'true'
+        run: node scripts/release-notes.mjs > release-notes.md
+
+      - name: Publish a permanent numbered release (kept, never overwritten)
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && env.HEY_CI_ONLY != 'true'
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          name: HeyTools ${{ steps.ver.outputs.version }} (build ${{ github.run_number }})
+          body_path: release-notes.md
+          target_commitish: ${{ github.sha }}
           files: |
             HeyTools.apk
             HeyTools.apk.sha256

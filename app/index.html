@@ -140,6 +140,8 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="sheet-head"><h2 id="sheetTitle">Settings</h2><button class="btn" id="closeSheet" type="button">Done</button></div>
     <div class="sheet-body">
+      <nav class="jump" aria-label="Jump to a settings group"><button type="button" data-g="g-look">Look</button><button type="button" data-g="g-tools">Tools</button><button type="button" data-g="g-lock">Lock</button><button type="button" data-g="g-notify">Alarms</button><button type="button" data-g="g-backup">Backup</button><button type="button" data-g="g-privacy">Privacy</button></nav>
+      <h3 class="grp" id="g-look">Look and layout</h3>
       <div class="set">
         <span class="set-l">Theme</span>
         <p class="set-s">White and black by default. Pick any theme you like, including dark.</p>
@@ -149,25 +151,6 @@
         <span class="set-l">Font</span>
         <p class="set-s">Applies to the app and to every tool. Modern, curved, round, serif or code style.</p>
         <div class="fonts" id="fonts" role="radiogroup" aria-label="Font"></div>
-      </div>
-      <div class="set row">
-        <div><label class="set-l" for="optResume">Reopen where I left off</label><p class="set-s">Open the last tool you used next time.</p></div>
-        <input class="switch" type="checkbox" id="optResume">
-      </div>
-      <div class="set row" id="quickRow" hidden>
-        <div><label class="set-l" for="optQuick">Unlock private data with fingerprint or face</label><p class="set-s">Open your private data with your phone's fingerprint or face instead of typing the password. Turning it on needs your password. If you type the password instead, no fingerprint prompt appears.</p></div>
-        <input class="switch" type="checkbox" id="optQuick">
-      </div>
-      <div class="set row" id="lockRow" hidden>
-        <div><label class="set-l" for="optLock">App lock</label><p class="set-s">Ask for your fingerprint, face, PIN or pattern, the same as your phone's lock screen, each time HeyTools opens.</p></div>
-        <input class="switch" type="checkbox" id="optLock">
-      </div>
-      <div class="set">
-        <span class="set-l">Diagnostics</span>
-        <p class="set-s">If something breaks, HeyTools keeps the last 30 error messages on this device only. They hold no text you typed. Copy them to send with a bug report, or clear them.</p>
-        <div class="row-btns"><button class="btn" id="diagCopy" type="button">Copy error log</button><button class="btn" id="diagClear" type="button">Clear</button></div>
-        <p class="hint" id="diagMsg" role="status"></p>
-        <textarea id="diagBox" rows="6" readonly hidden aria-label="Error log" style="width:100%"></textarea>
       </div>
       <div class="set">
         <span class="set-l">Layout</span>
@@ -185,29 +168,26 @@
         <div><label class="set-l" for="optText">Show page text inside tools</label><p class="set-s">Off keeps only the tool on screen. Turn on to see guides and FAQs.</p></div>
         <input class="switch" type="checkbox" id="optText">
       </div>
+      <h3 class="grp" id="g-tools">Your tools</h3>
       <div class="set">
         <span class="set-l">Your tools</span>
         <p class="set-s" id="layoutInfo"></p>
         <div class="row-btns"><button class="btn primary" id="sheetCustomize" type="button"><svg class="i"><use href="#i-edit"/></svg>Reorder &amp; hide tools</button><button class="btn" id="sheetReset" type="button">Reset layout</button><button class="btn" id="sheetClearRecent" type="button">Clear history</button></div>
       </div>
-      <div class="set" id="appSet">
-        <span class="set-l">App</span>
-        <p class="set-s" id="verInfo">HeyTools on the web.</p>
-        <div class="row-btns">
-          <a class="btn primary" id="getAppBtn2" data-apk data-where="settings" href="https://github.com/Mithunsg08/heytools/releases/download/android-latest/HeyTools.apk" download hidden>Download Android app</a>
-          <button class="btn" id="checkUpdate" type="button" hidden>Check for updates</button>
-        </div>
-        <span class="set-l" style="margin-top:14px">Your data</span>
-        <p class="set-s">Create a password-protected encrypted backup of your notes, to-dos, habits, expenses, alarms and settings. Restore it on a new install or phone. Your private data is also always encrypted on this device. Choose how it opens: with your own password (optionally your fingerprint or face, which can only be turned on with the password), or with no password, where the key stays on this device and it opens automatically. Keep your passwords safe: a backup cannot be opened without its password, and nobody, including HeyTools, can recover a forgotten one. Not included: videos, music, recordings and Geo Camera photos (they are large, and Geo Camera photos are already in your Gallery), and your Spotify login.</p>
-        <div class="row-btns">
-          <button class="btn" id="backupBtn" type="button">Back up my data</button>
-          <button class="btn" id="restoreBtn" type="button">Restore from backup</button>
-          <button class="btn" id="pwBtn" type="button">Change password</button>
-          <button class="btn" id="modeBtn" type="button">Use no password</button>
-          <button class="btn" id="lockBtn" type="button">Lock now</button>
-          <input id="restoreFile" type="file" accept="application/json,.json,.htbackup,application/octet-stream" hidden>
-        </div>
+      <div class="set row">
+        <div><label class="set-l" for="optResume">Reopen where I left off</label><p class="set-s">Open the last tool you used next time.</p></div>
+        <input class="switch" type="checkbox" id="optResume">
       </div>
+      <h3 class="grp" id="g-lock">Lock and unlock</h3>
+      <div class="set row" id="quickRow" hidden>
+        <div><label class="set-l" for="optQuick">Unlock private data with fingerprint or face</label><p class="set-s">Open your private data with your phone's fingerprint or face instead of typing the password. Turning it on needs your password. If you type the password instead, no fingerprint prompt appears.</p></div>
+        <input class="switch" type="checkbox" id="optQuick">
+      </div>
+      <div class="set row" id="lockRow" hidden>
+        <div><label class="set-l" for="optLock">App lock</label><p class="set-s">Ask for your fingerprint, face, PIN or pattern, the same as your phone's lock screen, each time HeyTools opens.</p></div>
+        <input class="switch" type="checkbox" id="optLock">
+      </div>
+      <h3 class="grp" id="g-notify">Notifications and alarms</h3>
       <div class="set" id="notifSet">
         <span class="set-l">Notifications</span>
         <p class="set-s">Choose what HeyTools may notify you about. Reminders are created on your phone and are never sent through a server.</p>
@@ -235,6 +215,26 @@
           <div class="row-btns"><button class="btn primary" id="relTest" type="button">Test alarm in 1 minute</button></div>
         </div>
       </div>
+      <h3 class="grp" id="g-backup">Backup and app</h3>
+      <div class="set" id="appSet">
+        <span class="set-l">App</span>
+        <p class="set-s" id="verInfo">HeyTools on the web.</p>
+        <div class="row-btns">
+          <a class="btn primary" id="getAppBtn2" data-apk data-where="settings" href="https://github.com/Mithunsg08/heytools/releases/download/android-latest/HeyTools.apk" download hidden>Download Android app</a>
+          <button class="btn" id="checkUpdate" type="button" hidden>Check for updates</button>
+        </div>
+        <span class="set-l" style="margin-top:14px">Your data</span>
+        <p class="set-s">Create a password-protected encrypted backup of your notes, to-dos, habits, expenses, alarms and settings. Restore it on a new install or phone. Your private data is also always encrypted on this device. Choose how it opens: with your own password (optionally your fingerprint or face, which can only be turned on with the password), or with no password, where the key stays on this device and it opens automatically. Keep your passwords safe: a backup cannot be opened without its password, and nobody, including HeyTools, can recover a forgotten one. Not included: videos, music, recordings and Geo Camera photos (they are large, and Geo Camera photos are already in your Gallery), and your Spotify login.</p>
+        <div class="row-btns">
+          <button class="btn" id="backupBtn" type="button">Back up my data</button>
+          <button class="btn" id="restoreBtn" type="button">Restore from backup</button>
+          <button class="btn" id="pwBtn" type="button">Change password</button>
+          <button class="btn" id="modeBtn" type="button">Use no password</button>
+          <button class="btn" id="lockBtn" type="button">Lock now</button>
+          <input id="restoreFile" type="file" accept="application/json,.json,.htbackup,application/octet-stream" hidden>
+        </div>
+      </div>
+      <h3 class="grp" id="g-privacy">Privacy and data</h3>
       <div class="set" id="privSet">
         <span class="set-l">Privacy &amp; data</span>
         <p class="set-s">Your notes, trackers, photos and files stay on this device. HeyTools has no accounts and no ads. A few tools use the internet only when you use them (maps, weather, streaming, downloads).</p>
@@ -246,6 +246,13 @@
           <button class="btn danger" id="wipeBtn" type="button">Delete all my data</button>
         </div>
         <p class="hint">Delete removes notes, trackers, alarms, settings, saved recordings and photos kept inside HeyTools, and cancels every reminder. Photos already in your Gallery are not touched.</p>
+      </div>
+      <div class="set">
+        <span class="set-l">Diagnostics</span>
+        <p class="set-s">If something breaks, HeyTools keeps the last 30 error messages on this device only. They hold no text you typed. Copy them to send with a bug report, or clear them.</p>
+        <div class="row-btns"><button class="btn" id="diagCopy" type="button">Copy error log</button><button class="btn" id="diagClear" type="button">Clear</button></div>
+        <p class="hint" id="diagMsg" role="status"></p>
+        <textarea id="diagBox" rows="6" readonly hidden aria-label="Error log" style="width:100%"></textarea>
       </div>
       <div class="set">
         <button class="btn primary block install-btn" type="button" hidden>Install HeyTools app</button>
@@ -263,6 +270,7 @@
 <script src="../heynotify.js?v=38"></script>
 <script src="../track-config.js"></script>
 <script src="../heytrack.js"></script>
+<script src="version.js"></script>
 <script src="tools.js"></script>
 <script src="../hey-search.js"></script>
 <script src="native.js"></script>
