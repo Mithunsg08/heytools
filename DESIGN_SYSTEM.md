@@ -47,3 +47,9 @@ Section 8 of `hey-skin.css` then applies `!important` rules: pure black / white 
 - Tools with their own saved theme key (recorder `rc-theme`, calculator `calc-theme`, emulsion `emu-theme`, internet-speed `is_theme`, media-downloads `md-theme`, word-counter `wc-theme`, world-clock `theme`) render the same for every saved value inside the app.
 - Camera-style tools (`geo-camera`, `qr-scanner`, `document-scanner`, `flashlight`) keep their camera surface only.
 - Not covered: `earth-zipcode` loads Tailwind from a CDN, so its overlay chrome is checked online only.
+
+## Fonts (Settings → Font)
+Ten self-hosted fonts (all SIL OFL, files in `fonts/`, listed in `fonts/LICENSES.md`): Geist (default), Inter, Plus Jakarta Sans, Outfit, Sora (modern), Nunito, Fredoka (curved), Poppins (round), Lora (serif), JetBrains Mono (code). The choice is stored in `heytools.prefs.v2` (`font`). The shell sets `--app-font` on the app and pushes `--hs-font` and `--app-font` into every open tool frame (and loads `fonts/fonts.css` there), so the font and the theme change live and apply to every tool. Tested by `scripts/test-theme-font.mjs`. Not covered: text drawn on a canvas, and the two players (`OWN_UI`) keep their own display type for artwork.
+
+## Website content sources
+`scripts/build-site.js` generates the home and features pages. Per-tool "how to use / good to know / limits" come from `features-detail.json` (checked against each tool's page); the "Your data" line is derived from `storage-policy.json`. The storage calculator uses the measured APK size (`APK_BYTES` in the script, from the release asset); the comparison sheets state their check date and sources, and must be re-checked before the date is changed.

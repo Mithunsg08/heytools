@@ -1,0 +1,817 @@
+{
+ "video-player": {
+  "how": [
+   "Tap Import all and allow folder access, or tap Choose files.",
+   "Pick a video in the Library to play it.",
+   "For TV, open Live TV and search by name, country or category. For the web, use Stream & Search or paste a link.",
+   "Use CC to add captions and the settings button for speed and picture."
+  ],
+  "tips": [
+   "Played videos get a check mark and resume where you stopped. History can be switched off.",
+   "Captions can be loaded from a local SRT or VTT file, or searched online by movie name and saved on your device.",
+   "Settings has speed from 0.5x to 3x, a sleep timer, screenshots and picture-in-picture. Double-tap the sides to skip 10 seconds."
+  ],
+  "limits": [
+   "Live TV and streaming need internet. Some channels are offline or block browsers.",
+   "Local formats depend on your browser. MP4 (H.264/AAC), WebM and MOV usually work, MKV may not."
+  ]
+ },
+ "music-player": {
+  "how": [
+   "Tap Add music, then Choose files or Folder. Or tap Try the demo.",
+   "Pick a song from the Library. Press play.",
+   "Paste a Spotify, YouTube, SoundCloud, Apple Music, Deezer or audio link into the box and tap Play.",
+   "Use Queue to reorder and Shuffle queue to mix."
+  ],
+  "tips": [
+   "Look & feel offers themes, a Dance buddy and effects such as Stars, Floating notes and 3D rings.",
+   "Playback has speed from 0.75x to 2x, an A to B section loop and a sleep timer of 15 to 60 minutes.",
+   "Keys: Space play, arrows seek, N next, P previous, S shuffle, F full screen."
+  ],
+  "limits": [
+   "Streaming sources need internet. Full Spotify songs need a Premium account.",
+   "The equaliser and bass boost work on your own files and the demo only, not on streams."
+  ]
+ },
+ "recorder": {
+  "how": [
+   "Pick Voice, Video or Screen.",
+   "Allow microphone or camera access if asked.",
+   "Tap the big record button. Tap it again to stop.",
+   "Play, rename, share or download the recording from Your recordings."
+  ],
+  "tips": [
+   "Pause and resume keep one continuous file. The flag adds markers you can jump to later.",
+   "Settings has video quality (480p, 720p, 1080p), audio quality and a start countdown of 3, 5 or 10 seconds.",
+   "Keys: Space record or stop, P pause, M marker, F fullscreen."
+  ],
+  "limits": [
+   "Screen recording works on desktop browsers only.",
+   "Recordings are kept in this browser. Clearing site data deletes them, so download what you want to keep."
+  ]
+ },
+ "geo-camera": {
+  "how": [
+   "Allow camera and location when asked.",
+   "Choose Photo or Video, then pick a shape such as Full, 3:4, 1:1 or 9:16.",
+   "Tap the shutter button.",
+   "Open Preview to Share, Save or Delete."
+  ],
+  "tips": [
+   "Stamp fields lets you switch the map, flag, address, coordinates, time, weather and compass on or off. Presets are Default, Essentials, Survey and Private.",
+   "Privacy lets you show your location Exact, Rounded or Hidden on the photo.",
+   "Reports lists your shots, and Export CSV saves the list. You can also add a Note on the photo."
+  ],
+  "limits": [
+   "Address and weather need internet. Without it the camera still works.",
+   "Location must be allowed, or the stamp has no place or coordinates."
+  ]
+ },
+ "emulsion": {
+  "how": [
+   "Choose Image or Video at the top.",
+   "Start from Templates, or add Text, Shapes, Stickers or your own Photos.",
+   "Select an item to change its colour, size or position, and use Layers to reorder.",
+   "Choose a format such as PNG, JPG or WebP and tap Export."
+  ],
+  "tips": [
+   "Draw makes freehand strokes, and each stroke becomes its own layer.",
+   "Photo adjustments include brightness, contrast, saturation, hue, blur and pixelate, plus one-click looks.",
+   "Project JSON saves your design so you can open it again. Undo and Redo are always at the top."
+  ],
+  "limits": [
+   "Video export records the timeline in real time at 30 fps. A 20 second edit takes 20 seconds, and the tab must stay visible.",
+   "Applying a template replaces your current design. Undo brings it back."
+  ]
+ },
+ "video-loop": {
+  "how": [
+   "Choose or drop an MP4 or MOV clip.",
+   "Set how many hours it should play.",
+   "Tap Create loop.",
+   "Tap Download Video when it is ready."
+  ],
+  "tips": [
+   "It copies the existing frames instead of re-encoding, so the clip quality is unchanged.",
+   "It shows the final length, number of loops and approximate file size first.",
+   "The hours box takes part hours, such as 0.5, and has plus and minus buttons."
+  ],
+  "limits": [
+   "Length can be from 0.1 to 24 hours.",
+   "Only regular MP4 or MOV files work. Streaming-style (fragmented) MP4 files are refused."
+  ]
+ },
+ "media-downloads": {
+  "how": [
+   "Paste one or more direct file links, one per line, or tap Paste.",
+   "Choose how images should be saved and how many run in Parallel.",
+   "Tap Download, or press Ctrl + Enter.",
+   "Watch the Queue and save each file."
+  ],
+  "tips": [
+   "You can drop a text file full of links onto the page.",
+   "Images as can convert to PNG, JPG or WebP while downloading.",
+   "Retry failed and Clear finished tidy the queue. Recent links remembers earlier ones."
+  ],
+  "limits": [
+   "It needs direct file links. Pages such as YouTube, Instagram or TikTok do not work.",
+   "If a host blocks browser downloads, the item fails. Use Open link to save it with your browser instead."
+  ]
+ },
+ "image-compress": {
+  "how": [
+   "Choose Images or Videos, then drop or choose your files.",
+   "Type the target size in KB, or tap a preset such as 100 KB.",
+   "Pick JPG or WebP as the output format and tap Compress.",
+   "Download each file, or tap Download all as ZIP."
+  ],
+  "tips": [
+   "Presets run from 20 KB up to 1 MB, for forms and upload limits.",
+   "It lowers quality first and shrinks the dimensions only if it has to.",
+   "A before and after slider shows the new size and the percentage saved."
+  ],
+  "limits": [
+   "The smallest target is 0.5 KB.",
+   "Video is re-encoded in your browser and takes about as long as the video plays. Keep the tab open."
+  ]
+ },
+ "image-to-pdf-converter": {
+  "how": [
+   "Drop a file or tap to browse.",
+   "Pick the format in Convert to.",
+   "Watch the progress bar.",
+   "The result downloads by itself. Tap Download again if you need it."
+  ],
+  "tips": [
+   "It shows only formats that are valid for the file you added.",
+   "It also converts between image formats, and extracts audio from video.",
+   "PDF to Word and Excel pull out the text and rows."
+  ],
+  "limits": [
+   "Word, Excel, PowerPoint and video conversions download a helper the first time, so they need internet once.",
+   "Scanned PDFs without text need OCR, which is not included."
+  ]
+ },
+ "background-removal": {
+  "how": [
+   "Drop in a photo, choose an image or paste one.",
+   "Wait a few seconds while the cutout is made.",
+   "Choose Smart (AI) or Solid background and adjust edges if needed.",
+   "Pick a Background, then tap Download PNG."
+  ],
+  "tips": [
+   "You can add up to 8 images and tap Download all (ZIP).",
+   "Edge size trims a halo and Edge softness blends the cutout. Reset edges undoes both.",
+   "Solid background mode suits plain backdrops."
+  ],
+  "limits": [
+   "It accepts JPG, PNG and WebP.",
+   "Results can miss fine detail such as hair against a busy background."
+  ]
+ },
+ "barcode-generate": {
+  "how": [
+   "Choose QR Code or Barcode.",
+   "Pick the content type or the barcode format, then type your data.",
+   "Check the preview. It tells you if the value does not fit the format.",
+   "Tap Download PNG or Download SVG."
+  ],
+  "tips": [
+   "QR codes can hold a link, text, Wi-Fi details, an email or a phone number.",
+   "Error correction runs from Low (7%) to High (30%).",
+   "Copy image and Print are also available, and you can choose colours and download size."
+  ],
+  "limits": [
+   "Each barcode format only accepts certain characters, for example EAN-13 needs 12 or 13 digits.",
+   "Low contrast colours may not scan. Use a dark code on a light background."
+  ]
+ },
+ "expense-tracker": {
+  "how": [
+   "Enter the Amount, pick a Category and add a Note if you want.",
+   "Check the Date, then tap Add expense.",
+   "Use the Month box to look at another month.",
+   "Check By category, Top 5 expenses and the list below."
+  ],
+  "tips": [
+   "Set a Monthly budget to see how much of it you have used.",
+   "Export month CSV or Export all CSV saves your spending as a spreadsheet file.",
+   "In the app, you get a notice at 80% of your budget and when it is reached."
+  ],
+  "limits": [
+   "You pick one currency symbol. Amounts are not converted.",
+   "There is no sync or backup. Your data is only on this device, so export a CSV to keep a copy."
+  ]
+ },
+ "habit-tracker": {
+  "how": [
+   "Type a habit name and tap Add.",
+   "Tap the circle next to a habit each day to check in.",
+   "Tap it again to undo a check-in.",
+   "Open the Calendar tab to see a month for one habit."
+  ],
+  "tips": [
+   "Each habit shows a 7-day strip and a flame with its current streak.",
+   "Calendar shows current streak, best streak and the last 30 days as a percentage.",
+   "Turn on the daily reminder and pick the time."
+  ],
+  "limits": [
+   "Deleting a habit removes its history for good.",
+   "You can only check in for today. Past days cannot be edited, and there are no notes."
+  ]
+ },
+ "focus-timer": {
+  "how": [
+   "Pick Focus, Short break or Long break.",
+   "Tap Start. Tap Pause or Reset if you need to.",
+   "When time is up, the next session is ready for you to start.",
+   "Check your totals under Your focus."
+  ],
+  "tips": [
+   "Change the minutes for Focus, Short break and Long break. The defaults are 25, 5 and 15.",
+   "Skip jumps to the next session. A long break comes after every 4 focus sessions.",
+   "Stats show Today, Last 7 days and total sessions, plus recent sessions."
+  ],
+  "limits": [
+   "Sessions do not start by themselves. You tap Start each time.",
+   "Alerts when the app is closed need notification permission."
+  ]
+ },
+ "alarm-clock": {
+  "how": [
+   "Tap New alarm.",
+   "Set the Time. Add an optional date, a Label and repeat days.",
+   "Pick a Tone and a Snooze time, then tap Save.",
+   "When it rings, tap Snooze or Stop."
+  ],
+  "tips": [
+   "Tap the play button beside a tone to hear it before you choose it.",
+   "Add your own tone lets you pick an MP3, M4A, WAV or OGG sound from your phone, up to 8 MB.",
+   "Snooze can be 5, 10 or 15 minutes, or Off."
+  ],
+  "limits": [
+   "In a browser, alarms ring only while this page is open. The Android app rings even when closed.",
+   "Notifications must be allowed for alarms to ring."
+  ]
+ },
+ "notes-to-do-list": {
+  "how": [
+   "Tap Write a note, add a title and text, then tap Done.",
+   "Pick a Colour, a Folder and Labels for the note.",
+   "Open the To Do tab, type a task and set Due, Priority and Repeat.",
+   "Tick a task when it is done."
+  ],
+  "tips": [
+   "Pin a note to keep it at the top. Search finds text in notes, folders and labels.",
+   "Repeating tasks move to their next date when you tick them.",
+   "Remind me can be On the day, 1 day before or 2 days before."
+  ],
+  "limits": [
+   "Notes and tasks stay on this device and do not sync to other devices.",
+   "On the website, a closed page cannot send reminders. Phone alerts need the app or an open page."
+  ]
+ },
+ "world-clock": {
+  "how": [
+   "Search for a city or country and add it to Your cities.",
+   "Read the live times. US time zones are listed below.",
+   "Drag the time travel slider to see the same moment in every city.",
+   "Open the Stopwatch tab and tap Start. Tap Lap to record a split."
+  ],
+  "tips": [
+   "Back to now resets the slider after you plan a meeting.",
+   "The 12h and Seconds switches change how times show.",
+   "Lap data shows best, worst and average. Copy and CSV take your laps out."
+  ],
+  "limits": [
+   "The city list is built in, and the search shows only the first 14 matches.",
+   "It shows time only. There is no weather or alarms."
+  ]
+ },
+ "calculator": {
+  "how": [
+   "Pick a calculator from the list, such as Tip, Fuel cost, EMI or GST / VAT.",
+   "Enter your numbers or tap a quick button for the percentage.",
+   "Read the result, which updates as you type.",
+   "Choose a currency at the top for the money tools."
+  ],
+  "tips": [
+   "In the main calculator, type 200+10% to add ten percent.",
+   "The Discount calculator takes a second discount and tax.",
+   "GST / VAT can add or remove tax and shows the CGST and SGST halves."
+  ],
+  "limits": [
+   "Currency choice only changes the symbol. There is no conversion between currencies.",
+   "BMI is a guide only and is not medical advice."
+  ]
+ },
+ "scientific-calculator": {
+  "how": [
+   "Tap the keys or type on your keyboard.",
+   "Press = or Enter to get the answer.",
+   "Press 2nd for inverse functions, and DEG to switch between degrees, radians and gradians.",
+   "Open History to reuse an earlier line."
+  ],
+  "tips": [
+   "The square root of a negative number gives a complex answer, for example sqrt(-9) gives 3i.",
+   "Ans repeats the last answer, and the memory keys store a value.",
+   "It includes nCr, nPr, factorials, hyperbolic functions and EXP for scientific notation."
+  ],
+  "limits": [
+   "History lists only this visit and clears when you refresh the page.",
+   "Complex results use the imaginary unit i, not a graph or plot."
+  ]
+ },
+ "unit-converter": {
+  "how": [
+   "Pick a category such as Length or Weight.",
+   "Type a number in Value.",
+   "Choose the From and To units.",
+   "Read the result, or tap Swap to reverse the units."
+  ],
+  "tips": [
+   "All units shows your value in every unit of the category.",
+   "Results update as you type.",
+   "Categories are Length, Weight, Volume, Area, Speed, Time, Data and Temperature."
+  ],
+  "limits": [
+   "Currency is not included. Rates need internet.",
+   "The unit lists are fixed. You cannot add your own units."
+  ]
+ },
+ "word-counter": {
+  "how": [
+   "Type or paste text into the box, or tap Open file.",
+   "Read the counts for words, characters, sentences and paragraphs.",
+   "Pick a Character limit preset to see how many characters are left.",
+   "Check Keyword density for the words you use most."
+  ],
+  "tips": [
+   "Open file reads .txt and .md files. Download saves your text.",
+   "Case buttons change to UPPERCASE, lowercase, Title Case or Sentence case. Other buttons sort lines or remove duplicates.",
+   "Presets cover X post (280), Instagram caption, Meta description, Page title and SMS, or set a Custom limit."
+  ],
+  "limits": [
+   "Reading time uses 238 words a minute and speaking time 150. These are fixed averages.",
+   "Open file does not read Word or PDF files."
+  ]
+ },
+ "password-generator": {
+  "how": [
+   "Pick Random, Passphrase or PIN.",
+   "Set the length and the character types you want.",
+   "Tap Generate new.",
+   "Tap Copy password."
+  ],
+  "tips": [
+   "Avoid look-alikes skips characters such as I, l, 1, O and 0.",
+   "Exclude characters lets you remove any characters a site does not accept.",
+   "You can make 1, 5, 10 or 20 at once. With more than one, Download .txt saves the list."
+  ],
+  "limits": [
+   "Random is 4 to 128 characters, passphrases 3 to 10 words and PINs 4 to 12 digits.",
+   "It does not save passwords. Copy or download them before you leave."
+  ]
+ },
+ "qr-scanner": {
+  "how": [
+   "Tap Start camera and allow camera access.",
+   "Point it at a QR code or barcode.",
+   "Read the result and any link warnings.",
+   "Tap Copy, Share or Open link."
+  ],
+  "tips": [
+   "Scan from image reads a code from a picture on your device.",
+   "Warnings appear for http links, look-alike (xn--) hosts, IP addresses and link shorteners.",
+   "Scan history keeps the last 50 scans. View, copy or clear them."
+  ],
+  "limits": [
+   "It needs a browser with a built-in barcode detector, such as Chrome on Android or recent desktop Chrome or Edge.",
+   "Links never open on their own. Only web links get an Open link button."
+  ]
+ },
+ "compass": {
+  "how": [
+   "Tap Hoist the Compass and allow motion sensors.",
+   "Hold your phone flat and read the heading and compass point.",
+   "Enter treasure latitude and longitude, then tap Set Course.",
+   "Turn until the red X sits under the red pointer."
+  ],
+  "tips": [
+   "Find my position fills in your location, and Lock current heading sets a course from where you face.",
+   "Enter your local declination to show true north instead of magnetic north.",
+   "Bearing and distance are shown in kilometres and nautical miles."
+  ],
+  "limits": [
+   "On a computer there is no sensor, so you steer by dragging the dial or using the slider.",
+   "Find my position needs location permission."
+  ]
+ },
+ "spirit-level": {
+  "how": [
+   "Tap Start and allow motion sensors if asked.",
+   "Choose Flat surface or Upright / edge.",
+   "Place the phone on the surface and watch the bubble.",
+   "Tap Set zero here on a surface you know is flat to calibrate."
+  ],
+  "tips": [
+   "The angle shows the tilt in degrees to one decimal.",
+   "The bubble changes colour when the tilt is under 0.6 degrees.",
+   "The display range is 45 degrees each way."
+  ],
+  "limits": [
+   "It needs a phone with a motion sensor. Computers show a no sensor message.",
+   "It is only as accurate as your phone's sensor, so calibrate before you rely on it."
+  ]
+ },
+ "internet-speed": {
+  "how": [
+   "Pick a Duration and, if you like, the Streams and Unit.",
+   "Tap Start Test.",
+   "Wait through the latency, download and upload steps.",
+   "Read the results and the what can your connection handle scores."
+  ],
+  "tips": [
+   "Results include ping, jitter, packet loss and loaded latency, not only speed.",
+   "Copy result, Save as image and Share let you send the result.",
+   "Test history can be exported with Export CSV."
+  ],
+  "limits": [
+   "It needs internet. Tests run against speed.cloudflare.com and use real data.",
+   "Longer tests and more streams use more data. The page shows data used this session."
+  ]
+ },
+ "json-formatter": {
+  "how": [
+   "Paste your JSON into the box.",
+   "Pick 2 spaces, 4 spaces or Tab for the indent.",
+   "Tap Format to tidy it, or Minify to put it on one line.",
+   "Tap Copy or Download to take the result."
+  ],
+  "tips": [
+   "If the JSON is broken, the message names the line and column of the error.",
+   "Sort keys puts every key in alphabetical order, including keys inside nested objects.",
+   "Download saves the text as a file named data.json."
+  ],
+  "limits": [
+   "It works only on valid JSON. It does not repair broken JSON for you.",
+   "Comments and trailing commas are not valid JSON, so they show as errors."
+  ]
+ },
+ "color-picker": {
+  "how": [
+   "Tap the colour swatch to pick a colour, or type a HEX code.",
+   "Read the HEX, RGB and HSL values.",
+   "Tap Copy next to the code you need.",
+   "Tap a palette swatch to switch to that colour."
+  ],
+  "tips": [
+   "The palette shows the complement, two analogous colours and two triad colours of your pick.",
+   "The contrast box rates your colour on white and on black as AAA, AA, AA large only or Fail.",
+   "Eyedropper lets you pick any colour on your screen."
+  ],
+  "limits": [
+   "Eyedropper only works in browsers that support it. Otherwise the button is greyed out.",
+   "Contrast is checked against white and black only, not against any colour you choose."
+  ]
+ },
+ "flashlight": {
+  "how": [
+   "Choose a mode: Torch, Screen light, SOS or Strobe.",
+   "Tap the big power button to turn it on.",
+   "For Strobe, set the Speed. For Screen light, pick a screen colour.",
+   "Tap the button again, or tap the screen, to turn it off."
+  ],
+  "tips": [
+   "Screen light offers White, Warm, Red, Green and Blue.",
+   "SOS flashes the Morse pattern for SOS and repeats it until you stop.",
+   "The screen stays awake while the light is on, if your phone allows it."
+  ],
+  "limits": [
+   "If your phone cannot switch the torch from a web page, the screen is used as the light instead.",
+   "The light turns off when you leave the app or switch tabs."
+  ]
+ },
+ "countdown-timers": {
+  "how": [
+   "Type a name if you like, then set Hours, Minutes and Seconds, or tap a preset.",
+   "Tap Start timer.",
+   "Add more timers the same way. They run at the same time.",
+   "Use Pause, Reset or the delete button on each timer."
+  ],
+  "tips": [
+   "Presets cover 1, 5, 10, 15 and 30 minutes and 1 hour.",
+   "Running timers keep their time if you close the page.",
+   "When a timer ends you hear a chime and your phone vibrates, if it can."
+  ],
+  "limits": [
+   "Alerts when the page is closed need the HeyTools app or browser notification permission.",
+   "A time of zero is not accepted. Timers have no snooze."
+  ]
+ },
+ "water-tracker": {
+  "how": [
+   "Tap a size to log a drink: Small cup, Glass, Can or Bottle.",
+   "Watch the ring fill toward your daily goal.",
+   "Set your Daily goal in Settings.",
+   "Choose how often to be reminded, and the From and Until times."
+  ],
+  "tips": [
+   "Undo last removes the most recent drink you logged.",
+   "The Last 7 days chart shows each day's total against your goal.",
+   "The goal can be set from 500 to 8000 ml."
+  ],
+  "limits": [
+   "Amounts are in ml only.",
+   "Reminders need the HeyTools app or a browser that allows notifications."
+  ]
+ },
+ "sleep-calculator": {
+  "how": [
+   "Choose I want to wake up at, or I am going to bed at.",
+   "Set the time, or tap Use the time now when you are going to bed.",
+   "Read the suggested times with their number of cycles.",
+   "Tap Set an alarm to open the Alarm Clock."
+  ],
+  "tips": [
+   "Each suggestion shows the cycles and the hours of sleep.",
+   "Times with 5 or 6 cycles are marked Recommended.",
+   "Bedtime mode adds about 15 minutes to fall asleep."
+  ],
+  "limits": [
+   "It assumes fixed 90-minute cycles and 15 minutes to fall asleep. Your own sleep may differ.",
+   "It gives estimates only and is not medical advice."
+  ]
+ },
+ "breathing": {
+  "how": [
+   "Pick a pattern: Box 4-4-4-4, Relax 4-7-8, Calm 5-5 or Energise 6-2.",
+   "Pick a length: 1, 3 or 5 minutes.",
+   "Tap Start.",
+   "Follow the circle: breathe in as it grows, out as it shrinks."
+  ],
+  "tips": [
+   "The circle shows the current step and the seconds left in it.",
+   "Gentle vibration on each change can be switched off.",
+   "Stop ends a session at any time."
+  ],
+  "limits": [
+   "Pattern and length cannot be changed while a session runs.",
+   "Only the count of completed sessions is kept. Stopped sessions are not counted."
+  ]
+ },
+ "tally-counter": {
+  "how": [
+   "Tap the big button to add one.",
+   "Tap the minus button to take one off.",
+   "Pick a Target of 33, 99, 100 or 108 if you want one.",
+   "Add more counters with a name and the Add button."
+  ],
+  "tips": [
+   "You feel a longer buzz when you reach the target, and again at each multiple.",
+   "Keep the screen on stops the screen from sleeping while you count.",
+   "On a keyboard, Space or Enter adds one."
+  ],
+  "limits": [
+   "Targets are limited to None, 33, 99, 100 and 108.",
+   "You must keep at least one counter."
+  ]
+ },
+ "split-bills": {
+  "how": [
+   "Add the people in your group.",
+   "Add an expense: what for, amount, who paid and who shared it.",
+   "Add more expenses as they happen.",
+   "Read the Balances and the Settle up list."
+  ],
+  "tips": [
+   "Settle up shows a short list of who pays whom.",
+   "Copy summary copies the result so you can paste it into a chat.",
+   "You can change the currency symbol."
+  ],
+  "limits": [
+   "Every expense is split equally between the people you tick.",
+   "You need at least two people. There is no unequal split by amount."
+  ]
+ },
+ "date-calculator": {
+  "how": [
+   "Pick a tab: Between dates, Add / subtract, Age or Date facts.",
+   "Enter the dates or the amount.",
+   "The result updates as you type."
+  ],
+  "tips": [
+   "Between dates also shows weeks, business days and hours.",
+   "Age shows days lived and days to your next birthday.",
+   "Date facts gives the weekday, day of the year, ISO week number and quarter."
+  ],
+  "limits": [
+   "Business days count Monday to Friday only. Public holidays are not removed.",
+   "If the dates are in the wrong order, they are swapped for you."
+  ]
+ },
+ "encoder-hash": {
+  "how": [
+   "Pick a tab: Base64, URL, Hash or UUID & tokens.",
+   "Type or paste your text.",
+   "Tap Encode or Decode. Hashes appear as you type.",
+   "Tap Copy next to the result."
+  ],
+  "tips": [
+   "The Hash tab shows SHA-1, SHA-256, SHA-384 and SHA-512 at the same time.",
+   "Make UUIDs can create from 1 to 50 at once, and Copy all copies them together.",
+   "Make token builds a random token of 8 to 128 letters and numbers."
+  ],
+  "limits": [
+   "It does not make MD5 hashes.",
+   "Hashes are one-way. They cannot be turned back into the text."
+  ]
+ },
+ "markdown-editor": {
+  "how": [
+   "Type your Markdown in the Write tab.",
+   "Tap Preview to see the formatted result. On wide screens both show side by side.",
+   "Use the toolbar buttons for bold, italic, headings, lists, quote, code and links.",
+   "Tap Copy HTML, Download .md or Download .html."
+  ],
+  "tips": [
+   "Your document is saved on this device as you type.",
+   "Download .html gives a ready web page. Copy HTML copies only the body markup.",
+   "The counter under the editor shows words and characters."
+  ],
+  "limits": [
+   "Tables and images are not supported in the preview.",
+   "Links work only for http, https and mailto addresses."
+  ]
+ },
+ "image-resizer": {
+  "how": [
+   "Tap to choose an image, or drop one on the box.",
+   "Type a Width or Height, or tap a size such as 50% or HD.",
+   "Use Rotate left, Rotate right or Flip if needed.",
+   "Pick JPG, PNG or WebP and tap Download."
+  ],
+  "tips": [
+   "Keep the proportions changes the height for you when you change the width.",
+   "The preview line shows the original and new size, and the new file size.",
+   "Quality sets how strong the compression is for JPG and WebP. It is hidden for PNG."
+  ],
+  "limits": [
+   "Width and height are capped at 12000 px.",
+   "It resizes one image at a time. Use Image Compressor for batches."
+  ]
+ },
+ "spin-wheel": {
+  "how": [
+   "Type your options in the box, one per line, or tap a preset.",
+   "Tap Spin.",
+   "Read the winner under the wheel.",
+   "Tap Remove winner to take it off the wheel and spin again."
+  ],
+  "tips": [
+   "Presets include Yes / No, Dinner, Truth or dare, 1 to 10 and Coin flip.",
+   "Choose Wheel colours from Rainbow, Ocean, Sunset, Forest, Candy or Mono.",
+   "Save names a wheel so you can bring it back later. History lists recent results."
+  ],
+  "limits": [
+   "A wheel holds up to 30 options and needs at least 2.",
+   "Long option names are cut short on the wheel."
+  ]
+ },
+ "typing-test": {
+  "how": [
+   "Pick 30 s, 60 s or 2 min.",
+   "Tap the text and start typing. The timer starts on your first key.",
+   "Keep typing until time is up or the text ends.",
+   "Read your WPM, accuracy and mistakes, then tap New test."
+  ],
+  "tips": [
+   "Live WPM and accuracy show while you type.",
+   "Your best score for each length is remembered on this device.",
+   "Each new test mixes the built-in passages in a different order."
+  ],
+  "limits": [
+   "You cannot paste your own text. It uses built-in passages only.",
+   "Mistakes are counted but not corrected, so the cursor moves on."
+  ]
+ },
+ "cyber-rush": {
+  "how": [
+   "Tap START RUN.",
+   "Switch lanes with A and D or the arrow keys. On touch, swipe left or right.",
+   "Jump with W or Up, slide with S or Down. Hold Space or Shift to boost.",
+   "Crash or finish the level, then spend credits in the 4D GARAGE."
+  ],
+  "tips": [
+   "Close calls, coins and perfect jumps and slides build a combo multiplier up to x8.",
+   "Boost runs faster and earns more credits, but it uses boost energy.",
+   "Contracts give bigger credit payouts, and progress carries across runs."
+  ],
+  "limits": [
+   "It needs a browser with WebGL. Without it, the game shows a not available message.",
+   "If you crash or abandon a run, you keep only half of that run's credits."
+  ]
+ },
+ "dice-roller": {
+  "how": [
+   "Pick a game: Classic, Tabletop D4-D20, Five Dice, Higher or Lower or Lucky Seven.",
+   "Set the number of dice, or the dice type and modifier.",
+   "Tap Roll Dice, tap a die or press Space.",
+   "Read the total or your score."
+  ],
+  "tips": [
+   "Tabletop supports D4, D6, D8, D10, D12 and D20 with a modifier.",
+   "In Five Dice, tap a die to hold it and reroll the rest, up to 3 rolls a turn over 5 turns.",
+   "Your best scores and streaks are shown for each game. Sound can be switched off."
+  ],
+  "limits": [
+   "Classic rolls 1 to 6 dice only.",
+   "Five Dice is a simple Yahtzee-style game, not the full rules."
+  ]
+ },
+ "earth-zipcode": {
+  "how": [
+   "Turn the 3D globe and tap a place on it.",
+   "Or open Search and type a place or code.",
+   "Read the postal code, region, country and coordinates.",
+   "Tap Copy Zip Code."
+  ],
+  "tips": [
+   "My Location jumps to where you are, if you allow location access.",
+   "Some places have no standard postal code and show N/A.",
+   "The coordinates of the tapped point are shown under the code."
+  ],
+  "limits": [
+   "It needs internet. Lookups use OpenStreetMap services.",
+   "Location is used only when you tap My Location."
+  ]
+ },
+ "document-scanner": {
+  "how": [
+   "Tap Take photo or Choose from gallery.",
+   "Drag the four corner dots onto the page edges, or tap Auto-detect.",
+   "Pick a filter and tap Rotate 90° if needed, then tap Done.",
+   "Add more pages if you want, then choose a Margin and tap Download."
+  ],
+  "tips": [
+   "Filters are Original, Enhanced, Grayscale and Black & white.",
+   "You can reorder, edit and delete pages before exporting.",
+   "Download as PDF, PNG or JPEG. Several pages as images come in one ZIP."
+  ],
+  "limits": [
+   "It does not read text. There is no OCR, so the PDF is not searchable.",
+   "Large photos are scaled down, and pages are saved at about 1600 pixels on the long side."
+  ]
+ },
+ "clipboard-manager": {
+  "how": [
+   "Choose Allow all access or Only paste manually the first time.",
+   "Copy some text, then open the tool and tap Paste & save if needed.",
+   "Use Search history to find an item, or pin, copy or delete it.",
+   "Tap Select, pick several items and tap Merge."
+  ],
+  "tips": [
+   "Add text yourself lets you save a note without copying it first.",
+   "Merging joins items in the order you tap them. You can delete the originals after merging.",
+   "Settings can delete items after 1 hour, 24 hours, 7 days or 30 days."
+  ],
+  "limits": [
+   "It cannot read the clipboard in the background. Android and browsers only allow it while the tool is on screen.",
+   "In the Android app, the notification button Save what you just copied catches one copy at a time; without it, only the latest copy is seen when you return."
+  ]
+ },
+ "storage-analyzer": {
+  "how": [
+   "Tap Choose a folder or Choose files.",
+   "Wait for the scan. Only names, sizes and dates are read.",
+   "Open Overview, Largest, Old files or Duplicates.",
+   "Select files you want to remove and confirm."
+  ],
+  "tips": [
+   "Old files can be filtered by age, such as 6, 12 or 24 months.",
+   "Duplicates are matched by size and a SHA-256 check, and show how much space you could save.",
+   "Where deleting is not possible, you can export a CSV list instead."
+  ],
+  "limits": [
+   "On the website it reads only the folder or files you pick. In the Android app you can optionally allow All files access to scan the whole phone.",
+   "Deleting works only where the browser or the Android app allows it; otherwise export a CSV list."
+  ]
+ },
+ "privacy-dashboard": {
+  "how": [
+   "Open the page to see the permission status for camera, microphone and more.",
+   "Check Where your data goes, and filter by Stays on device or Uses internet.",
+   "Look at Your stored data to see which keys are encrypted or plain.",
+   "Use Controls if you want to delete data or change the sharing switch."
+  ],
+  "tips": [
+   "Each tool lists the host names it contacts, and only when you use that feature.",
+   "The stored-data view shows names and counts, never your values.",
+   "Share anonymous download counts is off by default."
+  ],
+  "limits": [
+   "Delete all data cannot be undone. Photos already in your Gallery and scheduled Android alarms are not removed.",
+   "A status of Unknown means the browser does not share it. It does not mean on or off."
+  ]
+ }
+}

@@ -12,6 +12,10 @@ const sandbox = { window: {} };
 new Function('window', fs.readFileSync(path.join(root, 'app/tools.js'), 'utf8'))(sandbox.window);
 const CATS = sandbox.window.HEY_CATS, ALL = sandbox.window.HEY_TOOLS;
 const FD = JSON.parse(fs.readFileSync(path.join(root, 'features-data.json'), 'utf8'));
+const FDET = JSON.parse(fs.readFileSync(path.join(root, 'features-detail.json'), 'utf8'));
+const SPOL = JSON.parse(fs.readFileSync(path.join(root, 'storage-policy.json'), 'utf8'));
+/* Measured size of the release APK (GitHub release asset android-latest, 9 Dec 2026): 21,902,935 bytes. Update when a release changes. */
+const APK_BYTES = 21902935, APK_MB = Math.round(APK_BYTES / 1e6 * 10) / 10, CHECKED = '10 December 2026';
 const local = ALL.filter((t) => !t.external && !t.appOnly);
 const ext = ALL.filter((t) => t.external);
 const guard = ALL.find((t) => t.appOnly);
@@ -28,9 +32,9 @@ const THEME_INIT = `<script>(function(){var d=document.documentElement,t=null;tr
 const THEME_JS = `<script>(function(){var b=document.getElementById('themeBtn');if(!b)return;var d=document.documentElement;function cur(){return d.getAttribute('data-theme')==='dark'?'dark':'light'}function sync(){var t=cur();b.setAttribute('aria-label',t==='dark'?'Switch to white theme':'Switch to black theme');b.setAttribute('aria-pressed',t==='dark');var m=document.querySelectorAll('meta[name=theme-color]');for(var i=0;i<m.length;i++)m[i].setAttribute('content',t==='dark'?'#000000':'#ffffff')}b.addEventListener('click',function(){var t=cur()==='dark'?'light':'dark';d.setAttribute('data-theme',t);d.style.colorScheme=t;try{localStorage.setItem('${THEME_KEY}',t)}catch(e){}sync()});sync()}())</script>`;
 const THEME_BTN = `<button class="tt" id="themeBtn" type="button" aria-label="Switch theme"><svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>`;
 const CSS = `
-:root{--bg:#fff;--ink:#000;--muted:#5f5f66;--line:rgba(0,0,0,.1);--hair:rgba(0,0,0,.08);--panel:#f6f6f8;--panel2:#ececf0;--blue:#0071e3;--blue2:#0062c3;--blue-ink:#fff;--tint:#f6f6f8;--ok:#1f7a35;--warn:#a04a00;--net:#c4001a;--r:16px;--btn-r:14px;--sf:"Geist",-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,system-ui,sans-serif;color-scheme:light}
-:root[data-theme=dark]{--bg:#000;--ink:#fff;--muted:#a1a1a8;--line:rgba(255,255,255,.12);--hair:rgba(255,255,255,.08);--panel:#0b0b0d;--panel2:#141417;--blue:#0a84ff;--blue2:#409cff;--tint:#0b0b0d;--ok:#30d158;--warn:#ff9f0a;--net:#ff453a;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#000;--ink:#fff;--muted:#a1a1a8;--line:rgba(255,255,255,.12);--hair:rgba(255,255,255,.08);--panel:#0b0b0d;--panel2:#141417;--blue:#0a84ff;--blue2:#409cff;--tint:#0b0b0d;--ok:#30d158;--warn:#ff9f0a;--net:#ff453a;color-scheme:dark}}
+:root{--bg:#fff;--ink:#000;--muted:#5f5f66;--line:rgba(0,0,0,.1);--hair:rgba(0,0,0,.08);--panel:#f6f6f8;--panel2:#ececf0;--blue:#0066cc;--blue2:#0057ad;--blue-ink:#fff;--tint:#f6f6f8;--ok:#1f7a35;--warn:#a04a00;--net:#c4001a;--r:16px;--btn-r:14px;--sf:"Geist",-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,system-ui,sans-serif;color-scheme:light}
+:root[data-theme=dark]{--blue-ink:#000;--bg:#000;--ink:#fff;--muted:#a1a1a8;--line:rgba(255,255,255,.12);--hair:rgba(255,255,255,.08);--panel:#0b0b0d;--panel2:#141417;--blue:#0a84ff;--blue2:#409cff;--tint:#0b0b0d;--ok:#30d158;--warn:#ff9f0a;--net:#ff453a;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--blue-ink:#000;--bg:#000;--ink:#fff;--muted:#a1a1a8;--line:rgba(255,255,255,.12);--hair:rgba(255,255,255,.08);--panel:#0b0b0d;--panel2:#141417;--blue:#0a84ff;--blue2:#409cff;--tint:#0b0b0d;--ok:#30d158;--warn:#ff9f0a;--net:#ff453a;color-scheme:dark}}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--sf);letter-spacing:-.006em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-variant-numeric:tabular-nums;transition:background-color .2s,color .2s}
 h1,h2,h3{font-family:var(--sf);line-height:1.1;margin:0;letter-spacing:-.02em;font-weight:600}
@@ -41,7 +45,7 @@ header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--b
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
 .logo{font-weight:600;font-size:1.2rem;color:var(--ink);letter-spacing:-.02em}.logo:hover{text-decoration:none}.logo span{opacity:.55;margin-left:1px}
 nav.m{display:flex;gap:4px;align-items:center}nav.m a{color:var(--ink);opacity:.72;font-size:.9rem;font-weight:500;padding:8px 14px;border-radius:99px;transition:background .15s,opacity .15s}nav.m a:hover,nav.m a[aria-current]{opacity:1;text-decoration:none;background:var(--panel)}
-nav.m a.btn{opacity:1;background:var(--blue);color:#fff;min-height:40px;padding:8px 18px;border:0;font-size:.88rem;border-radius:99px;margin-left:4px}
+nav.m a.btn{opacity:1;background:var(--blue);color:var(--blue-ink);min-height:40px;padding:8px 18px;border:0;font-size:.88rem;border-radius:99px;margin-left:4px}
 .tt{display:inline-grid;place-items:center;width:40px;height:40px;margin-left:4px;padding:0;border:1px solid var(--hair);border-radius:50%;background:var(--panel);color:var(--ink);cursor:pointer;transition:background .15s,transform .15s}.tt:hover{background:var(--panel2)}.tt:active{transform:scale(.94)}.tt svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tt-moon{display:none}:root[data-theme=dark] .tt-sun{display:none}:root[data-theme=dark] .tt-moon{display:block}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 26px;border-radius:var(--btn-r);font:600 1rem var(--sf);border:1px solid var(--line);color:var(--ink);background:var(--panel);cursor:pointer;letter-spacing:-.01em;transition:background .15s,transform .15s,box-shadow .15s;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 1px 2px rgba(0,0,0,.06)}.btn:active{transform:scale(.97)}
 .btn:hover{text-decoration:none;background:var(--panel2)}
@@ -87,6 +91,24 @@ footer{padding:36px 0 56px;background:var(--panel);color:var(--muted);font-size:
 .center{text-align:center}
 @media(max-width:560px){.wrap{padding:0 20px}nav.m a.btn{padding:8px 14px}}
 @media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}nav.m a.hide-s{display:none}.feat{grid-template-columns:1fr;text-align:left}.feat .phone{max-width:220px}.shots .phone:nth-child(2){transform:none}}
+
+.why{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.why .card h3{margin-bottom:6px}
+.calc{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.calc .box{border:1px solid var(--hair);border-radius:22px;background:var(--panel);padding:clamp(20px,3vw,30px)}
+.calc label{display:flex;justify-content:space-between;gap:10px;font-weight:600;margin:18px 0 8px}.calc label:first-child{margin-top:0}.calc label output{font-variant-numeric:tabular-nums;color:var(--blue)}
+.calc input[type=range]{width:100%;min-height:44px;accent-color:var(--blue)}
+.calc .pre{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.calc .pre button{min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 .85rem var(--sf);cursor:pointer}.calc .pre button[aria-pressed=true]{background:var(--blue);color:var(--blue-ink);border-color:transparent}
+.res{display:grid;gap:14px}.res .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--hair)}.res .row:last-child{border:0;padding:0}.res b{font-size:clamp(1.5rem,3.4vw,2.1rem);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.res .hi b{color:var(--blue)}
+.bar2{height:12px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:6px}.bar2 i{display:block;height:100%;background:var(--blue);border-radius:99px;min-width:3px;transition:width .3s}
+.tabs2{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.tabs2 button{min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 .92rem var(--sf);cursor:pointer}.tabs2 button[aria-selected=true]{background:var(--blue);color:var(--blue-ink);border-color:transparent}
+.sheet{overflow-x:auto;border:1px solid var(--hair);border-radius:18px;background:var(--bg)}.sheet table{border-collapse:collapse;width:100%;min-width:620px;font-size:.93rem}
+.sheet th,.sheet td{padding:13px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--hair)}.sheet tr:last-child th,.sheet tr:last-child td{border-bottom:0}
+.sheet thead th{background:var(--panel);font-weight:600;position:sticky;top:0}.sheet tbody th{font-weight:600;width:22%;color:var(--ink)}.sheet td{color:var(--muted)}.sheet .us{background:color-mix(in srgb,var(--blue) 7%,transparent);color:var(--ink)}
+.sheet .y::before{content:"\\2713  ";color:var(--ok);font-weight:700}.sheet .n::before{content:"\\2715  ";color:var(--muted);font-weight:700}
+.srcs{font-size:.82rem;color:var(--muted);margin-top:14px;line-height:1.6}
+.det{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:18px}.det h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px;font-weight:600}.det ol,.det ul{margin:0;padding-left:1.15em;font-size:.92rem;color:var(--ink)}.det li{margin:3px 0}
+.data-line{font-size:.88rem;color:var(--muted);margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--panel)}
+@media(max-width:760px){.calc{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 `;
 const NAV = (cur, up) => `<header class="top"><div class="wrap bar"><a class="logo" href="${up}">Hey<span>Tools</span></a><nav class="m" aria-label="Main"><a class="hide-s" href="${up}#tools"${cur === 'tools' ? ' aria-current="page"' : ''}>Tools</a><a href="${up}features/"${cur === 'features' ? ' aria-current="page"' : ''}>Features</a><a class="hide-s" href="${up}about/"${cur === 'about' ? ' aria-current="page"' : ''}>About</a><a class="hide-s" href="${up}privacy/">Privacy</a><a class="btn pri" href="${up}#get-app">Get the app</a>${THEME_BTN}</nav></div></header>`;
@@ -160,6 +182,73 @@ function home() {
 <div class="card"><span class="ico">⚡</span><h3>Fast and light</h3><p>Each tool is a small page that opens instantly. No bloated suite to wait for, and no account to create first.</p></div>
 </div></div></section>
 
+
+<section id="why"><div class="wrap"><div class="sh"><h2>Why HeyTools, and what makes it different</h2><p>Plenty of good single-purpose apps exist. HeyTools is for people who would rather install one small app than fifty, and who want to know where their data goes.</p></div>
+<div class="why">
+<div class="card"><span class="ico">1️⃣</span><h3>One install, ${N} jobs</h3><p>Players, recorder, notes, alarms, scanners, converters and calculators share one design, one theme and one font choice you control in Settings.</p></div>
+<div class="card"><span class="ico">🔒</span><h3>No account, no ads, no HeyTools server</h3><p>There is nothing to sign in to and nothing to upload to us, because we run no server that receives your content. Optional anonymous counts are off until you turn them on.</p></div>
+<div class="card"><span class="ico">🧾</span><h3>Honest about the online parts</h3><p>The <a href="privacy/">privacy page</a> lists every outside service a tool can contact (streaming, weather, speed test, downloads) and what it receives. Each tool is labelled offline, partly online or needs internet.</p></div>
+<div class="card"><span class="ico">🪶</span><h3>Small</h3><p>The Android download is ${APK_MB} MB for all ${N} tools. That is about ${(APK_MB / N).toFixed(2)} MB per tool. Use the calculator below with your own numbers.</p></div>
+<div class="card"><span class="ico">🛠️</span><h3>Checked on every change</h3><p>Accessibility, storage, security and offline tests run automatically on each update. They are safeguards, not a certification or an independent audit.</p></div>
+<div class="card"><span class="ico">🚫</span><h3>What it is not</h3><p>No cloud sync between devices, no sharing or teamwork, and the players rely on your phone’s built-in decoders, so they handle fewer formats than a dedicated player. See the comparison sheets.</p></div>
+</div></div></section>
+
+<section id="storage" class="alt"><div class="wrap"><div class="sh"><h2>Storage calculator: many apps or one?</h2><p>Enter how many single-purpose apps you would otherwise install and roughly how big each one is. The HeyTools figure is measured; yours is your estimate.</p></div>
+<div class="calc">
+<div class="box">
+<label for="nApps">Apps you would install <output id="nOut">50</output></label>
+<input id="nApps" type="range" min="1" max="60" value="50" aria-describedby="calcNote">
+<label for="sApp">Average size of one app <output id="sOut">30 MB</output></label>
+<input id="sApp" type="range" min="2" max="200" value="30" aria-describedby="calcNote">
+<div class="pre" role="group" aria-label="Quick sizes"><button type="button" data-mb="10" aria-pressed="false">10 MB</button><button type="button" data-mb="30" aria-pressed="true">30 MB</button><button type="button" data-mb="60" aria-pressed="false">60 MB</button><button type="button" data-mb="100" aria-pressed="false">100 MB</button></div>
+<p class="fine" id="calcNote">The average size is an assumption, not a measurement: app sizes vary a lot. To use real numbers, open your phone’s Settings, then Apps, sort by size, and enter what your own apps take.</p>
+</div>
+<div class="box res" aria-live="polite">
+<div class="row"><span>Your <b id="rN">50</b> separate apps</span><b id="rA">1.5 GB</b></div>
+<div><div class="bar2"><i id="barA" style="width:100%"></i></div></div>
+<div class="row"><span>HeyTools, all ${N} tools</span><b id="rH">${APK_MB} MB</b></div>
+<div><div class="bar2"><i id="barH" style="width:2%"></i></div></div>
+<div class="row hi"><span id="rLbl">You would save about</span><b id="rS">1.5 GB</b></div>
+<p class="fine" style="margin:0">HeyTools is ${APK_MB} MB to download (version 1.0, measured ${CHECKED}). Installed size and each app’s saved data are larger for both. HeyTools covers ${N} jobs; the apps you compare against may do more than the matching HeyTools tool.</p>
+</div></div></div></section>
+
+<section id="compare"><div class="wrap"><div class="sh"><h2>Compare with popular apps</h2><p>Three short sheets. Where another app is better, the sheet says so. Facts about other apps were checked on ${CHECKED} and link to their sources; terms change, so check the app’s own page before you decide.</p></div>
+<div class="tabs2" role="tablist" aria-label="Comparison sheets"><button role="tab" aria-selected="true" aria-controls="sh1" id="t1" type="button">Video and music</button><button role="tab" aria-selected="false" aria-controls="sh2" id="t2" type="button" tabindex="-1">Notes and tasks</button><button role="tab" aria-selected="false" aria-controls="sh3" id="t3" type="button" tabindex="-1">What you give up</button></div>
+
+<div class="sheet" role="tabpanel" tabindex="0" id="sh1" aria-labelledby="t1"><table><caption class="srcs" style="caption-side:bottom;text-align:left;padding:12px 16px">VLC is built by the VideoLAN project; Spotify Free limits are from a SoundGuys comparison (12 June 2025). Sources below.</caption>
+<thead><tr><th scope="col">Video and music</th><th scope="col" class="us">HeyTools (Video and Music Player)</th><th scope="col">VLC for Android</th><th scope="col">Spotify Free</th></tr></thead><tbody>
+<tr><th scope="row">Price</th><td class="us y">Free</td><td class="y">Free</td><td class="y">Free plan with limits</td></tr>
+<tr><th scope="row">Account needed</th><td class="us y">No</td><td class="y">No</td><td class="n">Yes, a Spotify account</td></tr>
+<tr><th scope="row">Ads</th><td class="us y">None</td><td class="y">None</td><td class="n">Ads between songs</td></tr>
+<tr><th scope="row">Your own files</th><td class="us y">Videos and music from your phone</td><td class="y">Yes, and it plays a very wide range of formats</td><td class="n">Streaming catalogue</td></tr>
+<tr><th scope="row">Live TV and web links</th><td class="us y">Live TV list, stream search and pasted links (needs internet)</td><td class="y">Network streams you open yourself</td><td class="n">No</td></tr>
+<tr><th scope="row">Offline downloads</th><td class="us y">Your own files play offline</td><td class="y">Your own files play offline</td><td class="n">Premium only</td></tr>
+<tr><th scope="row">Formats</th><td class="us">Whatever your phone’s built-in decoders play (MKV may not work)</td><td>Built for broad format support: the better choice for unusual files</td><td>Not applicable</td></tr>
+<tr><th scope="row">Source code</th><td class="us">Public to read, not open source</td><td>Open source</td><td>Closed</td></tr>
+</tbody></table></div>
+
+<div class="sheet" role="tabpanel" tabindex="0" id="sh2" aria-labelledby="t2" hidden><table><caption class="srcs" style="caption-side:bottom;text-align:left;padding:12px 16px">Account and sync facts for Google Keep are from TechRadar (1 April 2024); Microsoft To Do from Microsoft’s support page. Sources below.</caption>
+<thead><tr><th scope="col">Notes and tasks</th><th scope="col" class="us">HeyTools (Notes and To-do, Habits, Expenses)</th><th scope="col">Google Keep</th><th scope="col">Microsoft To Do</th></tr></thead><tbody>
+<tr><th scope="row">Account needed</th><td class="us y">No</td><td class="n">Yes, a Google account</td><td class="n">Yes: free with a personal Microsoft account; work or school accounts need a supported licence</td></tr>
+<tr><th scope="row">Sync across devices</th><td class="us n">No. Move data with an encrypted backup file</td><td class="y">Yes, while connected to the internet</td><td class="y">Yes, with your account</td></tr>
+<tr><th scope="row">Where data lives</th><td class="us y">On your device only; encrypted in the Android app</td><td>In your Google account</td><td>In your Microsoft account</td></tr>
+<tr><th scope="row">Habits and expenses</th><td class="us y">Built in, same app</td><td>Notes and lists only</td><td>Tasks and lists only</td></tr>
+<tr><th scope="row">Sharing and teamwork</th><td class="us n">None</td><td class="y">Notes can be shared</td><td class="y">Lists can be shared</td></tr>
+<tr><th scope="row">Reminders</th><td class="us y">Notifications from the Android app</td><td>Yes</td><td>Yes</td></tr>
+</tbody></table></div>
+
+<div class="sheet" role="tabpanel" tabindex="0" id="sh3" aria-labelledby="t3" hidden><table><caption class="srcs" style="caption-side:bottom;text-align:left;padding:12px 16px">This sheet describes HeyTools only, so you can judge the trade-off.</caption>
+<thead><tr><th scope="col">If you need…</th><th scope="col" class="us">HeyTools</th><th scope="col">Better to use</th></tr></thead><tbody>
+<tr><th scope="row">Notes on your phone and laptop</th><td class="us n">No sync between devices</td><td>An account-based notes app</td></tr>
+<tr><th scope="row">Playing every kind of video file</th><td class="us">Limited to what your phone can decode</td><td>A dedicated player such as VLC</td></tr>
+<tr><th scope="row">Working with other people</th><td class="us n">No sharing or accounts</td><td>A cloud tool built for teams</td></tr>
+<tr><th scope="row">A professional editor, scanner or recorder</th><td class="us">Everyday features only</td><td>A specialist app</td></tr>
+<tr><th scope="row">No account, no ads, data on the device</th><td class="us y">Yes</td><td>That is the case HeyTools is built for</td></tr>
+<tr><th scope="row">One small install for many small jobs</th><td class="us y">${APK_MB} MB for ${N} tools</td><td>Separate apps add up: try the calculator above</td></tr>
+</tbody></table></div>
+<p class="srcs">Sources: <a href="https://www.soundguys.com/free-spotify-vs-premium-36632/" rel="noopener">SoundGuys, Spotify Free vs Premium</a> · <a href="https://www.techradar.com/computing/websites-apps/in-praise-of-google-keep-an-ode-to-the-digital-notebook-for-modern-minds" rel="noopener">TechRadar on Google Keep</a> · <a href="https://support.microsoft.com/en-us/Outlook/which-accounts-can-i-use-microsoft-to-do-with" rel="noopener">Microsoft: accounts for To Do</a> · <a href="https://www.videolan.org/vlc/" rel="noopener">VideoLAN: VLC</a>. Spotify and VLC account and ad details are as published on their own sites.</p>
+</div></section>
+
 <section id="tools"><div class="wrap"><div class="sh"><h2>All ${N} tools</h2><p>Tap a tool to open it. The label shows whether it works offline. <a href="features/">Read what each one can do →</a></p></div>
 <div class="tools-bar" role="group" aria-label="Filter tools">${chips}<input class="search" id="q" type="search" placeholder="Search tools" aria-label="Search tools"></div>
 <div class="grid" id="grid">${grid}</div><p id="none" class="fine" hidden>No tool matches that search.</p>
@@ -196,13 +285,44 @@ ${CATS.filter((c) => local.some((t) => t.cat === c.id)).map((c) => `<h3 style="m
 
 <section id="faq"><div class="wrap faq" style="margin:auto"><div class="sh"><h2>Questions</h2></div>${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
 </main>` + FOOT('') + `
-<script src="hey-search.js"></script><script src="track-config.js"></script><script src="heytrack.js"></script><script src="install-prompt.js" defer></script>
+<script>(function(){var n=document.getElementById('nApps'),a=document.getElementById('sApp');if(!n||!a)return;var H=${APK_MB},T=${N};function f(mb){return mb>=1024?(mb/1024).toFixed(mb>=10240?0:1)+' GB':Math.round(mb)+' MB'}
+function run(){var c=+n.value,s=+a.value,tot=c*s,sv=tot-H;document.getElementById('nOut').textContent=c;document.getElementById('sOut').textContent=s+' MB';document.getElementById('rN').textContent=c;document.getElementById('rA').textContent=f(tot);document.getElementById('rH').textContent=H+' MB';
+var m=Math.max(tot,H);document.getElementById('barA').style.width=Math.max(3,tot/m*100)+'%';document.getElementById('barH').style.width=Math.max(2,H/m*100)+'%';
+document.getElementById('rLbl').textContent=sv>=0?'You would save about':'HeyTools would take more by about';document.getElementById('rS').textContent=f(Math.abs(sv));
+[].forEach.call(document.querySelectorAll('.calc .pre button'),function(b){b.setAttribute('aria-pressed',String(+b.dataset.mb===s))})}
+n.oninput=a.oninput=run;[].forEach.call(document.querySelectorAll('.calc .pre button'),function(b){b.onclick=function(){a.value=b.dataset.mb;run()}});run();
+var tabs=[].slice.call(document.querySelectorAll('.tabs2 [role=tab]'));function sel(t){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on});t.focus()}
+tabs.forEach(function(t,i){t.onclick=function(){sel(t)};t.onkeydown=function(e){var k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(k){e.preventDefault();sel(tabs[(i+k+tabs.length)%tabs.length])}}})})();</script><script src="hey-search.js"></script><script src="track-config.js"></script><script src="heytrack.js"></script><script src="install-prompt.js" defer></script>
 <script>(function(){var g=document.getElementById('grid'),cs=[].slice.call(g.children),q=document.getElementById('q'),bs=[].slice.call(document.querySelectorAll('.chip')),f='all',n=document.getElementById('none');
 var T=window.HEY_TOOLS_LITE||{};function run(){var t=q.value.trim(),c=0,sc=[];cs.forEach(function(e,i){var s=1;if(t){var o=T[e.dataset.id]||{id:e.dataset.id,name:e.querySelector('h3').textContent,desc:e.querySelector('p').textContent,cat:e.dataset.cat};s=window.HeySearch?window.HeySearch.score(o,t):(e.dataset.q.indexOf(t.toLowerCase())>=0?1:0)}var ok=(f==='all'||e.dataset.cat===f)&&s>0;e.hidden=!ok;if(ok){c++;sc.push([e,s,i])}});if(t){sc.sort(function(a,b){return b[1]-a[1]||a[2]-b[2]});sc.forEach(function(x){g.appendChild(x[0])})}else{cs.forEach(function(e){g.appendChild(e)})}n.hidden=c>0}
 bs.forEach(function(b){b.onclick=function(){f=b.dataset.f;bs.forEach(function(x){x.setAttribute('aria-pressed',x===b)});run()}});q.oninput=run;try{var pq=new URLSearchParams(location.search).get('q');if(pq){q.value=pq;run()}}catch(e){}
 var ua=navigator.userAgent||'',k=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/i.test(ua)?'android':'desktop',c=document.querySelector('[data-for="'+k+'"]');if(c){c.classList.add('is-you');c.parentNode.insertBefore(c,c.parentNode.firstChild)}})();</script>
 </body></html>
 `;
+}
+
+
+const CATINTRO = {
+  media: 'Players and recorders that work with files on your own phone. Streaming and live TV need internet; your own files do not.',
+  image: 'Resize, compress, convert and scan images and PDFs on your device. The files you pick are processed locally and are not uploaded.',
+  daily: 'Notes, trackers, timers and reminders for the everyday. Data stays on your device and is encrypted inside the Android app.',
+  utility: 'Small tools for quick jobs: calculators, converters, scanners, a flashlight, a compass and more. Most work with no connection.',
+  dev: 'Formatters, encoders and pickers for people who build things. Everything runs in the page, so what you paste stays with you.',
+  games: 'A few games for short breaks, built to run in the page without an account.',
+  business: 'Money tools for bills, budgets and invoices that keep their figures on your device.'
+};
+const PERM_TXT = { video: 'Asks for access to your videos (a folder you choose).', audio: 'Asks for access to your music (a folder you choose).', camera: 'Asks for the camera.', mic: 'Asks for the microphone, and the camera or screen when you record video or screen.', motion: 'Uses the motion sensor.', geo: 'Asks for the camera and your location.', torch: 'Uses the camera light.' };
+function dataLine(t) {
+  const keys = SPOL.keys.filter((k) => k.tool === t.id);
+  if (!keys.length) return 'HeyTools keeps nothing for this tool beyond what is on screen. There is no saved history.';
+  if (keys.some((k) => k.encrypted === 'app-only' || k.encrypted === true)) return 'Saved on this device only, never sent to HeyTools. Encrypted in the Android app; on the website it sits in your browser’s local storage, unencrypted.';
+  return 'Settings and history are saved on this device only and are not sent to HeyTools.';
+}
+function detail(t) {
+  const d = FDET[t.id]; if (!d) return '';
+  const li = (a) => a.map((x) => `<li>${esc(x)}</li>`).join('');
+  return `<div class="det"><div><h3>How to use it</h3><ol>${li(d.how)}</ol></div><div><h3>Good to know</h3><ul>${li(d.tips)}</ul></div><div><h3>Limits</h3><ul>${li(d.limits)}</ul></div></div>` +
+    `<p class="data-line"><b>Your data:</b> ${esc(dataLine(t))}${t.perm && PERM_TXT[t.perm] ? ' <b>Permission:</b> ' + esc(PERM_TXT[t.perm]) : ''}</p>`;
 }
 
 /* ---------------- features page ---------------- */
@@ -215,7 +335,7 @@ function features() {
   let body = '';
   for (const c of CATS) {
     const ts = local.filter((t) => t.cat === c.id); if (!ts.length) continue;
-    body += `<h2 class="cat-h" id="c-${c.id}">${esc(c.label)}</h2>` + ts.map((t) => `<article class="feat" id="${t.id}"><div class="phone">${shot(t, '../')}</div><div><h2>${esc(t.icon)} ${esc(t.name)}</h2><p style="margin:8px 0 10px;color:var(--muted)">${esc(t.desc)}</p>${badge(t)}${t.netNote ? `<p class="fine">${esc(t.netNote)}</p>` : ''}<ul>${FD[t.id].map((f) => `<li>${esc(f)}</li>`).join('')}</ul><a class="btn pri" href="../${t.id}/">Open ${esc(t.name)}</a></div></article>`).join('');
+    body += `<h2 class="cat-h" id="c-${c.id}">${esc(c.label)}</h2><p class="fine" style="max-width:70ch">${esc(CATINTRO[c.id] || '')}</p>` + ts.map((t) => `<article class="feat" id="${t.id}"><div class="phone">${shot(t, '../')}</div><div><h2>${esc(t.icon)} ${esc(t.name)}</h2><p style="margin:8px 0 10px;color:var(--muted)">${esc(t.desc)}</p>${badge(t)}${t.netNote ? `<p class="fine">${esc(t.netNote)}</p>` : ''}<ul>${FD[t.id].map((f) => `<li>${esc(f)}</li>`).join('')}</ul>${detail(t)}<a class="btn pri" style="margin-top:16px" href="../${t.id}/">Open ${esc(t.name)}</a></div></article>`).join('');
   }
   const guardCard = guard ? `<article class="feat" id="${guard.id}"><div class="phone" style="display:grid;place-items:center;font-size:4rem;aspect-ratio:9/12;background:linear-gradient(160deg,#14213D,#2B4EFF)">🛡️</div><div><h2>${esc(guard.name)}</h2><p style="margin:8px 0 10px;color:var(--muted)">${esc(guard.desc)}</p><span class="bd ok">Android app only</span><ul><li>Arms when the phone is charging and sounds a loud alarm if the charger is unplugged</li><li>Detects a real snatch (carried away, not just picked up and put down), locks the screen and sounds the siren</li><li>Alarm keeps going until you unlock the phone, or until your own time limit</li><li>History log of events, kept on the device</li></ul><p class="fine">It cannot stop a hardware force-restart or the power menu; Android does not allow that without special powers.</p><a class="btn pri" href="../#get-app">Get the Android app</a></div></article>` : '';
   return HEAD({ title: `HeyTools features: screenshots of all ${N} tools`, desc: `See what every HeyTools tool does, with screenshots: video and music player, recorder, geo camera, notes, trackers, converters, calculators, games and more. Free, private, no account.`, url: BASE + '/features/', up: '../', ld }) + NAV('features', '../') + `

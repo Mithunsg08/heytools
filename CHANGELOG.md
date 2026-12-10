@@ -2,6 +2,11 @@
 
 Format: newest first. Each release lists what changed for users. Build number = GitHub Actions run number shown in Settings.
 
+## 10 December 2026
+- Settings has a Font picker (10 fonts); font and theme now reach every open tool at once.
+- Alignment fixes in shared tool styles (tables, form rows, notice buttons, empty states).
+- Website: storage calculator, "why HeyTools", three comparison sheets with sources, and a detailed features page (how to use, good to know, limits, where your data lives). Screenshots retaken inside the app.
+
 ## Unreleased
 - Smarter search (app and website): finds tools by what you mean, not only the exact name — "bg remove", "compres photo", "mp3", "wake up", typos, synonyms and initials. Tested with 130+ queries (`scripts/test-search.js`).
 - Fixed: the APK did not bundle hey-skin.css and hey-ui.css (stylesheets at the repo root were skipped), so tools inside the app were unstyled compared with the website. Now bundled, and a validation check guards it.
