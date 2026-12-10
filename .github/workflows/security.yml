@@ -17,6 +17,7 @@ jobs:
   source-checks:
     name: Source and dependency security checks
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

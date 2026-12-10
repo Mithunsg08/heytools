@@ -18,6 +18,7 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       HEY_KEY_ALIAS: heytools
       EXPECTED_SIGNER_SHA256: 321beac46b1dbb353c1bd6cae9f6960301dd636d1141eed9a049cbfd6ff6f9e7
@@ -113,6 +114,7 @@ jobs:
         run: |
           set -euo pipefail
           cp native/android/app/build/outputs/apk/release/app-release.apk HeyTools.apk
+          sha256sum HeyTools.apk > HeyTools.apk.sha256
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs HeyTools.apk | tee apk-signature.txt
           CERT="$(awk -F': ' '/certificate SHA-256 digest:/{print $NF; exit}' apk-signature.txt | tr -d ':' | tr '[:upper:]' '[:lower:]')"
@@ -152,5 +154,8 @@ jobs:
             The APK signature is verified against the existing HeyTools update certificate.
 
             SHA-256: ${{ steps.apk.outputs.sha }}
+            Check it on a computer: download HeyTools.apk.sha256 into the same folder and run `sha256sum -c HeyTools.apk.sha256`.
             Signing certificate SHA-256: ${{ steps.apk.outputs.cert }}
-          files: HeyTools.apk
+          files: |
+            HeyTools.apk
+            HeyTools.apk.sha256

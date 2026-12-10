@@ -163,6 +163,13 @@
         <input class="switch" type="checkbox" id="optLock">
       </div>
       <div class="set">
+        <span class="set-l">Diagnostics</span>
+        <p class="set-s">If something breaks, HeyTools keeps the last 30 error messages on this device only. They hold no text you typed. Copy them to send with a bug report, or clear them.</p>
+        <div class="row-btns"><button class="btn" id="diagCopy" type="button">Copy error log</button><button class="btn" id="diagClear" type="button">Clear</button></div>
+        <p class="hint" id="diagMsg" role="status"></p>
+        <textarea id="diagBox" rows="6" readonly hidden aria-label="Error log" style="width:100%"></textarea>
+      </div>
+      <div class="set">
         <span class="set-l">Layout</span>
         <div class="seg" data-pref="layout"><button type="button" data-v="grid">Grid</button><button type="button" data-v="list">List</button></div>
       </div>

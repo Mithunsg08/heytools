@@ -1,4 +1,4 @@
-# HeyTools roadmap (checked against the code, 28 Nov 2026)
+# HeyTools roadmap (checked against the code, 10 Dec 2026)
 
 Principle: make the 48 web tools (plus the app-only Anti-Theft Guard, 50 entries in the registry including the external OpsReveal link) dependable, private and polished before adding more. Scores and ratings are intentionally not included: they cannot be measured from the code.
 
@@ -17,9 +17,9 @@ Legend: **Done** = present in code today (still needs on-device confirmation whe
 | Anti-Theft Guard | Done, Verify | Builds 72/73 snatch rules and app lock still need on-device confirmation. Add charging history and battery alerts only if requested. |
 | Encryption and storage audit | Mostly done | Password / no-password modes, backup encryption, `scripts/test-heysecure.js`. Remaining: audit every `localStorage`/IndexedDB key not routed through HeySecure (music/video libraries and alarms are intentionally plain, documented in SECURITY.md). |
 | External request review | Done | Inventory is on the privacy page; keep it in sync when a tool adds a host. Add a CI check that fails when a new host appears in a tool without a privacy-page entry. |
-| Signing key out of the Actions cache | **Needs owner action** | Secrets are set but invalid; follow SIGNING.md, then run `purge`. |
+| Signing key out of the Actions cache | Done | Key is in GitHub Secrets only; the cache copy was purged on 9 Dec 2026 and the build no longer reads any cache. Owner still keeps an offline backup if one can be found. See `SIGNING.md`. |
 | Dependency and licence audit | Done | The AGPL library was replaced on 28 Nov 2026 by Apache-2.0 U-2-Net + MIT ONNX Runtime Web, shipped inside the tool. |
-| Test every tool | **Gap** | `scripts/smoke-browser.mjs` exists; extend it to open all 48 tools and fail on console errors. |
+| Test every tool | Done | `scripts/test-all-tools.mjs` will open all 48 tools and fail on console errors, overflow and offline leaks, at phone and desktop width; `scripts/check-js-syntax.mjs` parses every script. `npm run check` runs the fast set. |
 
 ## Phase 2: make it premium
 
@@ -27,11 +27,13 @@ Legend: **Done** = present in code today (still needs on-device confirmation whe
 |---|---|---|
 | Universal search, favourites, recently used (app home) | Partly | App has some search/favourite/recent code (`app/app.js`); review the home screen so search is at the top and recent/favourites are one tap away. |
 | Home-screen widgets | **Gap** | New native work (AppWidgetProvider): clock/timer, habit progress, quick note, favourite tool. Highest-value new feature. |
-| Unified design system | **Gap** | Each tool has its own CSS. Create a shared `hey-ui.css` (type, buttons, radius, spacing, states) and migrate tools gradually, highest-traffic first. |
+| Unified design system | Done | `hey-skin.css` (one look for site, app and tools), `hey-ui.css` for states, 14 themes and 10 fonts in Settings that apply to every tool. See `DESIGN_SYSTEM.md`. |
 | Per-tool improvements | **Gap / Verify** | Habit tracker calendar view; QR scan history and safer link preview; expense monthly report and CSV (export exists, check report); notes search/folders/recurring (present, verify); focus timer statistics (present, verify); Geo Camera controls (zoom/flash present). |
-| Onboarding and accessibility | **Gap** | First-run walkthrough; audit contrast, focus order, screen-reader labels, tap-target sizes. |
+| Onboarding and accessibility | Partly | First-run walkthrough exists; automated axe, touch-target, keyboard and reduced-motion checks run in CI. Still missing: real TalkBack / VoiceOver testing (see `ACCESSIBILITY.md`). |
 
 ## Phase 3: expand carefully (after launch)
+
+Document Scanner, Privacy Dashboard, Storage Analyzer and Clipboard Manager now exist in the app. What is left is real-device testing, listed in `DEVICE_TESTING.md`. The original plan is kept below.
 
 1. Document Scanner (camera, perspective crop, PDF; OCR only if it works offline at acceptable size).
 2. Privacy Dashboard (permissions granted, what each is used for, which features use external services). Reuse the privacy page inventory as data.

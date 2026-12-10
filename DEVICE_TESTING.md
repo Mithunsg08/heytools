@@ -16,3 +16,10 @@ Automated tests check logic only. They cannot prove an alarm rings on every phon
 | Updates | Update notification appears; new APK installs over the old one |
 | Battery | Battery optimisation/"autostart" settings on Xiaomi/Samsung do not stop alarms |
 | Widget | Buttons open the right tool |
+| Geo Camera | Photo appears in the app instantly after the shutter; Share opens the Android share sheet with the picture; Delete asks once and Undo works |
+| Storage Analyzer | Choose a folder works; All files access (Android Settings) lets it scan the whole phone; duplicate check finishes on a 14 GB+ library without stalling |
+| Clipboard | Allow all access captures copies while the tool is open; the notification button "Save what you just copied" works with the app closed and locked; merge joins items with a blank line |
+| Alarm tones | A custom tone you add rings with the app closed and after a restart; removing it falls back to Classic |
+| Theme and font | Choosing a theme and a font in Settings changes every tool, including one already open; both survive a restart |
+| Install | `sha256sum -c HeyTools.apk.sha256` matches the downloaded APK; the update installs over the old build |
+| TalkBack | Home, Settings, a calculator, a player and the clipboard merge flow can be used without looking |

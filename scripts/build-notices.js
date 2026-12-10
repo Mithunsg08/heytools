@@ -51,7 +51,7 @@ All fonts come from the [Fontsource](https://fontsource.org) packages (latin sub
 | hls.js 1.7.3 | Apache-2.0 | Video Player (live TV) | Loaded from jsDelivr. https://github.com/video-dev/hls.js |
 | Tailwind CSS play CDN 3.4.17 | MIT | Earth ZIP code | Loaded from cdn.tailwindcss.com. https://tailwindcss.com |
 | pdf.js, mammoth, xlsx, ffmpeg.wasm and similar helpers | See each project | Image to PDF (Word, Excel, PowerPoint and video conversions) | Loaded from cdnjs only when you use those conversions. |
-| ONNX Runtime Web 1.22.0 | MIT | Background Removal | Shipped inside the tool (`background-removal/lib/`). https://github.com/microsoft/onnxruntime |\n| U-2-Net (small, `u2netp.onnx`) | Apache-2.0 | Background Removal | Model weights by Xuebin Qin et al., shipped inside the tool, runs on the device. https://github.com/xuebinqin/U-2-Net |
+| ONNX Runtime Web 1.22.0 | MIT | Background Removal | Shipped inside the tool (\`background-removal/lib/\`). https://github.com/microsoft/onnxruntime |\n| U-2-Net (small, \`u2netp.onnx\`) | Apache-2.0 | Background Removal | Model weights by Xuebin Qin et al., shipped inside the tool, runs on the device. https://github.com/xuebinqin/U-2-Net |
 
 
 ## 4. Android app build

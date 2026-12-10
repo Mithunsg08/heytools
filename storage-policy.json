@@ -297,6 +297,15 @@
    "exception": "Diagnostic log; intentionally unencrypted, can be cleared from the app."
   },
   {
+   "pattern": "heytools.errlog",
+   "class": "temporary",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "Last 30 error messages (time, tool id, message, script name) for bug reports.",
+   "exception": "Diagnostic log; holds no typed text, stays on the device, copied only when the user taps Copy error log, cleared by the user or Delete all data."
+  },
+  {
    "pattern": "heytools.playlog",
    "class": "personal",
    "encrypted": false,

@@ -1,6 +1,6 @@
-# Live Storage Encryption Migration — Audit and Plan
+# Live Storage Encryption Migration: audit, plan and status
 
-Status: audit completed; implementation not yet enabled.
+Status: **implemented** (see "Implementation status" below). The first part of this file is the original audit and plan, kept for the reasoning; where it disagrees with the implementation status, the implementation status is right. Updated 10 Dec 2026.
 
 ## Scope found on main
 

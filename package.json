@@ -1,0 +1,15 @@
+{
+  "name": "heytools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "HeyTools web tools and the generator/test scripts for the website. The Android wrapper lives in native/.",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "check": "node scripts/run-all-checks.mjs",
+    "check:browser": "node scripts/run-all-checks.mjs --browser",
+    "build:site": "node scripts/build-site.js",
+    "screenshots": "node scripts/make-screenshots.js",
+    "serve": "python3 -m http.server 8000 --bind 127.0.0.1"
+  }
+}

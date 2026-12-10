@@ -612,6 +612,35 @@
       if (!plogTimer) plogTimer = setTimeout(function () { plogTimer = 0; try { localStorage.setItem('heytools.playlog', JSON.stringify(plogBuf)); } catch (e) { /* ignore */ } }, 1500);
     } catch (e) { /* ignore */ }
   }
+
+  /* ---------- error log: the last 30 errors, kept on this device only, so a bug report can say what broke ---------- */
+  var errBuf = null, errTimer = 0;
+  function errLoad() { if (!errBuf) { try { errBuf = JSON.parse(localStorage.getItem('heytools.errlog') || '[]'); } catch (e) { errBuf = []; } } return errBuf; }
+  function errAdd(where, e) {
+    try {
+      var buf = errLoad(), msg = String((e && (e.message || e.reason && (e.reason.message || e.reason))) || e || 'error').replace(/^Uncaught (\w+: )?/, '').replace(/\s+/g, ' ').slice(0, 140);
+      var src = e && e.filename ? ' @' + String(e.filename).split('/').slice(-2).join('/').split('?')[0] + ':' + (e.lineno || 0) : '';
+      var last = buf[buf.length - 1], line = new Date().toISOString().slice(0, 19).replace('T', ' ') + ' [' + where + '] ' + msg + src;
+      if (last && last.slice(20) === line.slice(20)) return;      /* the same error repeating is one line */
+      buf.push(line); if (buf.length > 30) errBuf = buf.slice(-30);
+      if (!errTimer) errTimer = setTimeout(function () { errTimer = 0; try { localStorage.setItem('heytools.errlog', JSON.stringify(errBuf || buf)); } catch (x) { /* ignore */ } }, 800);
+    } catch (x) { /* the logger must never throw */ }
+  }
+  window.addEventListener('error', function (e) { errAdd('app', e); });
+  window.addEventListener('unhandledrejection', function (e) { errAdd('app', e); });
+  function errWatchFrame(t, d) {
+    try {
+      if (!d || d.__heyErr || !d.defaultView) return; d.__heyErr = 1;
+      d.defaultView.addEventListener('error', function (e) { errAdd(t.id, e); });
+      d.defaultView.addEventListener('unhandledrejection', function (e) { errAdd(t.id, e); });
+    } catch (x) { /* cross-origin */ }
+  }
+  function diagText() {
+    var info = NATIVE.appInfo ? NATIVE.appInfo().catch(function () { return null; }) : Promise.resolve(null);
+    return info.then(function (i) {
+      return 'HeyTools diagnostics\n' + (i ? 'Build ' + i.build + ' (v' + i.version + ')\n' : 'Web app\n') + navigator.userAgent + '\nTheme ' + PREFS.theme + ', font ' + PREFS.font + '\n\n' + (errLoad().join('\n') || 'No errors recorded.');
+    });
+  }
   function mediaEls(f) {
     var list = [];
     try { list = Array.prototype.slice.call(f.contentDocument.querySelectorAll('video,audio')); } catch (e) { /* ignore */ }
@@ -932,7 +961,7 @@
       try {
         var d = f.contentDocument;
         if (!d || !d.documentElement || d.location.href === 'about:blank' || d.__heyPrep) return;
-        d.__heyPrep = 1; applyHide(t, f); pushTheme(t, f);
+        d.__heyPrep = 1; applyHide(t, f); pushTheme(t, f); errWatchFrame(t, d);
         d.addEventListener('DOMContentLoaded', function () { applyHide(t, f); pushTheme(t, f); });
       } catch (e) { /* not ready */ }
     }, 15);
@@ -1517,6 +1546,14 @@
     HN.requestPermission().then(function (r) { if (r !== 'granted') HN.openNotificationSettings(); paintReliability(); });
   });
   $('relExactBtn').addEventListener('click', function () { HN.requestExactPermission().then(paintReliability); });
+
+  $('diagCopy').addEventListener('click', function () {
+    diagText().then(function (txt) {
+      var done = function (ok) { $('diagMsg').textContent = ok ? 'Copied. Paste it into your bug report.' : 'Could not copy. Select and copy it from the box below.'; if (!ok) { var b = $('diagBox'); b.hidden = false; b.value = txt; b.select(); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); }); else done(false);
+    });
+  });
+  $('diagClear').addEventListener('click', function () { errBuf = []; try { localStorage.removeItem('heytools.errlog'); } catch (e) { /* ignore */ } $('diagBox').hidden = true; $('diagMsg').textContent = 'Error log cleared.'; });
   $('relBattBtn').addEventListener('click', function () { HN.openBatterySettings(); });
   if ($('musicLogCopy')) $('musicLogCopy').addEventListener('click', function () {
     var t = $('musicLog').textContent; var done = function () { toast('Music log copied'); };
