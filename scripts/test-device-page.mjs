@@ -7,8 +7,8 @@ const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, serviceW
 const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
 await p.goto(srv.base + 'device-test/'); await p.waitForTimeout(300);
 const n = await p.locator('.row').count(); ok(n >= 15, n + ' tests are listed');
-await p.locator('.row').nth(0).locator('input[value=pass]').click({ force: true }); await p.waitForTimeout(150);
-await p.locator('.row').nth(1).locator('input[value=fail]').click({ force: true }); await p.waitForTimeout(150);
+await p.locator('.row').nth(0).locator('input[value=pass]').evaluate((e) => { e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(150);
+await p.locator('.row').nth(1).locator('input[value=fail]').evaluate((e) => { e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(150);
 await p.locator('.row').nth(1).locator('.note').fill('rang late | by 2 min');
 ok(/1 pass, 1 fail/.test(await p.textContent('#sum')), 'the summary counts answers');
 await p.reload(); await p.waitForTimeout(300);
