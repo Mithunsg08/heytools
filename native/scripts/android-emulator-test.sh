@@ -11,7 +11,7 @@ if ! (cd native/android && ./gradlew connectedDebugAndroidTest --no-daemon); the
   echo "Instrumentation failed; collecting emulator diagnostics."
   adb logcat -d -v threadtime > android-instrumentation-logcat.txt || true
   mkdir -p android-test-diagnostics
-  find native/android/app/build/outputs native/android/app/build/reports -type f \\( -name '*.xml' -o -name '*.txt' -o -name '*.html' \\) -exec cp --parents {} android-test-diagnostics/ \\; 2>/dev/null || true
+  find native/android/app/build/outputs native/android/app/build/reports -type f \( -name '*.xml' -o -name '*.txt' -o -name '*.html' \) -exec cp --parents {} android-test-diagnostics/ \\; 2>/dev/null || true
   exit 1
 fi
 
