@@ -35,7 +35,9 @@ jobs:
           node scripts/build-site.js
           git diff --exit-code -- index.html features/index.html about/index.html || (echo 'Run: node scripts/build-site.js and commit the result' && exit 1)
       - name: Test notification scheduling and action routing
-        run: node scripts/test-notifications.js
+        run: |
+          node scripts/test-notifications.js
+          node scripts/test-remind-plan.js
       - name: Secure storage tests
         run: node scripts/test-heysecure.js
       - name: Search quality tests
@@ -75,6 +77,7 @@ jobs:
           node scripts/test-alarm-custom-tone.mjs
           node scripts/test-theme-font.mjs
           node scripts/test-error-log.mjs
+          node scripts/test-remind-ui.mjs
           node scripts/test-device-page.mjs
           node scripts/test-reflow.mjs --tools
       - name: Offline test (offline tools precached and render with no network)

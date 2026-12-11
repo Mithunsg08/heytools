@@ -76,3 +76,22 @@ async function browserTests(){
 }
 
 (async()=>{await nativeTests();await browserTests();console.log('Notification tests completed successfully.');})().catch(e=>{console.error(e);process.exitCode=1;});
+
+/* alarm-style reminders from a tool must not wipe the Alarm Clock's alarms, and the other way round */
+(async function mergeTest(){
+  const sent=[];const store={};
+  const HA={syncAlarms:async x=>{sent.push(Array.from(x.alarms.map(a=>a.id)));return{scheduled:x.alarms.length};},getState:async()=>({alarms:[],exactPermission:true})};
+  const LN={createChannel:async()=>({}),registerActionTypes:async()=>({}),checkPermissions:async()=>({display:'granted'}),requestPermissions:async()=>({display:'granted'}),schedule:async()=>({}),getPending:async()=>({notifications:[]}),cancel:async()=>({}),addListener:()=>Promise.resolve()};
+  const window={Capacitor:{isNativePlatform:()=>true,registerPlugin:n=>n==='HeyAlarm'?HA:LN},parent:null,top:null};window.parent=window;window.top=window;
+  const localStorage={getItem:k=>store[k]===undefined?null:store[k],setItem:(k,v)=>{store[k]=String(v);}};
+  vm.runInNewContext(source,{window,localStorage,Date,Promise,Notification:undefined,setTimeout,clearTimeout,console,Object,Math,JSON},{filename:'heynotify.js merge'});
+  const H=window.HeyNotify,at=Date.now()+3600000;
+  await H.syncGroup('alarm',[{id:111111,title:'Morning',tone:'classic',alarm:true,snooze:5,at}]);
+  await H.syncAlarmStyle('water',[{id:302000000,title:'Water',at:at+60000},{id:302000001,title:'Water',at:at+120000}]);
+  assert.deepEqual(sent[sent.length-1].slice().sort(),[111111,302000000,302000001],'the Alarm Clock alarm survives a water alarm sync');
+  await H.syncGroup('alarm',[]);
+  assert.deepEqual(sent[sent.length-1].slice().sort(),[302000000,302000001],'clearing the Alarm Clock keeps the water alarms');
+  await H.syncAlarmStyle('water',[]);
+  assert.deepEqual(sent[sent.length-1],[],'turning alarm style off clears only its own alarms');
+  console.log('alarm merge: ok');
+})().catch(e=>{console.error(e);process.exit(1);});

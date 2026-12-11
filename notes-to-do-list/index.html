@@ -378,6 +378,7 @@ main { padding-top: 4px; }
 @keyframes burst { 0% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; } 65% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 46px)) rotate(var(--r)) scale(.6); opacity: 0; } }
 
 /* About (SEO copy) */
+.remind-card { margin-top: 36px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--fg); max-width: 65ch; --ink: var(--fg); --panel: var(--surface); --panel2: var(--surface-2); --accent-ink: var(--accent-fg); }
 .about { margin-top: 56px; padding-top: 30px; border-top: 1px solid var(--line); max-width: 65ch; }
 .about h2 { margin: 0 0 10px; font-family: var(--f-display); font-weight: 700; font-size: 1.2rem; letter-spacing: -.015em; line-height: 1.2; text-wrap: balance; }
 .about h3 { margin: 26px 0 8px; font-family: var(--f-display); font-weight: 700; font-size: 1.05rem; }
@@ -537,6 +538,7 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 38px; 
           <button type="button" class="chip rem" data-off="0" aria-pressed="false" disabled>On the day</button>
           <button type="button" class="chip rem" data-off="1" aria-pressed="false" disabled>1 day before</button>
           <button type="button" class="chip rem" data-off="2" aria-pressed="false" disabled>2 days before</button>
+          <button type="button" id="ring-btn" class="chip" aria-pressed="false" disabled>Ring like an alarm</button>
           <button type="button" id="perm-btn" class="chip" aria-pressed="false" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2 2 0 004 0"></path></svg><span id="perm-label">Turn on phone alerts</span></button>
         </div>
         <p class="hint" id="comp-hint">Pick a due date to set reminders. Repeating tasks move to their next date when you tick them.</p>
@@ -570,6 +572,8 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 38px; 
       </div>
     </section>
   </main>
+
+  <section class="remind-card" id="remind" aria-label="Check-in reminders"></section>
 
   <section class="about" aria-labelledby="about-h">
     <h2 id="about-h">A simple notes app and to do list with reminders, saved on your phone</h2>
@@ -677,6 +681,9 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 38px; 
       <button type="button" class="chip trem" data-off="1" aria-pressed="false">1 day before</button>
       <button type="button" class="chip trem" data-off="2" aria-pressed="false">2 days before</button>
     </div>
+    <div class="opts" role="group" aria-label="Alarm style">
+      <button type="button" class="chip tring" id="t-ring" aria-pressed="false">Ring like an alarm</button>
+    </div>
     <div class="opts">
       <label class="due-field" for="t-time"><span>Remind at</span><input id="t-time" type="time" value="09:00"></label>
     </div>
@@ -707,6 +714,7 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 38px; 
 
 <script src="../tones.js"></script>
 <script src="../heynotify.js"></script>
+<script src="../heyremind.js"></script>
 <script src="../heysecure.js"></script>
 <script>
 (async function () {
@@ -848,7 +856,7 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 38px; 
     s.todos.forEach(function (t) {
       t.remind = Array.isArray(t.remind) ? t.remind : [];
       t.rtime = t.rtime || '09:00'; t.fired = t.fired || ''; t.dismiss = t.dismiss || '';
-      t.due = t.due || '';
+      t.due = t.due || ''; t.ring = !!t.ring;
     });
     s.folders = Array.isArray(s.folders) ? s.folders.filter(function (f) { return typeof f === 'string' && f.trim(); }) : [];
     s.notes.forEach(function (n) {
@@ -881,17 +889,18 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 38px; 
   var askedPerm = false;
   function syncPhoneReminders() {
     if (!window.HeyNotify) return;
-    var items = [], now = Date.now();
+    var items = [], ring = [], now = Date.now();
     state.todos.forEach(function (t) {
       if (t.done || !t.due || !t.remind || !t.remind.length) return;
       t.remind.forEach(function (off) {
         var d = new Date(t.due + 'T00:00:00'); d.setDate(d.getDate() - off);
         var p = (t.rtime || '09:00').split(':'); d.setHours(+p[0], +p[1] || 0, 0, 0);
-        if (+d > now) items.push({ id: hashId(t.id + '-' + off), title: alertTitle(off), body: t.text, at: +d });
+        if (+d > now) { if (t.ring) ring.push({ id: 310000000 + hashId(t.id + '-' + off), title: alertTitle(off), body: t.text, at: +d, tone: 'classic', snooze: 5 }); else items.push({ id: hashId(t.id + '-' + off), title: alertTitle(off), body: t.text, at: +d }); }
       });
     });
     if (window.HeyNotify.isNative && items.length && !askedPerm) { askedPerm = true; window.HeyNotify.requestPermission(); }
     window.HeyNotify.syncGroup('todo', items);
+    if (window.HeyNotify.syncAlarmStyle) window.HeyNotify.syncAlarmStyle('todo', ring);
   }
 
   function handleTodoNotificationAction(action, n) {
@@ -1324,7 +1333,7 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 38px; 
   el.scrim.addEventListener('click', closeEditor);
 
   /* ---------- to do ---------- */
-  var seenTodos = {}, just = '', flagOn = false, compRemind = [], compRepeat = '', todoLabel = '';
+  var seenTodos = {}, just = '', flagOn = false, compRing = false, compRemind = [], compRepeat = '', todoLabel = '';
   function sortedTodos() {
     var act = state.todos.filter(function (t) { return !t.done; }).sort(function (a, b) {
       if (a.high !== b.high) return a.high ? -1 : 1;
@@ -1441,7 +1450,9 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 38px; 
       b.disabled = !has;
       b.setAttribute('aria-pressed', compRemind.indexOf(+b.getAttribute('data-off')) !== -1 ? 'true' : 'false');
     });
+    var rb = $('ring-btn'); rb.disabled = !has; if (!has) compRing = false; rb.setAttribute('aria-pressed', compRing ? 'true' : 'false');
   }
+  $('ring-btn').addEventListener('click', function () { compRing = !compRing; syncCompRem(); });
   el.due.addEventListener('change', function () { if (!el.due.value) compRepeat = ''; syncCompRem(); });
   el.form.addEventListener('click', function (e) {
     var q = e.target.closest('[data-quick]');
@@ -1468,8 +1479,8 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 38px; 
     if (!text) { el.input.focus(); return; }
     var due = el.due.value || (compRepeat ? plusDays(0) : '');
     state.todos.push({ id: uid(), text: text, done: false, high: flagOn, due: due, remind: due ? compRemind.slice() : [], rtime: '09:00', fired: '', dismiss: '', created: Date.now(), doneAt: 0,
-      labels: parseLabels(el.todoLabelsIn.value), repeat: due ? compRepeat : '', rday: due && compRepeat ? parseYmd(due).getDate() : 0, count: 0 });
-    el.input.value = ''; el.due.value = ''; el.todoLabelsIn.value = ''; flagOn = false; compRemind = []; compRepeat = '';
+      labels: parseLabels(el.todoLabelsIn.value), repeat: due ? compRepeat : '', rday: due && compRepeat ? parseYmd(due).getDate() : 0, count: 0, ring: !!(due && compRing) });
+    compRing = false; el.input.value = ''; el.due.value = ''; el.todoLabelsIn.value = ''; flagOn = false; compRemind = []; compRepeat = '';
     el.flag.setAttribute('aria-pressed', 'false');
     syncCompRem();
     if (state.filter === 'done') state.filter = 'all';
@@ -1545,7 +1556,7 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 38px; 
       b.disabled = !t.due;
       b.setAttribute('aria-pressed', t.remind.indexOf(+b.getAttribute('data-off')) !== -1 ? 'true' : 'false');
     });
-    el.tTime.disabled = !t.due;
+    el.tTime.disabled = !t.due; $('t-ring').disabled = !t.due; $('t-ring').setAttribute('aria-pressed', t.ring ? 'true' : 'false');
     Array.prototype.forEach.call(el.tsheet.querySelectorAll('.trpt'), function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-rep') === (t.repeat || '') ? 'true' : 'false');
     });
@@ -1585,6 +1596,8 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 38px; 
       tt.rday = tt.repeat ? parseYmd(tt.due).getDate() : 0;
       resetFired(tt); save(); syncTaskUI(); return;
     }
+    var rg = e.target.closest('.tring');
+    if (rg && !rg.disabled) { var tr = findTodo(tcur); if (tr) { tr.ring = !tr.ring; resetFired(tr); save(); syncTaskUI(); } return; }
     var b = e.target.closest('.trem');
     if (!b || b.disabled) return;
     var t = findTodo(tcur);
@@ -1664,6 +1677,7 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 38px; 
     if (!document.hidden) { checkReminders(); renderAlerts(); renderTodos(); }
   });
 })();
+  HeyRemind.mount(document.getElementById('remind'), { group: 'notes', heading: 'Check-in reminders', title: 'Check your notes and tasks', body: 'Open Notes and To Do to see what is due.', kind: 'task', base: 604000, alarmBase: 304000000, defaults: { mode: 'daily', startTime: '09:00' } });
 </script>
 
 

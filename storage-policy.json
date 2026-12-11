@@ -580,6 +580,22 @@
    "why": "Habit reminder on/off and time; no personal content, intentionally unencrypted."
   },
   {
+   "pattern": "heytools.remind.v1",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "heyremind",
+   "kind": "web",
+   "why": "Reminder schedules (how often, start and stop times, alarm style) and the reminder text; no personal content, intentionally unencrypted."
+  },
+  {
+   "pattern": "heytools.alarmgroups.v1",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "heynotify",
+   "kind": "web",
+   "why": "Copy of the alarm times each tool has given Android, so one tool never replaces another's; the alarm text is a fixed title such as Time for some water or a task name the person typed."
+  },
+  {
    "pattern": "calc-theme",
    "class": "preferences",
    "encrypted": false,

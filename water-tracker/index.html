@@ -87,7 +87,8 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <p class="msg" id="msg" role="status" aria-live="polite" style="text-align:center"></p>
 <div class="row" id="gl" style="justify-content:center"></div><div class="row" style="justify-content:center"><button id="undo" class="g" type="button">Undo last</button></div></div>
 <div class="card"><h2>Last 7 days</h2><div class="days" id="wk"></div></div>
-<div class="card"><h2>Settings</h2><div class="grid2"><div><label for="goal">Daily goal (ml)</label><input id="goal" type="number" min="500" max="8000" step="50" inputmode="numeric"></div><div><label for="ev">Remind me every</label><select id="ev"><option value="0">Never</option><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select></div><div><label for="st">From</label><input id="st" type="time" value="08:00"></div><div><label for="en">Until</label><input id="en" type="time" value="21:00"></div></div><p class="sub" id="rmsg" style="margin-top:10px"></p></div>
+<div class="card"><h2>Settings</h2><div class="grid2"><div><label for="goal">Daily goal (ml)</label><input id="goal" type="number" min="500" max="8000" step="50" inputmode="numeric"></div></div></div>
+<div class="card" id="remind"></div>
 <div class="card"><h2>Today</h2><ul class="list" id="log"></ul></div>
 <section class="seo" aria-label="About this tool">
 <h2>Water intake tracker</h2><p>Log each glass of water, set a daily goal and see your last seven days. Reminders can nudge you through the day. Everything is saved on your device.</p>
@@ -99,6 +100,7 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 </div>
 <script src="../tones.js"></script>
 <script src="../heynotify.js"></script>
+<script src="../heyremind.js"></script>
 <script src="../heysecure.js"></script>
 <script>
 (async function(){
@@ -121,15 +123,11 @@ function draw(){const tot=sum(log()),p=Math.min(1,tot/st.goal);$('cur').textCont
  $('log').innerHTML=log().length?log().slice().reverse().map(x=>'<li><span class="muted" style="min-width:56px">'+x.t+'</span><b style="flex:1">'+x.ml+' ml</b></li>').join(''):'<li class="muted">Nothing logged yet today.</li>'}
 $('gl').onclick=e=>{const b=e.target.closest('[data-ml]');if(!b)return;const n=new Date();log().push({ml:+b.dataset.ml,t:String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')});save();draw();if(navigator.vibrate)navigator.vibrate(25)};
 $('undo').onclick=()=>{log().pop();save();draw()};
-function remind(){
- const ev=+st.ev;if(!window.HeyNotify){$('rmsg').textContent='Reminders need the HeyTools app or a browser that allows notifications.';return}
- if(!ev){HeyNotify.cancelGroup('water');$('rmsg').textContent='Reminders are off.';return}
- const a=st.st.split(':').map(Number),z=st.en.split(':').map(Number),items=[];let m=a[0]*60+a[1],i=0;
- while(m<=z[0]*60+z[1]&&i<24){items.push({id:81000+i,title:'Time for some water 💧',body:'Tap to log a glass in HeyTools.',repeat:{hour:Math.floor(m/60),minute:m%60},group:'water'});m+=ev*60;i++}
- HeyNotify.requestPermission().then(p=>{if(p==='denied'){$('rmsg').textContent='Notifications are blocked. Allow them in your phone settings.';return}HeyNotify.syncGroup('water',items);$('rmsg').textContent=items.length+' reminders a day, every '+ev+' hour'+(ev>1?'s':'')+'.'})}
-$('goal').value=st.goal;$('ev').value=st.ev;$('st').value=st.st;$('en').value=st.en;
+$('goal').value=st.goal;
 $('goal').onchange=()=>{st.goal=Math.max(500,Math.min(8000,+$('goal').value||2500));$('goal').value=st.goal;save();draw()};
-['ev','st','en'].forEach(i=>$(i).onchange=()=>{st.ev=+$('ev').value;st.st=$('st').value;st.en=$('en').value;save();remind()});
+HeyRemind.mount($('remind'),{group:'water',heading:'Drink reminders',title:'Time for some water 💧',body:'Tap to log a glass in HeyTools.',kind:'water',base:602000,alarmBase:302000000,
+ defaults:{mode:'p120',start:'time',startTime:'08:00',end:'21:00',on:true},
+ migrate:()=>{const h=+st.ev;if(!h)return{on:false};return{on:true,mode:h===1?'p60':h===2?'p120':'custom',cH:h,cM:0,start:'time',startTime:st.st||'08:00',end:st.en||'21:00'}}});
 function handleWaterAction(action,n){
   if(!n||!n.extra||n.extra.group!=='water')return;
   if(action==='log'){const d=new Date();log().push({ml:250,t:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')});save();draw();}
@@ -138,7 +136,7 @@ function handleWaterAction(action,n){
  function receiveWaterAction(e){if(e.origin!==location.origin||!e.data||e.data.type!=='heytools:notification-action'||!e.data.payload||!['water','water-snooze'].includes(e.data.payload.group))return;handleWaterAction(e.data.payload.action,e.data.payload.notification)}
  window.addEventListener('message',receiveWaterAction);
  try{const p=JSON.parse(localStorage.getItem('heytools.pending.notification')||'null');if(p&&p.tool==='water-tracker'&&Date.now()-p.createdAt<86400000){localStorage.removeItem('heytools.pending.notification');handleWaterAction(p.action,p.notification)}}catch(e){}
- draw();if(+st.ev&&window.HeyNotify&&HeyNotify.isNative)remind();else $('rmsg').textContent=+st.ev?'Reminders are set.':'Reminders are off.';
+ draw();
 })();
 </script>
 

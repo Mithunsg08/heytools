@@ -66,7 +66,7 @@
   .gc-ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .gc-ib.on{color:var(--y);border-color:rgba(255,204,0,.6);background:rgba(255,204,0,.14)}
   .gc-ib[aria-disabled="true"]{opacity:.42}
-  .gc-ib b{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);padding:1px 5px;border-radius:99px;background:#000;border:1px solid rgba(255,204,0,.55);color:var(--y);font-size:9px;font-weight:700;line-height:1.2;letter-spacing:.02em;pointer-events:none}
+  .gc-ib b{white-space:nowrap;position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);padding:1px 5px;border-radius:99px;background:#000;border:1px solid rgba(255,204,0,.55);color:var(--y);font-size:9px;font-weight:700;line-height:1.2;letter-spacing:.02em;pointer-events:none}
   html body button.gc-ib:active,html body button.gc-zc:active,html body button.gc-ci:active .gc-tile,html body button.gc-pill:active{transform:scale(.93)}
   .gc-info{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px;pointer-events:none}
   .gc-chip{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;min-height:28px;max-width:100%;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -83,7 +83,8 @@
   .gc-zc{width:44px;height:44px;padding:0;border:0;background:transparent;color:#fff;display:grid;place-items:center}
   .gc-zc span{display:grid;place-items:center;min-width:34px;height:34px;padding:0 4px;border-radius:50%;background:rgba(40,40,42,.72);border:1px solid transparent;font-size:12.5px;font-weight:700;transition:color .2s,border-color .2s,background .2s}
   .gc-zc.on span{color:var(--y);border-color:rgba(255,204,0,.65);background:rgba(0,0,0,.7)}
-  .gc-modes{display:flex;justify-content:center;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -4px}
+  .gc-modes{display:flex;justify-content:flex-start;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+  .gc-modes>:first-child{margin-left:auto}.gc-modes>:last-child{margin-right:auto}.gc-pill{scroll-snap-align:center}
   .gc-modes::-webkit-scrollbar{display:none}
   .gc-pill{flex:none;min-height:44px;padding:0 3px;border:0;background:transparent;display:grid;place-items:center}
   .gc-pill span{display:block;padding:8px 13px;border-radius:99px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.78);transition:background .25s var(--ease),color .25s}
@@ -389,6 +390,7 @@
   function updateModes() {
     const cur = openSh && openSh.id === 'shRep' ? 'reports' : mode;
     $$('#modes [data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === cur));
+    { const on = document.querySelector('#modes [aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
     shutter.classList.toggle('video', mode === 'video');
     shutter.setAttribute('aria-label', recording ? 'Stop recording' : mode === 'video' ? 'Start recording' : mode === 'share' ? 'Take photo and share' : 'Take photo');
   }
@@ -685,7 +687,8 @@
     if (out.length > maxLines) { out.length = maxLines; out[maxLines - 1] += '…'; }
     return out.map(l => { if (c.measureText(l).width <= maxW) return l; let s = l; while (s.length > 1 && c.measureText(s + '…').width > maxW) s = s.slice(0, -1); return s.trimEnd() + '…'; });
   }
-  function fitLine(c, wt, size, text, maxW) {
+  function fitLine(c, wt, size, text, maxW, alt) {
+    if (alt) { c.font = `${wt} ${size * .72}px ${FONT}`; if (c.measureText(text).width > maxW) text = alt; }
     let s = size; c.font = `${wt} ${s}px ${FONT}`; const w = c.measureText(text).width;
     if (w > maxW) { s = Math.max(size * .6, size * maxW / w); c.font = `${wt} ${s}px ${FONT}`; }
     let t = text; while (t.length > 1 && c.measureText(t).width > maxW) t = t.slice(0, -1);
@@ -718,7 +721,7 @@
       const tl = wrapLines(c, F(700, u * 1.28), d.title, maxW - (fw ? fw + u * .5 : 0), 2);
       tl.forEach((t, i) => add(F(700, u * 1.28), t, WHITE, u * 1.72, i === tl.length - 1 && fw > 0));
       if (d.addr) wrapLines(c, F(500, u * .92), d.addr, maxW, full ? 3 : 2).forEach(t => add(F(500, u * .92), t, SOFT, u * 1.36));
-      if (d.coords) { const f = fitLine(c, 600, u * .95, d.coords, maxW); add(f.font, f.text, GOLD, u * 1.42); }
+      if (d.coords) { const f = fitLine(c, 600, u * .95, d.coords, maxW * .97, d.coordsShort); add(f.font, f.text, GOLD, u * 1.42); }
       if (d.date) { const f = fitLine(c, 500, u * .9, d.date, maxW); add(f.font, f.text, SOFT, u * 1.4); }
       if (full) d.extras.forEach(e => { const f = fitLine(c, 500, u * .9, e, maxW); add(f.font, f.text, 'rgba(255,255,255,.76)', u * 1.34); });
       if (d.caption) wrapLines(c, F(700, u * .95), d.caption, maxW, 1).forEach(t => add(F(700, u * .95), t, WHITE, u * 1.5));

@@ -1612,6 +1612,8 @@
   if (NATIVE.isNative && window.HeyNotify && !get('heytools.notif.asked', false) && get('heytools.onboarded.v1', false) && HeyNotify.prefs().all) {
     setTimeout(function () { put('heytools.notif.asked', true); HeyNotify.requestPermission(); }, 4000);
   }
+  /* reminders that were set to ring a few times a day are renewed on every launch, so they keep going */
+  if (window.HeyRemind && window.HeyNotify) { try { HeyRemind.rearmAll(); } catch (e) {} }
   setVerInfo();
   if (window.HeyTrack && (NATIVE.isNative || standalone)) { try { if (!sessionStorage.getItem('hey.open')) { sessionStorage.setItem('hey.open', '1'); HeyTrack.event('app_open'); } } catch (e) { HeyTrack.event('app_open'); } }
 

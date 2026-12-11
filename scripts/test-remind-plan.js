@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+'use strict';
+// The reminder planner: intervals, custom h:mm, start now or at a set time, windows, alarm-style caps.
+const assert = require('node:assert/strict');
+const R = require('../heyremind.js');
+const at = (h, m = 0) => { const d = new Date(2026, 11, 11, h, m, 0, 0); return +d; };
+const hm = (ts) => { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const now = at(14, 20);
+let p = R.plan({ on: true, mode: 'p60', start: 'now', startedAt: now, end: '18:00' }, now);
+assert.deepEqual(p.times.map(hm), ['15:20', '16:20', '17:20'], 'every hour from now, until 6 pm');
+p = R.plan({ on: true, mode: 'p5', start: 'now', startedAt: now, end: '14:40' }, now);
+assert.deepEqual(p.times.map(hm), ['14:25', '14:30', '14:35', '14:40'], 'every 5 minutes from now');
+p = R.plan({ on: true, mode: 'custom', cH: 1, cM: 3, start: 'now', startedAt: now, end: '17:00' }, now);
+assert.deepEqual(p.times.map(hm), ['15:23', '16:26'], 'custom 1 h 03 min');
+p = R.plan({ on: true, mode: 'p60', start: 'time', startTime: '17:00', end: '21:00' }, now);
+assert.deepEqual(p.repeats.map((r) => r.hour + ':' + r.minute), ['17:0', '18:0', '19:0', '20:0', '21:0'], 'every hour from 5 pm to 9 pm, repeating daily');
+assert.equal(p.times.length, 0);
+p = R.plan({ on: true, mode: 'p10', start: 'time', startTime: '09:00', end: '12:00' }, now);
+assert.ok(p.repeats.length === 0 && p.times.length > 0 && p.times.length <= 100, 'many slots become exact times');
+assert.ok(p.times.every((t, i, a) => !i || t > a[i - 1]) && p.times[0] > now, 'times are sorted and in the future');
+p = R.plan({ on: true, mode: 'p10', start: 'time', startTime: '09:00', end: '12:00', alarm: true }, now);
+assert.ok(p.times.length <= 48, 'alarm-style is capped');
+p = R.plan({ on: true, mode: 'daily', startTime: '20:30' }, now);
+assert.deepEqual(p.repeats, [{ hour: 20, minute: 30 }]);
+p = R.plan({ on: true, mode: 'once', startTime: '13:00' }, now);
+assert.equal(hm(p.times[0]), '13:00'); assert.ok(p.times[0] > now, 'once at a time already past means tomorrow');
+p = R.plan({ on: true, mode: 'p60', start: 'time', startTime: '22:00', end: '02:00' }, now);
+assert.deepEqual(p.repeats.map((r) => r.hour), [22, 23, 0, 1, 2], 'a window may cross midnight');
+assert.deepEqual(R.plan({ on: false, mode: 'p5' }, now), { repeats: [], times: [] }, 'off plans nothing');
+const c = R.clean({ mode: 'custom', cH: 0, cM: 0 }); assert.equal(c.cH * 60 + c.cM, 1, 'custom is at least one minute');
+const it = R.items('water', { on: true, alarm: true, mode: 'p60', start: 'time', startTime: '17:00', end: '19:00', meta: { title: 'Water', alarmBase: 302000000 } }, now);
+assert.ok(it.every((x) => x.alarm !== false && x.tone && x.id >= 302000000) && it.length === 3, 'alarm-style items carry a tone and their own id range');
+assert.equal(R.describe({ on: true, mode: 'p60', start: 'time', startTime: '17:00', end: '21:00', alarm: true }), 'Rings like an alarm every hour, from 5:00 pm to 9:00 pm each day.');
+// alarm series: days, dates, windows
+const ser = (o) => R.series(Object.assign({ every: 60, start: 'time', time: '17:00', stop: '20:00', days: [], date: '' }, o), now);
+assert.deepEqual(ser({}).map(hm), ['17:00', '18:00', '19:00', '20:00', '17:00', '18:00', '19:00', '20:00', '17:00', '18:00', '19:00', '20:00'], 'a daily window, three days ahead');
+const fri = new Date(now).getDay();
+assert.equal(ser({ days: [(fri + 1) % 7] }).length, 4, 'only the chosen weekday');
+assert.equal(ser({ date: '2026-12-11' }).length, 4, 'only the chosen date');
+assert.deepEqual(R.series({ every: 63, start: 'now', startedAt: now, stop: '17:00' }, now).map(hm), ['15:23', '16:26'], '1 h 03 min from now');
+assert.equal(R.series({ every: 1, start: 'now', startedAt: now }, now).length, 48, 'capped');
+assert.deepEqual(R.series({ every: 0 }, now), [], 'no interval means nothing');
+console.log('remind planner: all checks passed');

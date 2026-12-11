@@ -88,6 +88,7 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 <div class="row" style="justify-content:center"><button id="go" type="button" style="min-width:140px;padding:14px 26px">Start</button></div>
 <label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:.9rem"><input id="vb" type="checkbox" checked> Gentle vibration on each change</label>
 <p class="sub" id="done"></p></div>
+<div class="card" id="remind"></div>
 <section class="seo" aria-label="About this tool">
 <h2>Guided breathing exercise</h2><p>Slow, steady breathing can help you feel calmer. Use box breathing for focus, 4-7-8 breathing to wind down, or a simple calm rhythm. Follow the growing and shrinking circle and the gentle vibration.</p>
 </section>
@@ -97,6 +98,8 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 
 </div>
 <script src="../heysecure.js"></script>
+<script src="../heynotify.js"></script>
+<script src="../heyremind.js"></script>
 <script>
 (async function(){
 let locked=false;const SAVE=(k,v)=>{if(locked)return;HeySecure.setJSON(k,v).catch(e=>{HeySecure.onError(e);if(!SAVE.w){SAVE.w=1;alert('Could not save securely: '+(e&&e.message))}})};const LOCK=()=>{locked=true;setTimeout(()=>alert('Your saved data could not be unlocked, so changes will not be saved to avoid overwriting it. Please restart the app.'),300)};
@@ -124,6 +127,8 @@ function stop(done){run=false;cancelAnimationFrame(raf);$('go').textContent='Sta
 $('go').onclick=()=>{if(run){stop(false);return}run=true;lastI=-1;t0=performance.now();$('go').textContent='Stop';raf=requestAnimationFrame(frame)};
 $('orb').style.transition='none';
 })();
+
+HeyRemind.mount(document.getElementById('remind'),{group:'breathe',heading:'Breathing reminders',title:'Time to breathe',body:'Take a calm minute in HeyTools.',kind:'breathe',base:603000,alarmBase:303000000,defaults:{mode:'p60',start:'time',startTime:'09:00',end:'18:00'}});
 </script>
 
 

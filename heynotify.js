@@ -222,7 +222,7 @@
     return HA.cancelAlarms({ids:ids||[]}).catch(function(){});
   }
   function cancelGroup(group){
-    if(group==='alarm'&&native&&HA&&HA.syncAlarms)return HA.syncAlarms({alarms:[]}).then(function(){});
+    if(group==='alarm'&&native&&HA&&HA.syncAlarms)return nativeAlarmSync('alarm',[]).then(function(){});
     if(!native){Object.keys(timerGroups).forEach(function(id){if(timerGroups[id]===group)clearWebTimer(id);});return Promise.resolve();}
     return pending().then(function(list){
       var mine=list.filter(function(n){return n.extra&&n.extra.group===group;}).map(function(n){return {id:n.id};});
@@ -235,13 +235,32 @@
     return {id:+it.id,title:it.title||'Alarm',body:it.body||'',label:it.title||'Alarm',tone:it.tone||'classic',
       at:it.at?+new Date(it.at):0,time:t,days:days,snooze:it.snooze||10,on:true};
   }
+  /* Native alarms are one list owned by Android. Each tool keeps its own slice in a shared mirror so one tool never wipes another's alarms. */
+  var MIRROR_KEY='heytools.alarmgroups.v1',mirrorMem={};
+  function mirrorRead(){try{var m=JSON.parse(localStorage.getItem('heytools.alarmgroups.v1')||'{}');if(m&&typeof m==='object')return m;}catch(e){}return mirrorMem;}
+  function mirrorWrite(m){mirrorMem=m;try{localStorage.setItem('heytools.alarmgroups.v1',JSON.stringify(m));}catch(e){}}
+  function nativeAlarmSync(group,mapped){
+    var m=mirrorRead(),now=Date.now(),all=[];
+    m[group]=mapped;
+    Object.keys(m).forEach(function(g){m[g]=(m[g]||[]).filter(function(a){return a.days&&a.days.length||!a.at||a.at>now-60000;});if(!m[g].length&&g!==group)delete m[g];});
+    Object.keys(m).forEach(function(g){all=all.concat(m[g]);});
+    mirrorWrite(m);
+    return HA.syncAlarms({alarms:all}).then(function(r){return mapped.length;});
+  }
+  /* Alarm-style reminders from a tool (water, habits, ...): they ring like the Alarm Clock. Off by default; the tool decides. */
+  function syncAlarmStyle(group,items){
+    items=(items||[]).map(function(i){return Object.assign({},i,{alarm:true,group:group});});
+    if(!allowedKind('alarm'))items=[];
+    if(native&&HA&&HA.syncAlarms)return nativeAlarmSync('g:'+group,items.map(nativeAlarmItem));
+    return cancelGroup(group+'-ring').then(function(){items.forEach(function(i){i.group=group+'-ring';});return schedule(items);});
+  }
   function syncGroup(group,items){
     items=items||[];items.forEach(function(i){i.group=group;});
     if(!allowedKind(kindOf({group:group}))){
-      if(group==='alarm'&&native&&HA&&HA.syncAlarms)return HA.syncAlarms({alarms:[]}).then(function(){return 0;}).catch(function(){return 0;});
+      if(group==='alarm'&&native&&HA&&HA.syncAlarms)return nativeAlarmSync('alarm',[]).then(function(){return 0;}).catch(function(){return 0;});
       return cancelGroup(group).then(function(){return 0;});
     }
-    if(group==='alarm'&&native&&HA&&HA.syncAlarms)return HA.syncAlarms({alarms:items.map(nativeAlarmItem)}).then(function(r){return r.scheduled||items.length;});
+    if(group==='alarm'&&native&&HA&&HA.syncAlarms)return nativeAlarmSync('alarm',items.map(nativeAlarmItem)).then(function(){return items.length;});
     return cancelGroup(group).then(function(){return schedule(items);});
   }
   function alarmState(){return native&&HA&&HA.getState?HA.getState():Promise.resolve({alarms:[],exactPermission:false});}
@@ -249,7 +268,7 @@
     var jobs=[];
     if(native){
       jobs.push(LN.getPending().then(function(r){var l=(r.notifications||[]).map(function(n){return {id:n.id};});return l.length?LN.cancel({notifications:l}):null;}).catch(function(){}));
-      if(HA&&HA.syncAlarms)jobs.push(HA.syncAlarms({alarms:[]}).catch(function(){}));
+      if(HA&&HA.syncAlarms){mirrorWrite({});jobs.push(HA.syncAlarms({alarms:[]}).catch(function(){}));}
     }else{Object.keys(timers).forEach(clearWebTimer);}
     return Promise.all(jobs).then(function(){});
   }
@@ -317,7 +336,7 @@
     handlers.forEach(function(fn){try{fn(e.actionId,e.notification);}catch(x){}});
   });}
   window.HeyNotify={isNative:native,permission:permission,exactPermission:exactPermission,requestPermission:requestPermission,
-    requestExactPermission:requestExactPermission,schedule:schedule,syncGroup:syncGroup,cancelGroup:cancelGroup,
+    requestExactPermission:requestExactPermission,schedule:schedule,syncGroup:syncGroup,syncAlarmStyle:syncAlarmStyle,cancelGroup:cancelGroup,
     cancelIds:cancelIds,cancelAlarmIds:cancelAlarmIds,pending:pending,alarmState:alarmState,on:on,ensureChannels:ensureChannels,
     prefs:prefs,setPrefs:setPrefs,cancelAll:cancelAll,sendTest:sendTest,testAlarm:testAlarm,batteryState:batteryState,notificationState:notificationState,rawState:rawState,ringingState:ringingState,whenNative:whenNative,openAutostartSettings:openAutostartSettings,cancelSnooze:cancelSnooze,stopRinging:stopRinging,snoozeNative:snoozeNative,openNotificationSettings:openNotificationSettings,diagnose:diagnose,openBatterySettings:openBatterySettings,setAutoUpdate:setAutoUpdate,init:init};
   init();

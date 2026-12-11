@@ -3,6 +3,10 @@
 Format: newest first. Each release lists what changed for users. Build number = GitHub Actions run number shown in Settings.
 
 ## Unreleased
+- Reminders: one shared control in Habit Tracker, Water Tracker, Breathing and Notes and To Do. Pick Once, every 5, 10, 20 or 30 min, every hour, every 2 hours, every day, or a custom hours and minutes interval (for example 1 h 03 min). Start from now or at a set time, and set an optional stop time.
+- "Ring like an alarm" is a switch in each of those tools and on each task in To Do. It is off by default; when on, the reminder rings like the Alarm Clock with Snooze and Stop. Alarms from different tools no longer replace each other.
+- Alarm Clock: "Ring again every" with the same presets and a custom h:mm, starting from now or from the alarm time, with a stop time and repeat days.
+- Geo Camera: the shape tag no longer wraps, the mode row scrolls and centres properly on narrow screens, and the coordinates line fits the stamp.
 - Settings has a Font picker (10 fonts); font and theme now reach every open tool at once.
 - Alignment fixes in shared tool styles (tables, form rows, notice buttons, empty states).
 - Website: storage calculator, "why HeyTools", three comparison sheets with sources, and a detailed features page (how to use, good to know, limits, where your data lives). Screenshots retaken inside the app.

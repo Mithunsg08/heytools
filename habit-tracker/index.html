@@ -109,7 +109,7 @@ li.hey-empty{display:grid;justify-items:center;border:0}
 <div class="chips" role="group" aria-label="View" style="margin-bottom:14px"><button class="chip on" id="vList" type="button" aria-pressed="true">List</button><button class="chip" id="vCal" type="button" aria-pressed="false">Calendar</button></div>
 <div class="card" id="listCard"><h2>Today <span class="sub" id="today"></span></h2><div class="sub" id="prog"></div><ul class="h" id="list"></ul></div>
 <div class="card hide" id="calCard"><h2>Calendar</h2><label for="calHabit" style="margin-top:0">Habit</label><select id="calHabit"></select><div id="calBody"><div class="calhd" style="margin-top:14px"><button class="alt x" id="cPrev" type="button" aria-label="Previous month">‹</button><strong id="cTitle"></strong><button class="alt x" id="cNext" type="button" aria-label="Next month">›</button></div><div class="cal" id="calGrid"></div><div class="grid3" style="margin-top:14px"><div class="stat"><b id="sCur">0</b><span>Current streak</span></div><div class="stat"><b id="sBest">0</b><span>Best streak</span></div><div class="stat"><b id="s30">0%</b><span>Last 30 days</span></div></div></div><p class="msg" id="calEmpty"></p></div>
-<div class="card"><h2>Daily reminder</h2><div class="row" style="margin:0"><label for="rt" style="margin:0">Remind me at</label><input id="rt" type="time" value="20:00" style="width:auto"><button id="rton" class="alt" type="button" aria-pressed="false">Off</button></div><p class="msg" id="rmsg"></p></div>
+<div class="card" id="remind"></div>
 <div class="card"><h2>New habit</h2><div class="row" style="margin:0"><input id="name" maxlength="40" placeholder="e.g. Drink water, Read 10 pages" style="flex:1;min-width:200px"><button id="add" class="sig" type="button">Add</button></div><p class="msg" id="msg" role="status" aria-live="polite"></p></div>
 <section class="seo" aria-label="About this tool">
 <h2>Build habits that stick</h2><p>Add the habits you want to keep, check them off every day and watch your streak grow. A seven-day strip shows how consistent you have been. Your habits are saved on this device only.</p>
@@ -121,6 +121,7 @@ li.hey-empty{display:grid;justify-items:center;border:0}
 </div>
 <script src="../tones.js"></script>
 <script src="../heynotify.js"></script>
+<script src="../heyremind.js"></script>
 <script src="../heysecure.js"></script>
 <script>
 (async function(){
@@ -175,13 +176,8 @@ const _draw=draw;draw=function(){_draw();if(view==='cal')drawCal()};
 draw();
 /* daily reminder: a system notification in the Android app, so it arrives even when the app is closed */
 const RK='heytools.habits.remind';let rem={on:false,t:'20:00'};try{rem=JSON.parse(localStorage.getItem(RK))||rem}catch(e){}
-function syncRemind(){try{localStorage.setItem(RK,JSON.stringify(rem))}catch(e){}
- $('rt').value=rem.t;$('rton').textContent=rem.on?'On':'Off';$('rton').setAttribute('aria-pressed',rem.on);
- if(!window.HeyNotify)return;const p=rem.t.split(':');
- window.HeyNotify.syncGroup('habit',rem.on?[{id:900001,title:'Habit check-in',body:'Have you ticked off your habits today?',repeat:{weekdays:[1,2,3,4,5,6,7],hour:+p[0],minute:+p[1]||0}}]:[])}
-$('rton').onclick=()=>{rem.on=!rem.on;if(rem.on&&window.HeyNotify)window.HeyNotify.requestPermission().then(v=>{$('rmsg').textContent=v==='granted'?'Reminder set for '+rem.t+' every day.':'Notifications are blocked. Allow them in your phone settings.'});else $('rmsg').textContent='';syncRemind()};
-$('rt').onchange=e=>{rem.t=e.target.value||'20:00';syncRemind()};
-syncRemind();
+HeyRemind.mount($('remind'),{group:'habit',heading:'Habit reminders',title:'Habit check-in',body:'Have you ticked off your habits today?',kind:'habit',base:601000,alarmBase:301000000,
+ defaults:{mode:'daily',startTime:'20:00'},migrate:()=>rem.on?{on:true,mode:'daily',startTime:rem.t||'20:00'}:{}});
 function handleHabitAction(action){
   if(action==='later')window.HeyNotify.schedule([{id:900004,title:'Habit check-in',body:'Have you ticked off your habits today?',at:Date.now()+2*60*60*1000,group:'habit-snooze',kind:'habit'}]);
  }
