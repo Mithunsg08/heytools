@@ -45,7 +45,10 @@
   function get(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
 
-  var PREFS = Object.assign({ theme: 'auto', font: 'geist', layout: 'grid', density: 'comfortable', desc: true, text: false, resume: true }, get('heytools.prefs.v2', {}));
+  var PREFS = Object.assign({ theme: 'auto', font: 'geist', layout: 'grid', density: 'spacious', scale: 'default', desc: true, text: false, resume: true }, get('heytools.prefs.v2', {}));
+  /* people who never chose a tile size were on 'comfortable', which felt tight: they move to the roomier 'spacious' once; anyone can switch back in Settings */
+  if (!PREFS.densityV2) { if (PREFS.density === 'comfortable') PREFS.density = 'spacious'; PREFS.densityV2 = true; }
+  var SCALES = { 'default': 1, large: 1.12, larger: 1.25 };
   if (!PREFS.themeAutoV1) { PREFS.theme = 'auto'; PREFS.themeAutoV1 = 1; put('heytools.prefs.v2', PREFS); }   /* once: follow the system theme */
   if (PREFS.theme !== 'auto' && !themeById[PREFS.theme]) PREFS.theme = 'auto';
   var LAYOUT = get('heytools.layout.v1', { order: [], hidden: [] });
@@ -161,7 +164,7 @@
   }
   function applyPrefs() {
     var b = document.body;
-    b.setAttribute('data-layout', PREFS.layout); b.setAttribute('data-density', PREFS.density); b.setAttribute('data-desc', PREFS.desc ? 'on' : 'off');
+    b.setAttribute('data-layout', PREFS.layout); b.setAttribute('data-density', PREFS.density); document.documentElement.style.fontSize = (SCALES[PREFS.scale] || 1) * 100 + '%'; document.documentElement.setAttribute('data-scale', PREFS.scale || 'default'); b.setAttribute('data-desc', PREFS.desc ? 'on' : 'off');
     applyTheme();
     var segs = document.querySelectorAll('.seg');
     for (var i = 0; i < segs.length; i++) {
@@ -929,6 +932,7 @@
       r.setProperty('--hs-bg', th.bg); r.setProperty('--hs-surface', th.panel); r.setProperty('--hs-ink', th.ink);
       r.setProperty('--hs-muted', th.muted); r.setProperty('--hs-line', th.line); r.setProperty('--hs-accent', th.accent); r.setProperty('--hs-accent-ink', th.accentInk);
       r.setProperty('color-scheme', th.tone);
+      { var zz = SCALES[PREFS.scale] || 1; if (zz !== 1 && !OWN_UI[t.id]) r.setProperty('zoom', String(zz)); else r.removeProperty('zoom'); }
       r.setProperty('--hs-font', curFont().stack); r.setProperty('--app-font', curFont().stack);
       if (!d.getElementById('hey-fonts') && d.head) { var lk = d.createElement('link'); lk.id = 'hey-fonts'; lk.rel = 'stylesheet'; lk.href = BASE + 'fonts/fonts.css'; d.head.appendChild(lk); }
       if (!t.themed) return;

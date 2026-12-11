@@ -3,6 +3,7 @@
 Format: newest first. Each release lists what changed for users. Build number = GitHub Actions run number shown in Settings.
 
 ## Unreleased
+- Roomier app: a new Spacious tile size is the default, and Settings has a Display size (Default, Large, Larger) that enlarges the app and open tools. Compact is still available and no longer overflows on narrow phones.
 - App home is more premium: time-of-day greeting, ambient glow, glass header and search, deeper cards and glossy category-coloured tool icons. All 14 themes keep their own colours.
 - Reminders: one shared control in Habit Tracker, Water Tracker, Breathing and Notes and To Do. Pick Once, every 5, 10, 20 or 30 min, every hour, every 2 hours, every day, or a custom hours and minutes interval (for example 1 h 03 min). Start from now or at a set time, and set an optional stop time.
 - "Ring like an alarm" is a switch in each of those tools and on each task in To Do. It is off by default; when on, the reminder rings like the Alarm Clock with Snooze and Stop. Alarms from different tools no longer replace each other.
