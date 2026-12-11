@@ -1614,6 +1614,7 @@
   }
   /* reminders that were set to ring a few times a day are renewed on every launch, so they keep going */
   if (window.HeyRemind && window.HeyNotify) { try { HeyRemind.rearmAll(); } catch (e) {} }
+  { var hh = new Date().getHours(), hl = $('homeHello'); if (hl) hl.textContent = hh < 5 ? 'Still up?' : hh < 12 ? 'Good morning' : hh < 17 ? 'Good afternoon' : hh < 21 ? 'Good evening' : 'Good night'; }
   setVerInfo();
   if (window.HeyTrack && (NATIVE.isNative || standalone)) { try { if (!sessionStorage.getItem('hey.open')) { sessionStorage.setItem('hey.open', '1'); HeyTrack.event('app_open'); } } catch (e) { HeyTrack.event('app_open'); } }
 
