@@ -354,7 +354,7 @@
   function setEditing(on) {
     editing = on;
     if (on) { q.value = ''; netFilter = 'all'; cat = 'all'; $('filterPanel').hidden = true; $('filterBtn').setAttribute('aria-expanded', 'false'); if (current) location.hash = '#/'; }
-    $('editBar').hidden = !on; $('firstNote').hidden = on; document.querySelector('.searchbox').hidden = on;
+    $('editBar').hidden = !on; $('firstNoteBox').hidden = on || !!get('heytools.note.closed.v1', false); document.querySelector('.searchbox').hidden = on;
     render();
   }
   function persistOrderFromDom() {
@@ -1187,6 +1187,9 @@
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (isIOS && !standalone && !NATIVE.isNative) document.querySelectorAll('.ios-hint').forEach(function (n) { n.hidden = false; });
   if (NATIVE.isNative) $('firstNote').innerHTML = '<strong>Everything is built into this app.</strong> Tools marked <em>Works offline</em> run without a connection. Tools marked <em>Needs internet</em> or <em>Partly offline</em> use the network for some features.';
+  /* the tip can be closed for good */
+  if (get('heytools.note.closed.v1', false)) $('firstNoteBox').hidden = true;
+  $('noteClose').addEventListener('click', function () { put('heytools.note.closed.v1', true); $('firstNoteBox').hidden = true; });
   function net() {
     var txt = navigator.onLine ? 'Private by design. Tools run on your device.' : 'You are offline. Tools marked Works offline still run.';
     document.querySelectorAll('.net-state').forEach(function (n) { n.textContent = txt; });

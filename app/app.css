@@ -563,3 +563,8 @@ body[data-density=spacious] .note{margin-top:20px;padding:16px 18px}
 .set-s{margin:2px 0 8px}
 @media (max-width:430px){body[data-density=spacious] .home-inner{padding-left:18px;padding-right:18px}body[data-density=spacious] .grid{gap:18px}}
 @media (max-width:560px){body[data-density=compact] .grid{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-density=compact] .tool{min-width:0}body[data-density=compact] .tool-main{gap:10px}body[data-density=compact] .tool .name,body[data-density=compact] .tool h3{font-size:.92rem;overflow-wrap:break-word}body[data-density=compact] .ico{width:34px;height:34px;font-size:1.05rem}}
+.note{position:relative;display:flex;align-items:flex-start;gap:8px}
+.note[hidden]{display:none}
+.note p{margin:0;flex:1;min-width:0}
+.note-x{flex:none;width:44px;height:44px;margin:-10px -10px -10px 0;border:0;border-radius:50%;background:transparent;color:var(--muted);display:grid;place-items:center;transition:background .2s,color .2s}
+.note-x:hover,.note-x:focus-visible{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}

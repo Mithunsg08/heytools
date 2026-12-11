@@ -500,6 +500,14 @@
    "why": "Onboarding finished flag; no personal content, intentionally unencrypted."
   },
   {
+   "pattern": "heytools.note.closed.v1",
+   "class": "preferences",
+   "encrypted": false,
+   "tool": "app",
+   "kind": "web",
+   "why": "Whether the home screen tip was closed; no personal content, intentionally unencrypted."
+  },
+  {
    "pattern": "heytools.notif.asked",
    "class": "preferences",
    "encrypted": false,

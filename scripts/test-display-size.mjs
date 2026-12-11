@@ -25,5 +25,18 @@ const z = await p.evaluate(() => { const f = document.querySelector('iframe'); c
 ok(z.zoom === '1.25' && z.over <= 2, 'an open tool is enlarged too and still fits (zoom ' + z.zoom + ', overflow ' + z.over + ')');
 await p.reload(); await p.waitForTimeout(1200);
 ok(await p.evaluate(() => document.documentElement.getAttribute('data-scale')) === 'larger', 'the display size is remembered after a restart');
+{
+  const c2 = await b.newContext({ viewport: { width: 393, height: 852 }, serviceWorkers: 'block' });
+  await c2.addInitScript(() => { localStorage.setItem('heytools.onboarded.v1', 'true'); });
+  const q = await c2.newPage();
+  await q.goto(srv.base + 'app/');
+  await q.waitForSelector('#hs-pw', { timeout: 4000 }).then(async () => { await q.fill('#hs-pw', 'correct-horse-9'); await q.fill('#hs-pw2', 'correct-horse-9'); await q.click('#hs-go'); await q.waitForTimeout(1500); }).catch(() => {});
+  ok(await q.locator('#firstNoteBox').isVisible(), 'the home tip is shown');
+  ok((await q.locator('#noteClose').boundingBox()).width >= 44, 'it has a close button of at least 44 px');
+  await q.click('#noteClose'); await q.waitForTimeout(150);
+  ok(!(await q.locator('#firstNoteBox').isVisible()), 'closing hides the tip');
+  await q.reload(); await q.waitForTimeout(1000);
+  ok(!(await q.locator('#firstNoteBox').isVisible()), 'and it stays closed after a restart');
+}
 ok(errs.length === 0, 'no page errors ' + errs.join('|'));
 await b.close(); srv.close(); process.exit(failed ? 1 : 0);
