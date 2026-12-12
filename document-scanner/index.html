@@ -196,16 +196,21 @@ footer.f{padding:40px 0 10px;color:var(--mu);font-size:.9rem}
     <p class="hint" id="hint2">Drag the four dots onto the corners of the page. Arrow keys nudge a focused dot.</p>
     <div class="bar">
       <div class="chips" id="filters" role="group" aria-label="Filter">
-        <button type="button" data-f="original" aria-pressed="false">Original</button>
-        <button type="button" data-f="enhanced" aria-pressed="true">Enhanced</button>
+        <button type="button" data-f="original" aria-pressed="true">Original</button>
+        <button type="button" data-f="enhanced" aria-pressed="false">Enhanced</button>
         <button type="button" data-f="gray" aria-pressed="false">Grayscale</button>
         <button type="button" data-f="bw" aria-pressed="false">Black &amp; white</button>
       </div>
+    </div>
+    <div class="opts" id="adj" style="display:grid;gap:8px;margin:10px 0">
+      <label>Brightness <input type="range" id="rBr" min="50" max="150" value="100" aria-label="Brightness"> <output id="oBr">100%</output></label>
+      <label>Contrast <input type="range" id="rCt" min="50" max="150" value="100" aria-label="Contrast"> <output id="oCt">100%</output></label>
     </div>
     <div class="row">
       <button class="btn ghost sm" id="bAuto" type="button">Auto-detect</button>
       <button class="btn ghost sm" id="bFull" type="button">Full image</button>
       <button class="btn ghost sm" id="bRot" type="button">Rotate 90°</button>
+      <button class="btn ghost sm" id="bReset" type="button">Reset edits</button>
     </div>
     <div class="row" style="margin-top:18px">
       <button class="btn ghost" id="bBack1" type="button">Back</button>
@@ -217,12 +222,14 @@ footer.f{padding:40px 0 10px;color:var(--mu);font-size:.9rem}
     <ul class="grid" id="grid" aria-label="Pages"></ul>
     <div class="row"><button class="btn ghost" id="bAdd" type="button">Add page: camera</button><button class="btn ghost" id="bAddG" type="button">Add from gallery</button></div>
     <div class="opts">
-      <label>Margin <select id="margin"><option value="0">None</option><option value="8" selected>Small</option><option value="15">Normal</option></select></label>
+      <label>Page size <select id="pgsize"><option value="photo" selected>Same as the photo (no white bars)</option><option value="a4">A4</option></select></label>
+      <label>Margin <select id="margin"><option value="0" selected>None</option><option value="8">Small</option><option value="15">Normal</option></select></label>
     </div>
     <div class="row">
       <button class="btn" id="bPdf" type="button">Download PDF</button>
       <button class="btn ghost" id="bPng" type="button">PNG</button>
       <button class="btn ghost" id="bJpg" type="button">JPEG</button>
+      <button class="btn ghost" id="bMerge" type="button">Merge all into one image</button>
     </div>
     <p class="hint" id="exNote">Several pages download as one ZIP of images.</p>
     <p class="msg" id="err3" role="alert" hidden></p>
@@ -307,8 +314,8 @@ async function addFiles(list){
   for(var i=0;i<files.length;i++){
     try{
       var c=await loadImage(files[i]);
-      var p={src:c,corners:null,filter:'enhanced',out:null,dirty:true};
-      p.corners=detect(c)||fullQuad(c);
+      var p={src:c,corners:null,filter:'original',br:100,ct:100,out:null,dirty:true};
+      p.corners=fullQuad(c);  /* keep the photo exactly as taken; Auto-detect is one tap away */
       pages.push(p);
     }catch(e){bad++}
   }
@@ -464,7 +471,9 @@ function applyFilter(canvas,f){
 }
 function render(p){
   if(p.out&&!p.dirty)return p.out;
-  var w=warp(p.src,p.corners);p.out=applyFilter(w,p.filter);p.dirty=false;return p.out;
+  var w=warp(p.src,p.corners),o=applyFilter(w,p.filter);
+  if((p.br||100)!==100||(p.ct||100)!==100){var c=mk(o.width,o.height),x=c.getContext('2d');x.filter='brightness('+(p.br||100)+'%) contrast('+(p.ct||100)+'%)';x.drawImage(o,0,0);o=c}
+  p.out=o;p.dirty=false;return p.out;
 }
 
 /* ---------- step 2 editor ---------- */
@@ -474,7 +483,7 @@ function openPage(i){
   show(2);mode='crop';
   view.width=p.src.width;view.height=p.src.height;
   view.getContext('2d').drawImage(p.src,0,0);
-  setMode('crop');syncFilters();
+  setMode('crop');syncFilters();syncAdj();
   $('pgInfo').textContent='Page '+(cur+1)+' of '+pages.length;
 }
 function placeHandles(){
@@ -497,6 +506,9 @@ function setMode(m){
   if(crop){view.width=p.src.width;view.height=p.src.height;view.getContext('2d').drawImage(p.src,0,0);placeHandles()}
   else{busy('Processing...');var tk=++modeTok;setTimeout(function(){if(tk!==modeTok||mode!=='prev'||pages[cur]!==p){unbusy();return}var o=render(p);view.width=o.width;view.height=o.height;view.getContext('2d').drawImage(o,0,0);unbusy()},30)}
 }
+function syncAdj(){var p=pages[cur];$('rBr').value=p.br||100;$('rCt').value=p.ct||100;$('oBr').textContent=$('rBr').value+'%';$('oCt').textContent=$('rCt').value+'%'}
+['rBr','rCt'].forEach(function(id){$(id).addEventListener('input',function(){var p=pages[cur];p.br=+$('rBr').value;p.ct=+$('rCt').value;p.dirty=true;$('oBr').textContent=p.br+'%';$('oCt').textContent=p.ct+'%';clearTimeout(window.__adjT);window.__adjT=setTimeout(function(){setMode('prev')},250)})});
+$('bReset').onclick=function(){var p=pages[cur];p.filter='original';p.br=100;p.ct=100;p.corners=fullQuad(p.src);p.dirty=true;syncFilters();syncAdj();setMode('crop')};
 function syncFilters(){var b=document.querySelectorAll('#filters button');for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',b[i].dataset.f===pages[cur].filter)}
 $('vCrop').onclick=function(){setMode('crop')};
 $('vPrev').onclick=function(){setMode('prev')};
@@ -569,12 +581,14 @@ $('bPdf').onclick=async function(){
   if(!window.jspdf){err('err3','PDF library did not load.');return}
   busy('Building PDF...');await tick();
   try{
-    var mg=+$('margin').value,doc=null;
+    var mg=+$('margin').value,doc=null,photo=$('pgsize').value==='photo';
     for(var i=0;i<pages.length;i++){
       var o=render(pages[i]),land=o.width>o.height,pw=land?297:210,ph=land?210:297;
-      if(!doc)doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:land?'l':'p',compress:true});else doc.addPage('a4',land?'l':'p');
-      var aw=pw-2*mg,ah=ph-2*mg,s=Math.min(aw/o.width,ah/o.height),w=o.width*s,h=o.height*s;
-      doc.addImage(o.toDataURL('image/jpeg',.9),'JPEG',(pw-w)/2,(ph-h)/2,w,h,undefined,'FAST');
+      if(photo){var k=210/Math.min(o.width,o.height);pw=o.width*k;ph=o.height*k;pw=Math.round(pw*100)/100;ph=Math.round(ph*100)/100;if(mg){pw+=2*mg;ph+=2*mg}}
+      var ori=pw>ph?'l':'p';
+      if(!doc)doc=new window.jspdf.jsPDF({unit:'mm',format:[Math.min(pw,ph),Math.max(pw,ph)],orientation:ori,compress:true});else doc.addPage([Math.min(pw,ph),Math.max(pw,ph)],ori);
+      var aw=pw-2*mg,ah=ph-2*mg,sc=Math.min(aw/o.width,ah/o.height),w=o.width*sc,h=o.height*sc;
+      doc.addImage(o.toDataURL('image/jpeg',.95),'JPEG',(pw-w)/2,(ph-h)/2,w,h,undefined,'FAST');
       await tick();
     }
     dl(doc.output('blob'),'scan.pdf');
@@ -593,6 +607,16 @@ async function exportImgs(type,ext){
   }catch(e){err('err3','Could not save the images.')}
   unbusy();
 }
+$('bMerge').onclick=async function(){
+  err('err3','');if(pages.length<2){err('err3','Add at least two pages to merge them into one image.');return}
+  busy('Merging pages...');await tick();
+  try{var os=pages.map(render),W=Math.max.apply(null,os.map(function(o){return o.width})),sc=Math.min(1,3000/W),H=0;
+    var hs=os.map(function(o){var k=W/o.width;return Math.round(o.height*k)});hs.forEach(function(h){H+=h});
+    var c=mk(Math.round(W*sc),Math.round(H*sc)),x=c.getContext('2d'),y=0;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    os.forEach(function(o,i){x.drawImage(o,0,y,c.width,hs[i]*sc);y+=hs[i]*sc});
+    dl(await toBlob(c,'image/jpeg',.92),'scan-merged.jpg')}catch(e){err('err3','These pages are too large to merge into one image. Try fewer pages.')}
+  unbusy();
+};
 $('bPng').onclick=function(){exportImgs('image/png','png')};
 $('bJpg').onclick=function(){exportImgs('image/jpeg','jpg')};
 
@@ -604,6 +628,8 @@ var drop=$('drop');
 ['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('over')})});
 ['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove('over')})});
 drop.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files)addFiles(e.dataTransfer.files)});
+/* Android Back: step 3 -> 2 -> 1, then leave */
+window.heyBack=function(){if(step===3){if(pages.length)openPage(Math.min(cur,pages.length-1));else show(1);return true}if(step===2&&newFrom>=0){$('bBack1').click();return true}return false};
 $('yr').textContent=new Date().getFullYear();
 
 })();

@@ -3,6 +3,9 @@
 Format: newest first. Each release lists what changed for users. Build number = GitHub Actions run number shown in Settings.
 
 ## Unreleased
+- Document Scanner: keeps the photo exactly as taken by default (Original, whole frame), with brightness and contrast sliders, Reset edits, "Merge all into one image", and PDF pages sized to the photo instead of an A4 page with white bars.
+- Downloads: saving a file now shows a notification (Saving, then Saved with a tap-to-open, or Could not save with a Try again button that works even after leaving the tool).
+- Back button: Back first closes whatever is open inside a tool (a sheet, preview, dialog or earlier step) and only then leaves the tool.
 - Storage Analyzer: every file has a Preview button (also inside the delete confirmation) for images, video and audio, and the Overview explains why the scan total is smaller than Android's own storage screen.
 - Storage Analyzer: reopening the tool brings back your last results (including duplicates and your tab), so it no longer asks for a new analysis. Skipped items are listed with the reason.
 - Storage Analyzer: each folder now has a 20-second limit and cache folders such as .thumbnails are skipped, so one stuck folder can no longer freeze a whole-phone scan.

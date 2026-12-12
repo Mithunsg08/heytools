@@ -1153,8 +1153,31 @@
   });
   /* Back always steps back one screen: settings -> customize -> tool -> tool list. On the tool list a second press exits. */
   var lastBack = 0;
+  /* Back inside a tool closes what is open in the tool first (a preview, a sheet, a dialog, an earlier step) and only
+     leaves the tool when nothing is left to close. Tools can define window.heyBack() (return true when it handled Back). */
+  function toolBack() {
+    var f = activeFrame(), w, d;
+    try { w = f && f.contentWindow; d = w && w.document; } catch (e) { return false; }
+    if (!w || !d) return false;
+    try {
+      if (typeof w.heyBack === 'function' && w.heyBack() === true) return true;
+      if (d.fullscreenElement) { d.exitFullscreen(); return true; }
+      var dlg = d.querySelector('dialog[open]');
+      if (dlg) { dlg.close(); return true; }
+      var cand = d.querySelectorAll('[role=dialog],[aria-modal=true],.modal,.sheet,.overlay,.lightbox,.viewer');
+      for (var i = cand.length - 1; i >= 0; i--) {
+        var el = cand[i], cs = w.getComputedStyle(el);
+        if (el.hidden || el.getAttribute('aria-hidden') === 'true' || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0 || !el.getClientRects().length) continue;
+        if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+        var x = el.querySelector('[data-close],[data-dismiss],.close,.gc-x,button[aria-label*="lose" i],button[aria-label*="ack" i],button[aria-label*="ismiss" i]');
+        if (x) { x.click(); return true; }
+      }
+    } catch (e) { /* fall through to leaving the tool */ }
+    return false;
+  }
   function handleBack() {
     if (sheetOpen()) { closeSheet(); return; }
+    if (current && toolBack()) return;
     if (editing) { setEditing(false); return; }
     if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) { /* ignore */ } return; }
     if (current) { location.hash = '#/'; return; }

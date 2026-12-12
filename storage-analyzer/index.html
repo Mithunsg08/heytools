@@ -392,6 +392,7 @@ $('pickDirRO').onclick=function(){$('startErr').classList.add('hidden');$('dirIn
 $('pickFiles').onclick=function(){$('startErr').classList.add('hidden');$('fileInput').click()};
 $('dirInput').onchange=function(e){var l=e.target.files;scanList(l,true);e.target.value=''};
 $('fileInput').onchange=function(e){var l=e.target.files;scanList(l,false);e.target.value=''};
+window.heyBack=function(){var d=$('pvDlg');if(d&&d.open){d.close();return true}if(!$('results').classList.contains('hidden')&&!S.scanning){$('again').click();return true}return false};
 $('again').onclick=function(){S.files=[];S.sel.clear();S.dups=null;show('results',false);show('start',true);show('selbar',false);step(1)};
 
 /* tabs */

@@ -1,6 +1,7 @@
 package com.heytools.app;
 
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.media.MediaScannerConnection;
 import android.database.Cursor;
@@ -281,11 +282,10 @@ public class MediaLibraryPlugin extends Plugin {
     }
   }
 
-  /* ---- save a file so the phone can see it (used by every download button inside the tools) ---- */
+  /* ---- save a file so the phone can see it (used by every download button inside the tools) ----
+     Pieces go to a private temp file first, then SaveJobs copies it out and shows Saving / Saved (tap to open) / Try again notifications. */
   private final HashMap<String, OutputStream> saveStreams = new HashMap<>();
-  private final HashMap<String, Uri> saveUris = new HashMap<>();
-  private final HashMap<String, File> saveFiles = new HashMap<>();
-  private final HashMap<String, String> saveWhere = new HashMap<>();
+  private final HashMap<String, String[]> saveInfo = new HashMap<>();
 
   private String safeName(String n) {
     if (n == null || n.trim().isEmpty()) return "file";
@@ -299,43 +299,11 @@ public class MediaLibraryPlugin extends Plugin {
       String name = safeName(call.getString("name", "file"));
       String mime = call.getString("mime", "application/octet-stream");
       if (mime == null || mime.isEmpty()) mime = "application/octet-stream";
-      String dir;
-      Uri collection = null;
-      if (mime.startsWith("image/")) {
-        dir = Environment.DIRECTORY_PICTURES;
-        collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
-      } else if (mime.startsWith("video/")) {
-        dir = Environment.DIRECTORY_MOVIES;
-        collection = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
-      } else if (mime.startsWith("audio/")) {
-        dir = Environment.DIRECTORY_MUSIC;
-        collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
-      } else {
-        dir = Environment.DIRECTORY_DOWNLOADS;
-      }
       String id = UUID.randomUUID().toString();
-      OutputStream os;
-      if (Build.VERSION.SDK_INT >= 29) {
-        if (collection == null) collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
-        ContentValues v = new ContentValues();
-        v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-        v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-        v.put(MediaStore.MediaColumns.RELATIVE_PATH, dir + "/HeyTools");
-        v.put(MediaStore.MediaColumns.IS_PENDING, 1);
-        Uri uri = getContext().getContentResolver().insert(collection, v);
-        if (uri == null) throw new Exception("The phone would not create the file");
-        os = getContext().getContentResolver().openOutputStream(uri);
-        if (os == null) throw new Exception("The phone would not open the file");
-        saveUris.put(id, uri);
-      } else {
-        File base = new File(Environment.getExternalStoragePublicDirectory(dir), "HeyTools");
-        base.mkdirs();
-        File f = new File(base, name);
-        os = new FileOutputStream(f);
-        saveFiles.put(id, f);
-      }
-      saveStreams.put(id, os);
-      saveWhere.put(id, dir + "/HeyTools/" + name);
+      saveStreams.put(id, new FileOutputStream(SaveJobs.part(getContext(), id)));
+      saveInfo.put(id, new String[]{name, mime});
+      SaveJobs.writeMeta(getContext(), id, name, mime);
+      SaveJobs.progress(getContext(), id, name);
       JSObject r = new JSObject();
       r.put("id", id);
       call.resolve(r);
@@ -353,6 +321,9 @@ public class MediaLibraryPlugin extends Plugin {
       if (data != null && !data.isEmpty()) os.write(Base64.decode(data, Base64.DEFAULT));
       call.resolve();
     } catch (Exception e) {
+      String id = call.getString("id", "");
+      String[] info = saveInfo.get(id);
+      if (info != null) SaveJobs.failed(getContext(), id, info[0], "Not enough space or the transfer was interrupted");
       call.reject("Could not write the file: " + e.getMessage());
     }
   }
@@ -363,14 +334,11 @@ public class MediaLibraryPlugin extends Plugin {
     String id = call.getString("id", "");
     try {
       OutputStream os = saveStreams.remove(id);
-      if (os != null) {
-        try { os.close(); } catch (Exception ignored) { /* continue cleanup */ }
-      }
-      Uri uri = saveUris.remove(id);
-      if (uri != null) getContext().getContentResolver().delete(uri, null, null);
-      File f = saveFiles.remove(id);
-      if (f != null && f.exists()) f.delete();
-      saveWhere.remove(id);
+      if (os != null) { try { os.close(); } catch (Exception ignored) { /* continue cleanup */ } }
+      saveInfo.remove(id);
+      SaveJobs.part(getContext(), id).delete();
+      SaveJobs.meta(getContext(), id).delete();
+      SaveJobs.nm(getContext()).cancel(SaveJobs.nid(id));
       call.resolve();
     } catch (Exception e) {
       call.reject("Could not clean up the incomplete file: " + e.getMessage());
@@ -378,27 +346,30 @@ public class MediaLibraryPlugin extends Plugin {
   }
 
   @PluginMethod
-  public void saveFinish(PluginCall call) {
-    String id = call.getString("id", "");
+  public void saveFinish(final PluginCall call) {
+    final String id = call.getString("id", "");
+    final String[] info = saveInfo.remove(id);
     try {
       OutputStream os = saveStreams.remove(id);
-      if (os != null) {
-        os.flush();
-        os.close();
-      }
-      Uri uri = saveUris.remove(id);
-      if (uri != null) {
-        ContentValues v = new ContentValues();
-        v.put(MediaStore.MediaColumns.IS_PENDING, 0);
-        getContext().getContentResolver().update(uri, v, null, null);
-      }
-      File f = saveFiles.remove(id);
-      if (f != null) MediaScannerConnection.scanFile(getContext(), new String[] { f.getAbsolutePath() }, null, null);
-      JSObject r = new JSObject();
-      r.put("where", saveWhere.remove(id));
-      call.resolve(r);
+      if (os != null) { os.flush(); os.close(); }
+      if (info == null) throw new Exception("unknown file");
     } catch (Exception e) {
       call.reject("Could not finish saving: " + e.getMessage());
+      return;
     }
+    final Context c = getContext();
+    new Thread(new Runnable() {
+      @Override public void run() {
+        try {
+          String where = SaveJobs.publish(c, id, info[0], info[1]);
+          JSObject r = new JSObject();
+          r.put("where", where);
+          call.resolve(r);
+        } catch (Exception e) {
+          SaveJobs.failed(c, id, info[0], e.getMessage());
+          call.reject("Could not finish saving: " + e.getMessage());
+        }
+      }
+    }, "heytools-save").start();
   }
 }

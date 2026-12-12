@@ -382,6 +382,8 @@
     updateModes();
   }
   $$('[data-close]').forEach(b => b.addEventListener('click', () => closeSheet()));
+  /* Android Back: close the open sheet / photo viewer first instead of leaving the tool */
+  window.heyBack = () => { if (openSh) { closeSheet(); return true; } const q = $('qr'); if (q && !q.hidden) { q.hidden = true; return true; } return false; };
   addEventListener('keydown', e => { if (e.key === 'Escape' && openSh) closeSheet(); });
   // inert must be restored whenever no sheet is open (also after a quiet swap)
   setInterval(() => { if (!openSh) $$('.gc-bg').forEach(e => { if (e.inert) e.inert = false; }); }, 400);
