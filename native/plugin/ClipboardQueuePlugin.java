@@ -34,6 +34,11 @@ public class ClipboardQueuePlugin extends Plugin {
   static final int NOTE_ID = 4207;
   static final int MAX_ITEMS = 1000;
   static final int MAX_CHARS = 200000;
+  static volatile boolean appVisible = false;
+
+  @Override protected void handleOnResume() { appVisible = true; ClipWatchService.clearAlert(getContext()); }
+  @Override protected void handleOnPause() { appVisible = false; }
+
 
   /** Reads the text on the clipboard right now (Android only allows this while the app is on screen). */
   @PluginMethod
@@ -127,7 +132,12 @@ public class ClipboardQueuePlugin extends Plugin {
     Boolean on = call.getBoolean("on", true);
     Context c = getContext();
     c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ON, on).apply();
-    if (on) showNotification(c); else hideNotification(c);
+    hideNotification(c);                                   // the old always-visible button is gone
+    Intent svc = new Intent(c, ClipWatchService.class);
+    try {
+      if (on) { if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(svc); else c.startService(svc); }
+      else { c.stopService(svc); ClipWatchService.clearAlert(c); }
+    } catch (Exception ignored) {}
     call.resolve();
   }
 

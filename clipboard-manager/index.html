@@ -168,7 +168,7 @@ dialog#mdlg .row{display:flex;gap:8px;flex-wrap:wrap}
     <select id="expiry"><option value="0">Never (Off)</option><option value="1h">1 hour</option><option value="24h">24 hours</option><option value="7d">7 days</option><option value="30d">30 days</option></select>
   </label>
   <label for="nosens"><span>Don't save sensitive items<br><span class="note">Passwords, codes, card numbers, keys</span></span><input type="checkbox" id="nosens"></label>
-  <div class="row" id="quickRow" hidden><button class="btn" id="quickBtn" type="button">Turn on quick-save button</button><span class="note">A notification button that saves what you just copied, even when the app is closed.</span></div>
+  <div class="row" id="quickRow" hidden><button class="btn" id="quickBtn" type="button">Turn on copy alerts</button><span class="note">When you copy something while the app is closed, a notification with a tone asks if you want to save it. Tap it to save; it disappears until your next copy.</span></div>
   <div class="row"><button class="btn" id="modeBtn" type="button">Allow all access</button><span class="note">Automatic capture of everything you copy.</span></div>
   <div class="row"><button class="btn danger" id="clear" type="button">Clear all</button><span class="note">Pinned items are removed too.</span></div>
 </section>
@@ -490,10 +490,10 @@ dialog#mdlg .row{display:flex;gap:8px;flex-wrap:wrap}
   function applyQuick() {
     var N = hostNative(), ok = !!(N && N.hasClipQueue);
     $('quickRow').hidden = !ok;
-    $('quickBtn').textContent = state.quick ? 'Turn off quick-save button' : 'Turn on quick-save button';
+    $('quickBtn').textContent = state.quick ? 'Turn off copy alerts' : 'Turn on copy alerts';
     if (ok) N.clipQueueEnable(!!state.quick).catch(function () {});
   }
-  $('quickBtn').addEventListener('click', function () { state.quick = !state.quick; persist(); applyQuick(); toast(state.quick ? 'On. Copy something, then pull down the notification and tap Save what you just copied.' : 'Quick-save button is off.', 5000); });
+  $('quickBtn').addEventListener('click', function () { state.quick = !state.quick; persist(); applyQuick(); toast(state.quick ? 'On. Copy something and a notification will ask to save it. Tap it to save.' : 'Copy alerts are off.', 5000); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) importQueued(); });
   window.addEventListener('focus', importQueued);
 

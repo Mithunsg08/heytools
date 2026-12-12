@@ -100,6 +100,15 @@
    "exception": "On the public website (not the installed app) HeySecure intentionally keeps this record as plain local-only browser storage; encryption with a data password applies inside the Android app only."
   },
   {
+   "pattern": "idb:heytools-storage-last",
+   "class": "personal",
+   "encrypted": false,
+   "tool": "storage-analyzer",
+   "kind": "indexeddb",
+   "why": "The last finished Storage Analyzer scan (file paths, sizes and dates only, never contents) so going back does not lose it. Replaced by the next scan; stays on this device.",
+   "exception": "Holds only file names, sizes and dates that the person scanned themselves, kept in this tool's own local browser storage and replaced by the next scan; no file contents are stored."
+  },
+  {
    "pattern": "idb:hushbloom",
    "class": "highly-sensitive",
    "encrypted": "app-only",

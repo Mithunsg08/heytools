@@ -33,6 +33,7 @@ public class ClipCaptureActivity extends Activity {
     } catch (Exception e) {
       msg = "Could not read the clipboard";
     }
+    ClipWatchService.clearAlert(this);
     Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
     finish();
     overridePendingTransition(0, 0);

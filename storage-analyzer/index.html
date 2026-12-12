@@ -162,7 +162,7 @@ footer{color:var(--muted);font-size:.85rem;padding:26px 0 0;text-align:center}
 <h2 class="s">Scanning&hellip;</h2>
 <div class="prog" aria-hidden="true"><i id="scanBar" style="width:100%;opacity:.25"></i></div>
 <div id="scanTxt" class="muted">Starting</div>
-<div class="row-btns"><button class="btn" id="cancelScan" type="button">Cancel</button></div>
+<div class="row-btns"><button class="btn" id="cancelScan" type="button">Stop and show what was found</button></div>
 <div class="note">Only names, sizes and dates are read. File contents are not opened.</div>
 </section>
 
@@ -323,7 +323,7 @@ async function walkNative(root,rootName){
      S.files.push({id:S.nid++,name:nm,path:rootName+'/'+rel,size:r[1],mtime:r[2],type:typeOf(nm),file:nativeFile(full,r[1]),dir:null,fullPath:full});
      seen++;seenSize+=r[1];
     });
-    $('scanTxt').textContent=seen.toLocaleString()+' files · '+fmt(seenSize)+' · '+rootName+String(e.dir||'').slice(root.length);
+    S.curDir=rootName+String(e.dir||'').slice(root.length);$('scanTxt').textContent=seen.toLocaleString()+' files · '+fmt(seenSize)+' · '+S.curDir;
    }).then(function(r){if(r&&r.skipped)S.skipped+=r.skipped;stop()},function(){S.skipped++;stop()});
   });
   return;
@@ -342,6 +342,19 @@ async function scanNative(path,label){
  try{await walkNative(path,label)}catch(e){S.skipped++}
  hostWork(false);finish();
 }
+function leaveScan(){if(!S.scanning)return;S.cancel=true;try{NAT.storageScanCancel()}catch(e){}hostWork(false)}
+window.addEventListener('pagehide',leaveScan);
+/* last finished scan is kept on this device so going back does not lose it */
+function lastDb(){return new Promise(function(res,rej){var r=indexedDB.open('heytools-storage-last',1);r.onupgradeneeded=function(){r.result.createObjectStore('k')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+async function saveLast(root,label){try{if(S.partial&&!S.files.length)return;var rows=S.files.map(function(f){return[f.fullPath,f.size,f.mtime]});var db=await lastDb();db.transaction('k','readwrite').objectStore('k').put({root:root,label:label,when:Date.now(),rows:rows},'last')}catch(e){}}
+async function offerLast(){try{var db=await lastDb();var r=await new Promise(function(res){var q=db.transaction('k').objectStore('k').get('last');q.onsuccess=function(){res(q.result)};q.onerror=function(){res(null)}});
+ if(!r||!r.rows||!r.rows.length)return;var host=$('natChips');if(!host||$('lastBtn'))return;
+ var mins=Math.round((Date.now()-r.when)/60000),ago=mins<2?'just now':mins<90?mins+' min ago':Math.round(mins/60)+' h ago';
+ var b=el('button',{cls:'btn',type:'button',text:'Open last scan ('+r.rows.length.toLocaleString()+' files, '+ago+')'});b.id='lastBtn';
+ b.onclick=function(){beginScan();S.rootName=r.label;S.rootHandle=null;S.canDelete=true;
+  r.rows.forEach(function(x){var full=x[0],rel=full.slice(r.root.length+1),nm=rel.slice(rel.lastIndexOf('/')+1);S.files.push({id:S.nid++,name:nm,path:r.label+'/'+rel,size:x[1],mtime:x[2],type:typeOf(nm),file:nativeFile(full,x[1]),dir:null,fullPath:full})});
+  S.partial=false;S.busy=false;finish()};
+ host.insertBefore(b,host.firstChild)}catch(e){}}
 async function natRefresh(){
  if(!NAT)return;
  show('natPanel',true);
@@ -355,7 +368,7 @@ async function natRefresh(){
   b.onclick=function(){natWaiting=true;NAT.storageRequestAll().catch(function(e){$('natMsg').textContent='Could not open the settings page: '+(e&&e.message||e)})};
   chips.appendChild(b);return;
  }
- natWaiting=false;
+ natWaiting=false;offerLast();
  $('natMsg').textContent='Full access is on. Choose what to scan.';
  var all=el('button',{cls:'btn primary',type:'button',text:'Whole phone'});all.onclick=function(){scanNative(natRoot,'Phone storage')};chips.appendChild(all);
  ['Download','DCIM','Pictures','Movies','Music','Documents','Android/media'].forEach(function(n){
