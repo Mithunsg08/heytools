@@ -12,7 +12,7 @@ await p.setInputFiles('#fGal', [{ name: 'page.png', mimeType: 'image/png', buffe
 await p.waitForSelector('#p2:not([hidden])'); await p.click('#bDone'); await p.waitForSelector('#p3:not([hidden])'); await p.waitForTimeout(400);
 ok(await p.evaluate(() => !document.querySelector('.hf-bar')), 'nothing is saved or offered until you choose');
 await p.click('.hf-next'); await p.waitForSelector('.hf-bar'); await p.click('.hf-bar button:has-text("As pictures")');
-await p.waitForFunction(() => /Keep going/.test(document.body.innerText), null, { timeout: 8000 });
+await p.waitForFunction(() => /do next/.test(document.body.innerText), null, { timeout: 8000 });
 const labels = await p.$$eval('.hf-bar button', bs => bs.map(x => x.textContent));
 ok(labels.includes('Compress') && labels.includes('Resize or change format') && !labels.includes('Scan as a document'), 'Next step (before saving) offers the right tools for the picture, not the tool you are in: ' + labels.join(' | '));
 await p.click('.hf-bar button:has-text("Compress")');
