@@ -114,12 +114,33 @@
     storageStatus: function () { return SA.status(); },
     storageRequestAll: function () { return SA.requestAll(); },
     storageListDir: function (path) { return SA.listDir({ path: path }); },
+    /* whole-tree scan done on the phone: onBatch gets {entries:[[path,size,modified]], dir, files}, the promise resolves with {files, skipped, cancelled, error} */
+    storageScan: function (path, onBatch) {
+      return new Promise(function (resolve, reject) {
+        var subs = [], myId = 0, finished = false, queued = [];
+        function end(e) { if (finished) return; finished = true; subs.forEach(function (h) { try { h.remove(); } catch (x) { /* already gone */ } }); resolve(e || {}); }
+        Promise.all([
+          SA.addListener('scanBatch', function (e) { if (!myId) queued.push(e); else if (e.id === myId) onBatch(e); }),
+          SA.addListener('scanDone', function (e) { if (!myId) queued.push(e); else if (e.id === myId) end(e); })
+        ]).then(function (h) {
+          subs = h;
+          return SA.scan({ path: path });
+        }).then(function (r) {
+          myId = r.id; queued.forEach(function (e) { if (e.id !== myId) return; if (e.entries) onBatch(e); else end(e); }); queued = [];
+        }).catch(function (e) { finished = true; reject(e); });
+      });
+    },
+    storageScanCancel: function () { return SA.cancelScan(); },
     storageRead: function (path, offset, length) { return SA.readChunk({ path: path, offset: offset, length: length }); },
     storageHash: function (path, mode) { return SA.hashFile({ path: path, mode: mode || 'full' }); },
     storageDelete: function (path) { return SA.deleteFile({ path: path }); },
     /* Read the clipboard through Android (the WebView blocks navigator.clipboard.readText). Works only while the app is in front. */
-    hasClipboard: native && !!CB && !!CB.read,
-    clipboardRead: function () { return CB.read().then(function (r) { return r && r.type && r.type.indexOf('text') !== 0 ? '' : String((r && r.value) || ''); }); },
+    hasClipboard: native && ((!!CQ && !!CQ.readText) || (!!CB && !!CB.read)),
+    clipboardRead: function () {
+      function viaPlugin() { return CB.read().then(function (r) { return r && r.type && r.type.indexOf('text') !== 0 ? '' : String((r && r.value) || ''); }); }
+      if (CQ && CQ.readText) return CQ.readText().then(function (r) { return String((r && r.value) || ''); }, function () { return CB && CB.read ? viaPlugin() : ''; });
+      return viaPlugin();
+    },
     /* Clipboard quick-save: a notification button that saves what was just copied, even while the app is closed. */
     hasClipQueue: native && !!CQ && !!CQ.drain,
     clipQueueEnable: function (on) { return CQ.enable({ on: !!on }); },

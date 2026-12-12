@@ -3,6 +3,8 @@ package com.heytools.app;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -32,6 +34,29 @@ public class ClipboardQueuePlugin extends Plugin {
   static final int NOTE_ID = 4207;
   static final int MAX_ITEMS = 1000;
   static final int MAX_CHARS = 200000;
+
+  /** Reads the text on the clipboard right now (Android only allows this while the app is on screen). */
+  @PluginMethod
+  public void readText(PluginCall call) {
+    JSObject r = new JSObject();
+    try {
+      ClipboardManager cm = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+      ClipData d = cm == null ? null : cm.getPrimaryClip();
+      String t = "";
+      if (d != null) {
+        for (int i = 0; i < d.getItemCount() && t.isEmpty(); i++) {
+          CharSequence c = d.getItemAt(i).coerceToText(getContext());
+          if (c != null) t = c.toString();
+        }
+      }
+      if (t.length() > MAX_CHARS) t = t.substring(0, MAX_CHARS);
+      r.put("value", t);
+      call.resolve(r);
+    } catch (Exception e) {
+      r.put("value", "");
+      call.resolve(r);
+    }
+  }
 
   /** Adds text to the queue. Returns the queue size, or -1 when it repeats the last saved text. */
   static synchronized int add(Context c, String text) {

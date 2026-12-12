@@ -12,7 +12,11 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import android.system.Os;
+import android.system.OsConstants;
+import android.system.StructStat;
 import java.io.File;
+import java.util.ArrayDeque;
 import java.io.RandomAccessFile;
 import java.security.MessageDigest;
 
@@ -90,6 +94,90 @@ public class StorageAccessPlugin extends Plugin {
       r.put("entries", arr);
       call.resolve(r);
     } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+  }
+
+
+  private volatile boolean scanCancel = false;
+  private volatile int scanId = 0;
+
+  /**
+   * Walks a whole folder tree on its own thread and sends the files in batches ("scanBatch", "scanDone"), so one slow folder
+   * never blocks the plugin queue and the web view is not asked about every folder one at a time. Uses one lstat per entry
+   * and skips symbolic links, so scans cannot loop. Entries are [fullPath, size, modifiedMillis].
+   */
+  @PluginMethod
+  public void scan(final PluginCall call) {
+    final File root;
+    try { root = checked(call.getString("path")); }
+    catch (Exception e) { call.reject(String.valueOf(e.getMessage())); return; }
+    final int id = ++scanId;
+    scanCancel = false;
+    JSObject started = new JSObject();
+    started.put("id", id);
+    call.resolve(started);
+    new Thread(new Runnable() {
+      @Override public void run() {
+        long files = 0, skipped = 0, lastEmit = System.currentTimeMillis();
+        String cur = root.getPath();
+        JSArray batch = new JSArray();
+        String error = "";
+        try {
+          ArrayDeque<String> stack = new ArrayDeque<String>();
+          stack.push(root.getPath());
+          while (!stack.isEmpty() && !scanCancel && id == scanId) {
+            String dirPath = stack.pop();
+            cur = dirPath;
+            String[] names = new File(dirPath).list();
+            if (names == null) { skipped++; continue; }
+            for (String name : names) {
+              if (scanCancel || id != scanId) break;
+              String full = dirPath + "/" + name;
+              try {
+                StructStat st = Os.lstat(full);
+                if (OsConstants.S_ISLNK(st.st_mode)) continue;
+                if (OsConstants.S_ISDIR(st.st_mode)) { stack.push(full); continue; }
+                if (!OsConstants.S_ISREG(st.st_mode)) continue;
+                JSArray e = new JSArray();
+                e.put(full);
+                e.put(st.st_size);
+                e.put(st.st_mtime * 1000L);
+                batch.put(e);
+                files++;
+              } catch (Exception ex) { skipped++; }
+              long now = System.currentTimeMillis();
+              if (batch.length() >= 1500 || (batch.length() > 0 && now - lastEmit > 300)) {
+                JSObject o = new JSObject();
+                o.put("id", id); o.put("entries", batch); o.put("dir", cur); o.put("files", files);
+                notifyListeners("scanBatch", o);
+                batch = new JSArray(); lastEmit = now;
+              }
+            }
+            long now2 = System.currentTimeMillis();
+            if (now2 - lastEmit > 1000) {
+              JSObject o = new JSObject();
+              o.put("id", id); o.put("entries", batch); o.put("dir", cur); o.put("files", files);
+              notifyListeners("scanBatch", o);
+              batch = new JSArray(); lastEmit = now2;
+            }
+          }
+        } catch (Throwable t) { error = String.valueOf(t.getMessage()); }
+        if (batch.length() > 0) {
+          JSObject o = new JSObject();
+          o.put("id", id); o.put("entries", batch); o.put("dir", cur); o.put("files", files);
+          notifyListeners("scanBatch", o);
+        }
+        JSObject done = new JSObject();
+        done.put("id", id); done.put("files", files); done.put("skipped", skipped);
+        done.put("cancelled", scanCancel); done.put("error", error);
+        notifyListeners("scanDone", done);
+      }
+    }, "heytools-scan").start();
+  }
+
+  @PluginMethod
+  public void cancelScan(PluginCall call) {
+    scanCancel = true;
+    call.resolve();
   }
 
   /** Reads up to {length} bytes from {offset} as base64 (used for the duplicate check). */

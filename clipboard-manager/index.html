@@ -317,7 +317,7 @@ dialog#mdlg .row{display:flex;gap:8px;flex-wrap:wrap}
   }
   function setMode(m) { state.mode = m; persist(); applyMode(); if (m === 'auto') { lastSeen = null; fails = 0; capture(true); } }
   function capture(first) {
-    if (state.mode !== 'auto' || busy || (!first && (document.hidden || !document.hasFocus()))) return;
+    if (state.mode !== 'auto' || busy || (!first && (document.hidden || (!document.hasFocus() && !(hostNative() && hostNative().hasClipboard))))) return;
     busy = true;
     readClip().then(function (t) {
       busy = false; fails = 0;

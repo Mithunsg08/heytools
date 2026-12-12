@@ -3,6 +3,12 @@
 Format: newest first. Each release lists what changed for users. Build number = GitHub Actions run number shown in Settings.
 
 ## Unreleased
+- Settings: the section chips (Look, Tools, Lock, Alarms, Backup) stay frozen at the top while the sheet scrolls.
+- Spin Wheel redesigned: studded rim, glossy slices, bold display-font labels and a gold hub and pointer.
+- Dice Roller: the five colour swatches show their colours again.
+- Storage Analyzer: scanning now runs natively in one pass and streams results, so huge folders such as WhatsApp media no longer stall at a file count.
+- Clipboard Manager: reads the clipboard through a dedicated Android reader, and auto-capture no longer waits for a tap inside the tool.
+- Geo Camera: the shutter uses the live frame instead of a separate still-photo cycle, so capture is near-instant on every phone (was 6-9 s on some Pixels).
 - The tip on the home screen has a close button and stays closed once dismissed.
 - Roomier app: a new Spacious tile size is the default, and Settings has a Display size (Default, Large, Larger) that enlarges the app and open tools. Compact is still available and no longer overflows on narrow phones.
 - App home is more premium: time-of-day greeting, ambient glow, glass header and search, deeper cards and glossy category-coloured tool icons. All 14 themes keep their own colours.

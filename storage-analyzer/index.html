@@ -307,6 +307,27 @@ function readRange(path,a,b){return(async function(){var out=new Uint8Array(Math
  return out.buffer.slice(0,pos)})()}
 function nativeFile(path,size){return{size:size,slice:function(a,b){return{arrayBuffer:function(){return readRange(path,a,b)}}},arrayBuffer:function(){return readRange(path,0,size)}}}
 async function walkNative(root,rootName){
+ if(NAT.storageScan){
+  /* the phone walks the folders itself and sends them in batches: no per-folder round trips, so big folders cannot stall the scan */
+  await new Promise(function(resolve){
+   var last=Date.now(),done=false;
+   function stop(){if(done)return;done=true;clearInterval(watch);resolve()}
+   var watch=setInterval(function(){
+    if(S.cancel){try{NAT.storageScanCancel()}catch(e){}if(Date.now()-last>4000)stop()}
+    else if(Date.now()-last>15000)$('scanTxt').textContent=seen.toLocaleString()+' files · '+fmt(seenSize)+' · still working on a large folder. You can cancel and keep what was found.';
+   },500);
+   NAT.storageScan(root,function(e){
+    last=Date.now();
+    (e.entries||[]).forEach(function(r){
+     var full=r[0],rel=full.slice(root.length+1),nm=rel.slice(rel.lastIndexOf('/')+1);
+     S.files.push({id:S.nid++,name:nm,path:rootName+'/'+rel,size:r[1],mtime:r[2],type:typeOf(nm),file:nativeFile(full,r[1]),dir:null,fullPath:full});
+     seen++;seenSize+=r[1];
+    });
+    $('scanTxt').textContent=seen.toLocaleString()+' files · '+fmt(seenSize)+' · '+rootName+String(e.dir||'').slice(root.length);
+   }).then(function(r){if(r&&r.skipped)S.skipped+=r.skipped;stop()},function(){S.skipped++;stop()});
+  });
+  return;
+ }
  var stack=[{p:root,pre:rootName+'/'}];
  async function work(){while(stack.length&&!S.cancel){var d=stack.pop(),r;
   try{r=await NAT.storageListDir(d.p)}catch(e){S.skipped++;continue}

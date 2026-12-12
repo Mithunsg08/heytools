@@ -26,6 +26,23 @@ ok(z.zoom === '1.25' && z.over <= 2, 'an open tool is enlarged too and still fit
 await p.reload(); await p.waitForTimeout(1200);
 ok(await p.evaluate(() => document.documentElement.getAttribute('data-scale')) === 'larger', 'the display size is remembered after a restart');
 {
+  // Settings: the section chips stay put while the sheet scrolls
+  const c3 = await b.newContext({ viewport: { width: 393, height: 700 }, serviceWorkers: 'block' });
+  await c3.addInitScript(() => { localStorage.setItem('heytools.onboarded.v1', 'true'); });
+  const q = await c3.newPage();
+  await q.goto(srv.base + 'app/');
+  await q.waitForSelector('#hs-pw', { timeout: 4000 }).then(async () => { await q.fill('#hs-pw', 'correct-horse-9'); await q.fill('#hs-pw2', 'correct-horse-9'); await q.click('#hs-go'); await q.waitForTimeout(800); }).catch(() => {});
+  await q.click('#topSettings'); await q.waitForTimeout(300);
+  const top0 = await q.evaluate(() => document.querySelector('.sheet-head .jump').getBoundingClientRect().top);
+  await q.evaluate(() => { const b = document.querySelector('.sheet-body'); b.scrollTop = 600; });
+  await q.waitForTimeout(200);
+  const top1 = await q.evaluate(() => document.querySelector('.sheet-head .jump').getBoundingClientRect().top);
+  ok(Math.abs(top0 - top1) < 1 && top1 > 0, 'Settings chips (Look, Tools, Lock...) stay in place while scrolling');
+  const d = await c3.newPage(); await d.goto(srv.base + 'dice-roller/'); await d.waitForTimeout(500);
+  const bg = await d.evaluate(() => [...document.querySelectorAll('.skins button')].map((x) => getComputedStyle(x).backgroundImage + getComputedStyle(x).backgroundColor));
+  ok(bg.length === 5 && bg.every((x) => x.includes('gradient') || !/rgba\(0, 0, 0, 0\)$/.test(x)), 'Dice colour swatches show their colours');
+}
+{
   const c2 = await b.newContext({ viewport: { width: 393, height: 852 }, serviceWorkers: 'block' });
   await c2.addInitScript(() => { localStorage.setItem('heytools.onboarded.v1', 'true'); });
   const q = await c2.newPage();

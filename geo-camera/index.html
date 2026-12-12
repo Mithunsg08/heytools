@@ -776,17 +776,8 @@
     const x = clamp((fx - ox) / (vw * s), 0, 1), y = clamp((frame.y - oy) / (vh * s), 0, 1);
     return {x, y, w:Math.min(1 - x, frame.w / (vw * s)), h:Math.min(1 - y, frame.h / (vh * s))};
   }
-  async function grabFrame() {
-    if (st.res === 'max' && window.ImageCapture && track && track.readyState === 'live') {
-      try {
-        const blob = await Promise.race([new ImageCapture(track).takePhoto(), new Promise((_, rej) => setTimeout(rej, 2500))]);
-        const bmp = await createImageBitmap(blob, {imageOrientation:'from-image'});
-        if (Math.abs(bmp.width / bmp.height - video.videoWidth / video.videoHeight) < .03) return {src:bmp, w:bmp.width, h:bmp.height};
-        bmp.close && bmp.close();
-      } catch (e) { /* use the preview frame */ }
-    }
-    return {src:video, w:video.videoWidth, h:video.videoHeight};
-  }
+  /* Instant: use the frame already on screen. (ImageCapture.takePhoto() runs a full still-photo cycle, which took 6-9 s on some Pixels.) */
+  function grabFrame() { return {src:video, w:video.videoWidth, h:video.videoHeight}; }
   const pad = n => String(n).padStart(2, '0');
   const stampName = (ts, kind, ext) => { const x = new Date(ts); return `geo-${kind}_${x.getUTCFullYear()}${pad(x.getUTCMonth() + 1)}${pad(x.getUTCDate())}_${pad(x.getUTCHours())}${pad(x.getUTCMinutes())}${pad(x.getUTCSeconds())}Z.${ext}`; };
   const toBlob = (c, type, q) => new Promise(res => c.toBlob(res, type, q));
@@ -800,14 +791,14 @@
     if (busy || !video.videoWidth) return; busy = true; shutter.disabled = true;
     try {
       shutterFx(); enableCompass();
-      const ts = nowMs(), d = buildData(ts), n = cropNorm(), mir = isMirror(), f = await grabFrame();
+      const ts = nowMs(), d = buildData(ts), n = cropNorm(), mir = isMirror(), f = grabFrame();
       let ow = n.w * f.w, oh = n.h * f.h; const lim = st.res === 'max' ? 4096 : 1920, k = Math.min(1, lim / Math.max(ow, oh)); ow = Math.round(ow * k); oh = Math.round(oh * k);
       const cv = $('canvas'); cv.width = ow; cv.height = oh; const ctx = cv.getContext('2d');
       ctx.save(); if (mir) { ctx.translate(ow, 0); ctx.scale(-1, 1); } ctx.drawImage(f.src, n.x * f.w, n.y * f.h, n.w * f.w, n.h * f.h, 0, 0, ow, oh); ctx.restore();
       if (f.src.close) f.src.close();
       const sc = stampCanvas(ow, d); ctx.drawImage(sc, 0, oh - sc.height); drawMark(ctx, ow, oh, d.mark);
-      const blob = await toBlob(cv, 'image/jpeg', st.quality / 100);
-      const rec = {id:Date.now(), kind:'photo', name:stampName(ts, 'photo', 'jpg'), blob, thumb:await thumbOf(cv), ...metaFor(d)};
+      const [blob, thumb] = await Promise.all([toBlob(cv, 'image/jpeg', st.quality / 100), thumbOf(cv)]);
+      const rec = {id:Date.now(), kind:'photo', name:stampName(ts, 'photo', 'jpg'), blob, thumb, ...metaFor(d)};
       /* show it straight away; saving to the private store continues in the background */
       list.unshift(rec); updatePrev(); quickReview(rec);
       busy = false; shutter.disabled = !stream;

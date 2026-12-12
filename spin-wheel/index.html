@@ -69,8 +69,8 @@ footer{margin-top:26px;font-size:.84rem;color:var(--muted)}footer a{color:inheri
 /* Premium wheel presentation */
 .card{border-radius:26px;padding:20px;border-color:color-mix(in srgb,var(--accent) 14%,var(--line));box-shadow:0 18px 44px -28px rgba(0,0,0,.42)}
 .wheelw{width:min(88vw,390px);padding:10px;border-radius:50%;background:conic-gradient(from 20deg,var(--accent),#9b5cff,#ff6b8a,#ffbd4a,#35c9a5,var(--accent));box-shadow:0 18px 42px -22px rgba(0,0,0,.55)}
-.wheelw canvas{border:7px solid var(--panel);box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),0 12px 32px -16px rgba(0,0,0,.5)}
-.ptr{top:-1px;border-top-color:var(--accent);filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.wheelw{background:radial-gradient(circle,color-mix(in srgb,var(--accent) 22%,transparent),transparent 68%);box-shadow:none;padding:4px}.wheelw canvas{border:0;box-shadow:0 22px 40px -22px rgba(0,0,0,.6);border-radius:50%}
+.ptr{top:-4px;border-left-width:16px;border-right-width:16px;border-top:34px solid #ffc83d;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 4px 5px rgba(0,0,0,.5))}
 .win{margin:16px 0 4px;font-size:clamp(1.5rem,5vw,2rem);background:linear-gradient(90deg,var(--accent),#a45cff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #spin{min-width:168px!important;border-radius:999px;padding:15px 30px!important;font-weight:800;letter-spacing:.01em;box-shadow:0 12px 28px -12px var(--accent)}
 #rm{border-radius:999px}
@@ -103,6 +103,7 @@ button.x{min-height:44px;min-width:44px}
 <meta name="twitter:title" content="Free Spin the Wheel – Random Picker for Decisions, Games &amp; Raffles">
 <meta name="twitter:description" content="Add your options and spin a colourful wheel to pick a random winner. Free, fair and works offline.">
 <meta name="twitter:image" content="https://mithunsg08.github.io/heytools/og/spin-wheel.jpg">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../hey-skin.css">
 <link rel="stylesheet" href="../hey-a11y.css">
 <script src="../hey-a11y.js" defer></script>
@@ -138,7 +139,7 @@ const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),K='heyt
 const PRE={'Yes / No':'Yes\nNo','Dinner':'Pizza\nBurger\nSushi\nPasta\nSalad\nTacos\nBiryani\nNoodles','Truth or dare':'Truth\nDare','1 to 10':'1\n2\n3\n4\n5\n6\n7\n8\n9\n10','Coin flip':'Heads\nTails'};
 $('pre').innerHTML=Object.keys(PRE).map(k=>'<button class="chip" type="button" data-k="'+k+'">'+k+'</button>').join('');
 const PAL={rainbow:{n:'Rainbow',h:0,sp:360,s:78},ocean:{n:'Ocean',h:175,sp:75,s:72},sunset:{n:'Sunset',h:345,sp:75,s:82},forest:{n:'Forest',h:75,sp:90,s:56},candy:{n:'Candy',h:285,sp:90,s:74},mono:{n:'Mono',h:215,sp:0,s:12}};
-const colAt=(t,i,n)=>{const p=PAL[t]||PAL.rainbow;if(t==='mono')return'hsl(215,'+(8+(i%3)*4)+'%,'+(34+(i%3)*10)+'%)';return'hsl('+(((p.h+i*p.sp/n+(i%2?0:12))%360+360)%360)+','+p.s+'%,'+(i%2?56:62)+'%)'};
+const colAt=(t,i,n)=>{const p=PAL[t]||PAL.rainbow;if(t==='mono')return'hsl('+(222+(i%3)*10)+','+(34+(i%3)*8)+'%,'+(34+(i%3)*9)+'%)';return'hsl('+(((p.h+i*p.sp/n+(i%2?0:12))%360+360)%360)+','+p.s+'%,'+(i%2?56:62)+'%)'};
 const swatch=t=>'<span class="sw" aria-hidden="true">'+[0,1,2,3,4].map(i=>'<i style="background:'+colAt(t,i,5)+'"></i>').join('')+'</span>';
 let ops=[],rot=0,spinning=false,hist=[],theme='rainbow',saved=[];
 const esc=s=>String(s).replace(/[&<>"]/g,'');
@@ -147,10 +148,29 @@ if(!$('ops').value)$('ops').value=PRE['Dinner'];
 const read=()=>{ops=$('ops').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,30)};
 const save=()=>SAVE(K,{ops:$('ops').value,hist:hist.slice(0,30),theme,saved});
 let lastLbl='';function wheelLabel(){const l=ops.length?'Spinning wheel with '+ops.length+' options: '+ops.map((o,i)=>(i+1)+', '+o).join('; ')+'. Press the Spin button to pick one.':'Spinning wheel. Add at least 2 options.';if(l!==lastLbl){lastLbl=l;cv.setAttribute('aria-label',l)}}
-function draw(){wheelLabel();const W=cv.width,R=W/2-8,n=Math.max(ops.length,1),seg=Math.PI*2/n;c.clearRect(0,0,W,W);c.save();c.translate(W/2,W/2);c.rotate(rot);
- for(let i=0;i<n;i++){const a0=i*seg-Math.PI/2,a1=a0+seg;c.beginPath();c.moveTo(0,0);c.arc(0,0,R,a0,a1);c.closePath();c.fillStyle=ops.length?colAt(theme,i,n):'#ccc';c.fill();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.stroke();
-  if(ops.length){c.save();c.rotate(a0+seg/2);c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=4;c.textAlign='right';c.textBaseline='middle';const fs=Math.max(22,Math.min(46,R*0.9*seg*0.5,520/Math.max(n,6)*2));c.font='700 '+fs+'px Geist,system-ui,sans-serif';let t=ops[i];while(c.measureText(t).width>R*0.72&&t.length>3)t=t.slice(0,-2);if(t!==ops[i])t+='…';c.fillText(t,R-26,0);c.restore()}}
- c.beginPath();c.arc(0,0,38,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.restore()}
+const LBL="'Bricolage Grotesque','Fredoka',Geist,system-ui,sans-serif";
+const hsl=col=>{const m=/hsl\(\s*([\d.]+),\s*([\d.]+)%,\s*([\d.]+)%/.exec(col);return m?[+m[1],+m[2],+m[3]]:[215,10,40]};
+const hs=(h,s,l)=>'hsl('+h+','+s+'%,'+Math.max(0,Math.min(100,l))+'%)';
+function draw(){wheelLabel();const W=cv.width,Ro=W/2-6,R=W/2-40,n=Math.max(ops.length,1),seg=Math.PI*2/n;c.clearRect(0,0,W,W);c.save();c.translate(W/2,W/2);c.rotate(rot);
+ /* rim */
+ let g=c.createLinearGradient(-Ro,-Ro,Ro,Ro);g.addColorStop(0,'#3a3566');g.addColorStop(.5,'#16142b');g.addColorStop(1,'#34305c');
+ c.beginPath();c.arc(0,0,Ro,0,Math.PI*2);c.fillStyle=g;c.fill();c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.28)';c.stroke();
+ for(let k=0;k<24;k++){const a=k*Math.PI/12,r=(Ro+R)/2;c.beginPath();c.arc(Math.cos(a)*r,Math.sin(a)*r,6,0,Math.PI*2);c.fillStyle=k%2?'#ffe28a':'#ffffff';c.shadowColor=k%2?'rgba(255,200,60,.9)':'rgba(255,255,255,.8)';c.shadowBlur=10;c.fill()}
+ c.shadowBlur=0;
+ /* slices */
+ for(let i=0;i<n;i++){const a0=i*seg-Math.PI/2,a1=a0+seg;c.beginPath();c.moveTo(0,0);c.arc(0,0,R,a0,a1);c.closePath();
+  if(ops.length){const [h,sa,l]=hsl(colAt(theme,i,n));const rg=c.createRadialGradient(0,0,R*.12,0,0,R);rg.addColorStop(0,hs(h,sa,l+12));rg.addColorStop(1,hs(h,Math.min(100,sa+8),l-10));c.fillStyle=rg}else c.fillStyle='#ccc';
+  c.fill();c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2.5;c.stroke();
+  if(ops.length){c.save();c.rotate(a0+seg/2);c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=6;c.shadowOffsetY=2;c.textAlign='right';c.textBaseline='middle';const fs=Math.max(22,Math.min(46,R*0.9*seg*0.5,520/Math.max(n,6)*2));c.font='800 '+fs+'px '+LBL;let t=ops[i];while(c.measureText(t).width>R*0.7&&t.length>3)t=t.slice(0,-2);if(t!==ops[i])t+='…';c.fillText(t,R-30,0);c.restore()}}
+ /* inner ring and hub */
+ c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.lineWidth=5;c.strokeStyle='rgba(255,255,255,.9)';c.stroke();
+ const hg=c.createRadialGradient(-10,-12,4,0,0,50);hg.addColorStop(0,'#fff');hg.addColorStop(1,'#d8d6ee');
+ c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=14;c.shadowOffsetY=4;c.beginPath();c.arc(0,0,46,0,Math.PI*2);c.fillStyle=hg;c.fill();c.shadowBlur=0;c.shadowOffsetY=0;
+ c.beginPath();c.arc(0,0,46,0,Math.PI*2);c.lineWidth=4;c.strokeStyle='#ffd24a';c.stroke();c.beginPath();c.arc(0,0,12,0,Math.PI*2);c.fillStyle='#16142b';c.fill();
+ c.restore();
+ /* soft gloss that does not spin */
+ const gl=c.createRadialGradient(W*.34,W*.26,W*.02,W*.34,W*.26,W*.62);gl.addColorStop(0,'rgba(255,255,255,.22)');gl.addColorStop(1,'rgba(255,255,255,0)');c.beginPath();c.arc(W/2,W/2,R,0,Math.PI*2);c.fillStyle=gl;c.fill()}
+if(document.fonts&&document.fonts.load)document.fonts.load("800 30px 'Bricolage Grotesque'").then(()=>{if(!spinning)draw()}).catch(()=>{});
 function winner(){const n=ops.length,seg=Math.PI*2/n,a=((-rot)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);return Math.min(n-1,Math.floor(a/seg))}
 function spin(){read();if(ops.length<2){$('win').textContent='Add at least 2 options';return}if(spinning)return;spinning=true;$('spin').disabled=true;$('rm').classList.add('hide');$('win').textContent='Spinning…';$('sub').textContent='';
  const start=rot,extra=(Math.PI*2)*(5+Math.random()*3)+Math.random()*Math.PI*2,dur=matchMedia('(prefers-reduced-motion:reduce)').matches?900:4600,t0=performance.now();let last=-1;

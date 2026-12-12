@@ -14,6 +14,8 @@ await p.addInitScript(() => {
     storageStatus: async () => ({ supported: true, granted: window.__granted, root: R }),
     storageRequestAll: async () => { window.__calls.push('request'); },
     storageListDir: async path => { if (!window.__granted || !tree[path]) throw new Error('nope'); return { entries: tree[path].map(([n, d, s]) => ({ n, d: !!d, s: s || 0, m: 1700000000000 })) }; },
+    storageScan: (root, onBatch) => new Promise(res => { const out = []; const walk = d => (tree[d] || []).forEach(([n, isDir, sz]) => { if (isDir) walk(d + '/' + n); else out.push([d + '/' + n, sz || 0, 1700000000000]); }); walk(root); setTimeout(() => { onBatch({ entries: out.slice(0, 2), dir: root + '/Download', files: 2 }); onBatch({ entries: out.slice(2), dir: root, files: out.length }); res({ files: out.length, skipped: 0, cancelled: false }); }, 50); }),
+    storageScanCancel: async () => {},
     storageRead: async () => ({ data: dup }),
     storageHash: async (path, mode) => { window.__calls.push('hash:' + mode); return { h: (path.endsWith('x.txt') && mode === 'quick' ? 'other-' : 'same-') + mode }; },
     startWork: () => { window.__calls.push('work'); }, stopWork: () => { window.__calls.push('workstop'); },

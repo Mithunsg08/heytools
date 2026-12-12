@@ -49,7 +49,7 @@ header{display:flex;justify-content:space-between;align-items:center;max-width:1
 .logo i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--b),var(--a));box-shadow:0 8px 20px var(--glow);display:grid;place-items:center;font-style:normal;color:#fff;font-size:18px}
 .tools{display:flex;gap:8px;align-items:center}
 .skins{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);padding:6px 8px;border-radius:999px;backdrop-filter:blur(12px)}
-.skins button{width:20px;height:20px;border-radius:50%;border:2px solid #fff8;cursor:pointer;padding:0}
+.skins{gap:8px}.skins button{width:32px;height:32px;min-width:32px;min-height:32px;border-radius:50%;border:2px solid #fff8;cursor:pointer;padding:0;box-shadow:0 2px 6px #0004}
 .skins button[aria-pressed=true]{outline:2px solid var(--a);outline-offset:2px}
 .ib{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:999px;width:38px;height:38px;cursor:pointer;font-size:15px;backdrop-filter:blur(12px)}
 main{max-width:1000px;margin:0 auto;padding:0 20px 50px}
@@ -132,11 +132,11 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:30px 20px}
   <div class="logo"><i>⚄</i>Dice Roller</div>
   <div class="tools">
     <div class="skins" role="group" aria-label="Dice style" id="skins">
-      <button data-s="ivory" style="background:linear-gradient(135deg,#fff,#cfc9ee)" aria-label="Ivory dice" aria-pressed="true"></button>
-      <button data-s="ruby" style="background:linear-gradient(135deg,#ff6b86,#b3123a)" aria-label="Ruby dice" aria-pressed="false"></button>
-      <button data-s="emerald" style="background:linear-gradient(135deg,#4be3a6,#0b7a56)" aria-label="Emerald dice" aria-pressed="false"></button>
-      <button data-s="gold" style="background:linear-gradient(135deg,#ffe08a,#c98a14)" aria-label="Gold dice" aria-pressed="false"></button>
-      <button data-s="midnight" style="background:linear-gradient(135deg,#4b4f86,#14163a)" aria-label="Midnight dice" aria-pressed="false"></button>
+      <button class="hs-keep" data-s="ivory" style="background:linear-gradient(135deg,#fff,#cfc9ee)" aria-label="Ivory dice" aria-pressed="true"></button>
+      <button class="hs-keep" data-s="ruby" style="background:linear-gradient(135deg,#ff6b86,#b3123a)" aria-label="Ruby dice" aria-pressed="false"></button>
+      <button class="hs-keep" data-s="emerald" style="background:linear-gradient(135deg,#4be3a6,#0b7a56)" aria-label="Emerald dice" aria-pressed="false"></button>
+      <button class="hs-keep" data-s="gold" style="background:linear-gradient(135deg,#ffe08a,#c98a14)" aria-label="Gold dice" aria-pressed="false"></button>
+      <button class="hs-keep" data-s="midnight" style="background:linear-gradient(135deg,#4b4f86,#14163a)" aria-label="Midnight dice" aria-pressed="false"></button>
     </div>
     <button class="ib" id="sound" aria-label="Toggle sound" aria-pressed="true">🔊</button>
     <button class="ib" id="theme" aria-label="Toggle light and dark theme">🌗</button>

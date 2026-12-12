@@ -1554,7 +1554,7 @@
   });
   $('relExactBtn').addEventListener('click', function () { HN.requestExactPermission().then(paintReliability); });
 
-  document.querySelector('.sheet-body .jump').addEventListener('click', function (e) {
+  document.querySelector('.sheet-head .jump').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var g = $(b.getAttribute('data-g')); if (g) g.scrollIntoView({ block: 'start', behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
   $('diagCopy').addEventListener('click', function () {
