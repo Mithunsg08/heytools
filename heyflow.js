@@ -103,7 +103,7 @@
     css(); hide();
     barEl = mk('section', { 'class': 'hf-bar', role: 'region', 'aria-label': 'Next step' });
     var n = files.length, total = 0; files.forEach(function (f) { total += f.blob.size; });
-    barEl.appendChild(mk('h2', {}, 'Keep going with this file?'));
+    barEl.appendChild(mk('h2', {}, 'What do you want to do next?'));
     barEl.appendChild(mk('p', {}, n === 1 ? files[0].name : n + ' files'));
     var x = mk('button', { type: 'button', 'class': 'hf-x hs-keep', 'aria-label': 'Close' }, '×'); x.onclick = hide; barEl.appendChild(x);
     var row = mk('div', { 'class': 'hf-row' });
@@ -151,7 +151,7 @@
   function attach(after, get, opts) {
     opts = opts || {}; attached = true; css();
     if (typeof after === 'string') after = document.querySelector(after); if (!after || !after.parentNode) return null;
-    var b = mk('button', { type: 'button', 'class': (after.className || 'btn') + ' hs-keep hf-next', id: 'hfNext' + Math.random().toString(36).slice(2, 6) }, 'Next step ›');
+    var b = mk('button', { type: 'button', 'class': (after.className || 'btn') + ' hs-keep hf-next', id: 'hfNext' + Math.random().toString(36).slice(2, 6) }, (opts.label || 'Next step ›'));
     b.className = String(after.className || '').replace(/\b(primary|danger)\b/g, '').trim() + ' hs-keep hf-next';
     b.setAttribute('aria-label', 'Next step: use this result in another tool without saving it');
     after.parentNode.insertBefore(b, after.nextSibling);
@@ -164,7 +164,7 @@
         files = (files || []).filter(function (f) { return f && f.blob && f.blob.size; });
         if (!files.length) throw new Error('empty');
         bar(files, true);
-      }).catch(function () { toast('Nothing ready to pass on yet.'); }).then(function () { b.disabled = false; b.textContent = 'Next step ›'; });
+      }).catch(function () { toast('Nothing ready to pass on yet.'); }).then(function () { b.disabled = false; b.textContent = (opts.label || 'Next step ›'); });
     }
     b.onclick = function () {
       if (formats.length === 1) { run(formats[0]); return; }
@@ -227,5 +227,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', receive); else receive();
 
-  window.HeyFlow = { attach: attach, offer: function (blob, name) { captured(blob, name); }, send: send, kindOf: kindOf, tools: NEXT };
+  window.HeyFlow = { choose: function (files) { bar(files, true); }, attach: attach, offer: function (blob, name) { captured(blob, name); }, send: send, kindOf: kindOf, tools: NEXT };
 })();
