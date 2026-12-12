@@ -122,6 +122,7 @@ public class StorageAccessPlugin extends Plugin {
         String cur = root.getPath();
         JSArray batch = new JSArray();
         String error = "";
+        JSArray skipList = new JSArray();
         try {
           ArrayDeque<String> stack = new ArrayDeque<String>();
           stack.push(root.getPath());
@@ -131,7 +132,7 @@ public class StorageAccessPlugin extends Plugin {
             final String dirPath = stack.pop();
             cur = dirPath;
             String base = dirPath.substring(dirPath.lastIndexOf('/') + 1);
-            if (base.equals(".thumbnails") || base.equals(".thumbcache")) { skipped++; continue; }   // cache folders: huge, slow, and not worth listing
+            if (base.equals(".thumbnails") || base.equals(".thumbcache")) { skipped++; if (skipList.length() < 40) skipList.put(dirPath + "  (thumbnail cache, not counted)"); continue; }   // cache folders: huge, slow, and not worth listing
             /* one folder at a time, with a time limit, so a single stuck folder can never freeze the whole scan */
             java.util.concurrent.Future<ArrayList<Object[]>> fut = pool.submit(new java.util.concurrent.Callable<ArrayList<Object[]>>() {
               @Override public ArrayList<Object[]> call() throws Exception {
@@ -158,14 +159,14 @@ public class StorageAccessPlugin extends Plugin {
               try { got = fut.get(1000, java.util.concurrent.TimeUnit.MILLISECONDS); break; }
               catch (java.util.concurrent.TimeoutException te) {
                 long nowT = System.currentTimeMillis();
-                if (scanCancel || id != scanId || nowT - t0 > 20000) { fut.cancel(true); skipped++; break; }
+                if (scanCancel || id != scanId || nowT - t0 > 20000) { fut.cancel(true); skipped++; if (skipList.length() < 40) skipList.put(dirPath + "  (took too long to read)"); break; }
                 JSObject hb = new JSObject();
                 hb.put("id", id); hb.put("entries", new JSArray()); hb.put("dir", cur); hb.put("files", files);
                 notifyListeners("scanBatch", hb);
               }
               catch (Exception ee) { skipped++; break; }
             }
-            if (got == null) { continue; }
+            if (got == null) { if (skipList.length() < 40) skipList.put(dirPath + "  (Android does not allow reading it)"); continue; }
             for (Object[] r : got) {
               if (scanCancel || id != scanId) break;
               if (r[1] == null) { stack.push((String) r[0]); continue; }
@@ -197,7 +198,7 @@ public class StorageAccessPlugin extends Plugin {
         }
         JSObject done = new JSObject();
         done.put("id", id); done.put("files", files); done.put("skipped", skipped);
-        done.put("cancelled", scanCancel); done.put("error", error);
+        done.put("cancelled", scanCancel); done.put("skippedPaths", skipList); done.put("error", error);
         notifyListeners("scanDone", done);
       }
     }, "heytools-scan").start();

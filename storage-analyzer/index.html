@@ -257,7 +257,7 @@ if(FSA)show('pickDirRO',true);
 function addFile(f,path,dir){
  S.files.push({id:S.nid++,name:f.name,path:path,size:f.size,mtime:f.lastModified,type:typeOf(f.name),file:f,dir:dir||null});
 }
-function beginScan(){S.files=[];S.sel.clear();S.dups=null;S.cancel=false;S.busy=true;S.nid=0;S.skipped=0;S.partial=false;S.tab='overview';
+function beginScan(){S.files=[];S.sel.clear();S.dups=null;S.cancel=false;S.busy=true;S.nid=0;S.skipped=0;S.skipList=[];S.partial=false;S.tab='overview';
  show('start',false);show('results',false);show('scan',true);show('selbar',false);step(1);$('scanTxt').textContent='Starting'}
 var lastTick=0,seen=0,seenSize=0;
 async function progress(txt,force){
@@ -324,7 +324,7 @@ async function walkNative(root,rootName){
      seen++;seenSize+=r[1];
     });
     S.curDir=rootName+String(e.dir||'').slice(root.length);$('scanTxt').textContent=seen.toLocaleString()+' files · '+fmt(seenSize)+' · '+S.curDir;
-   }).then(function(r){if(r&&r.skipped)S.skipped+=r.skipped;stop()},function(){S.skipped++;stop()});
+   }).then(function(r){if(r&&r.skipped)S.skipped+=r.skipped;if(r&&r.skippedPaths)S.skipList=r.skippedPaths.map(function(x){return String(x).replace(root,rootName)});stop()},function(){S.skipped++;stop()});
   });
   return;
  }
@@ -346,15 +346,20 @@ function leaveScan(){if(!S.scanning)return;S.cancel=true;try{NAT.storageScanCanc
 window.addEventListener('pagehide',leaveScan);
 /* last finished scan is kept on this device so going back does not lose it */
 function lastDb(){return new Promise(function(res,rej){var r=indexedDB.open('heytools-storage-last',1);r.onupgradeneeded=function(){r.result.createObjectStore('k')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
-async function saveLast(root,label){try{if(S.partial&&!S.files.length)return;var rows=S.files.map(function(f){return[f.fullPath,f.size,f.mtime]});var db=await lastDb();db.transaction('k','readwrite').objectStore('k').put({root:root,label:label,when:Date.now(),rows:rows},'last')}catch(e){}}
-async function offerLast(){try{var db=await lastDb();var r=await new Promise(function(res){var q=db.transaction('k').objectStore('k').get('last');q.onsuccess=function(){res(q.result)};q.onerror=function(){res(null)}});
- if(!r||!r.rows||!r.rows.length)return;var host=$('natChips');if(!host||$('lastBtn'))return;
- var mins=Math.round((Date.now()-r.when)/60000),ago=mins<2?'just now':mins<90?mins+' min ago':Math.round(mins/60)+' h ago';
- var b=el('button',{cls:'btn',type:'button',text:'Open last scan ('+r.rows.length.toLocaleString()+' files, '+ago+')'});b.id='lastBtn';
- b.onclick=function(){beginScan();S.rootName=r.label;S.rootHandle=null;S.canDelete=true;
-  r.rows.forEach(function(x){var full=x[0],rel=full.slice(r.root.length+1),nm=rel.slice(rel.lastIndexOf('/')+1);S.files.push({id:S.nid++,name:nm,path:r.label+'/'+rel,size:x[1],mtime:x[2],type:typeOf(nm),file:nativeFile(full,x[1]),dir:null,fullPath:full})});
-  S.partial=false;S.busy=false;finish()};
- host.insertBefore(b,host.firstChild)}catch(e){}}
+var lastRoot='',lastLabel='';
+async function saveLast(root,label){try{if(root){lastRoot=root;lastLabel=label}if(!lastRoot||!S.files.length)return;
+ var rows=S.files.map(function(f){return[f.fullPath,f.size,f.mtime]});
+ var dups=S.dups?{cands:S.dups.cands,cancelled:S.dups.cancelled,groups:S.dups.groups.map(function(g){return{p:!!g.partial,f:g.files.map(function(f){return f.fullPath})}})}:null;
+ var db=await lastDb();db.transaction('k','readwrite').objectStore('k').put({root:lastRoot,label:lastLabel,when:Date.now(),rows:rows,dups:dups,tab:S.tab,partial:S.partial,skipped:S.skipped,skipList:S.skipList||[]},'last')}catch(e){}}
+function restoreLast(r){beginScan();S.rootName=r.label;S.rootHandle=null;S.canDelete=true;lastRoot=r.root;lastLabel=r.label;var by={};
+ r.rows.forEach(function(x){var full=x[0],rel=full.slice(r.root.length+1),nm=rel.slice(rel.lastIndexOf('/')+1);var f={id:S.nid++,name:nm,path:r.label+'/'+rel,size:x[1],mtime:x[2],type:typeOf(nm),file:nativeFile(full,x[1]),dir:null,fullPath:full};by[full]=f;S.files.push(f)});
+ if(r.dups){S.dups={cands:r.dups.cands,cancelled:r.dups.cancelled,groups:r.dups.groups.map(function(g){return{partial:g.p,files:g.f.map(function(p){return by[p]}).filter(Boolean)}}).filter(function(g){return g.files.length>1})};
+}
+ S.partial=!!r.partial;S.skipped=r.skipped||0;S.skipList=r.skipList||[];S.tab=r.tab||'overview';S.busy=false;finish()}
+async function loadLast(){try{var db=await lastDb();return await new Promise(function(res){var q=db.transaction('k').objectStore('k').get('last');q.onsuccess=function(){res(q.result)};q.onerror=function(){res(null)}})}catch(e){return null}}
+async function offerLast(){var r=await loadLast();if(!r||!r.rows||!r.rows.length)return;var host=$('natChips');if(!host||$('lastBtn'))return;
+ var mins=Math.round((Date.now()-r.when)/60000),ago=mins<2?'just now':mins<90?mins+' min ago':mins<2880?Math.round(mins/60)+' h ago':Math.round(mins/1440)+' days ago';
+ var b=el('button',{cls:'btn',type:'button',text:'Open last scan ('+r.rows.length.toLocaleString()+' files, '+ago+')'});b.id='lastBtn';b.onclick=function(){restoreLast(r)};host.insertBefore(b,host.firstChild)}
 async function natRefresh(){
  if(!NAT)return;
  show('natPanel',true);
@@ -375,7 +380,7 @@ async function natRefresh(){
   NAT.storageListDir(natRoot+'/'+n).then(function(){var c=el('button',{cls:'btn',type:'button',text:n.replace('Android/media','App media')});c.onclick=function(){scanNative(natRoot+'/'+n,n)};chips.appendChild(c)}).catch(function(){});
  });
 }
-if(NAT){natRefresh();
+if(NAT){loadLast().then(function(r){if(r&&r.rows&&r.rows.length&&!S.files.length&&!S.busy)restoreLast(r)});natRefresh();
  document.addEventListener('visibilitychange',function(){if(!document.hidden&&natWaiting)natRefresh()});
  window.addEventListener('focus',function(){if(natWaiting)natRefresh()});
  try{window.parent.document.addEventListener('visibilitychange',function(){if(!window.parent.document.hidden&&natWaiting)natRefresh()})}catch(e){}
@@ -420,7 +425,9 @@ function render(){
  $('rootLbl').textContent=S.rootName;$('totalSize').textContent=fmt(tot);
  $('totalCnt').textContent=S.files.length.toLocaleString()+' files';
  var n=[];if(S.partial)n.push('Scan was cancelled, so these are partial results.');if(S.skipped)n.push(S.skipped+' items could not be read and were skipped.');
- $('scanNote').textContent=n.join(' ');show('scanNote',n.length>0);
+ $('scanNote').textContent=n.join(' ');
+ if(S.skipList&&S.skipList.length){var ul=document.createElement('ul');ul.style.cssText='margin:8px 0 0;padding-left:18px;font-size:.85em;word-break:break-all';S.skipList.forEach(function(x){var li=document.createElement('li');li.textContent=x;ul.appendChild(li)});$('scanNote').appendChild(ul)}
+ show('scanNote',n.length>0);
  Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-selected',b.dataset.t===S.tab)});
  var v=$('view');v.textContent='';
  ({overview:vOverview,largest:vLargest,old:vOld,dups:vDups})[S.tab](v);
@@ -570,7 +577,7 @@ async function findDups(statusEl,barEl){
  }finally{S.busy=false;hostWork(false)}
  var out=[];Object.keys(groups).forEach(function(k){var g=groups[k];if(g.files.length>1){g.files.sort(function(a,b){return a.mtime-b.mtime});out.push(g)}});
  out.sort(function(a,b){return b.files[0].size*(b.files.length-1)-a.files[0].size*(a.files.length-1)});
- S.dups={groups:out,cancelled:cancelled,cands:cand.length};
+ S.dups={groups:out,cancelled:cancelled,cands:cand.length};saveLast();
 }
 function vDups(v){
  if(!S.dups){
@@ -668,7 +675,7 @@ function openDelete(){
   if(S.dups){S.dups.groups.forEach(function(g){g.files=g.files.filter(function(f){return !gone.has(f.id)})});S.dups.groups=S.dups.groups.filter(function(g){return g.files.length>1})}
   res.textContent='Deleted '+ok+' file'+(ok===1?'':'s')+' ('+fmt(freed)+').'+(fail.length?' Could not delete '+fail.length+': '+fail.slice(0,5).join(', ')+(fail.length>5?'…':''):'');
   res.classList.remove('hidden');go.classList.add('hidden');cancel.disabled=false;cancel.textContent='Close';
-  render();
+  render();saveLast();
  };
  dlg.showModal();
 }

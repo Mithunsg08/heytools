@@ -3,6 +3,7 @@
 Format: newest first. Each release lists what changed for users. Build number = GitHub Actions run number shown in Settings.
 
 ## Unreleased
+- Storage Analyzer: reopening the tool brings back your last results (including duplicates and your tab), so it no longer asks for a new analysis. Skipped items are listed with the reason.
 - Storage Analyzer: each folder now has a 20-second limit and cache folders such as .thumbnails are skipped, so one stuck folder can no longer freeze a whole-phone scan.
 - Storage Analyzer: shows elapsed time and the current folder every second, the button now says "Stop and show what was found", leaving the tool stops the scan and clears its notification, and the last finished scan can be reopened.
 - Clipboard: the always-visible save button is replaced by one alert with a tone for each new copy while the app is closed. Tapping it saves the text and the alert disappears until the next copy.
