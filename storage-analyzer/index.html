@@ -366,7 +366,7 @@ async function natRefresh(){
  var st;try{st=await NAT.storageStatus()}catch(e){$('natMsg').textContent='Full access is not available in this version of the app.';return}
  var chips=$('natChips');chips.textContent='';
  if(!st.supported){$('natMsg').textContent='This Android version has no full access option. Use "Choose files" instead.';return}
- natRoot=st.root;
+ natRoot=st.root;S.devTotal=st.total||0;S.devFree=st.free||0;
  if(!st.granted){
   $('natMsg').textContent='To scan your phone, Android needs you to turn on "Allow access to manage all files" for HeyTools. A settings page will open. Switch it on, then come back here. HeyTools only reads names and sizes. Nothing leaves your phone, and nothing is deleted without your confirmation.';
   var b=el('button',{cls:'btn primary',type:'button',text:'Allow full access'});
@@ -410,11 +410,32 @@ $('selClear').onclick=function(){S.sel.clear();render()};
 $('selCsv').onclick=function(){csv(selFiles(),'selected')};
 $('selGo').onclick=openDelete;
 
+var MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',heic:'image/heic',mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm',mkv:'video/x-matroska','3gp':'video/3gpp',mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',opus:'audio/ogg',flac:'audio/flac',pdf:'application/pdf',txt:'text/plain'};
+var pvUrl=null;
+function openPreview(f){
+ var d=$('pvDlg');if(!d){d=document.createElement('dialog');d.id='pvDlg';d.setAttribute('aria-label','File preview');d.style.cssText='max-width:min(96vw,560px);width:100%;border:1px solid var(--line,#ccc);border-radius:18px;padding:16px;background:var(--panel,#fff);color:var(--ink,#111)';document.body.appendChild(d)}
+ d.textContent='';var ext=(f.name.split('.').pop()||'').toLowerCase(),mime=MIME[ext]||'',kind=mime.split('/')[0];
+ var head=el('div',{},[el('strong',{text:f.name,style:'word-break:break-all'}),el('div',{cls:'muted',style:'font-size:.85em;margin-top:4px;word-break:break-all',text:f.path}),el('div',{cls:'muted',style:'font-size:.85em',text:fmt(f.size)+' · Modified '+fdate(f.mtime)})]);
+ var box=el('div',{style:'margin:12px 0;min-height:80px;display:flex;align-items:center;justify-content:center;text-align:center'});
+ var close=el('button',{cls:'btn primary',type:'button',text:'Close'});
+ function done(){if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}try{d.close()}catch(e){}}
+ close.onclick=done;d.onclose=function(){if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}box.textContent=''};
+ d.appendChild(head);d.appendChild(box);d.appendChild(el('div',{style:'display:flex;justify-content:flex-end'},[close]));
+ var limit=kind==='image'?30e6:kind==='audio'?60e6:kind==='video'?120e6:ext==='pdf'?0:0;
+ if(!mime||kind==='application'||!f.file||f.size>limit){box.textContent=!mime||kind==='application'?'No preview for this file type. Check the name, size and folder above.':'Too large to preview here ('+fmt(f.size)+'). Check the name, size and folder above.'}
+ else{box.textContent='Loading preview…';
+  f.file.arrayBuffer().then(function(buf){var blob=new Blob([buf],{type:mime});pvUrl=URL.createObjectURL(blob);box.textContent='';
+   var m=kind==='image'?el('img',{src:pvUrl,alt:f.name,style:'max-width:100%;max-height:60vh;border-radius:10px'}):el(kind,{src:pvUrl,controls:'',style:'max-width:100%;max-height:60vh;width:100%'});
+   if(kind==='video')m.setAttribute('playsinline','');m.onerror=function(){box.textContent='This phone cannot show a preview of this file.'};box.appendChild(m)},
+   function(){box.textContent='Could not read the file for a preview.'})}
+ d.showModal();
+}
+function previewBtn(f){var b=el('button',{cls:'btn',type:'button',text:'Preview','aria-label':'Preview '+f.name,style:'min-height:44px;margin-left:6px'});b.onclick=function(e){e.preventDefault();e.stopPropagation();openPreview(f)};return b}
 function fileRow(f,extra){
  var cb=el('input',{type:'checkbox','aria-label':'Select '+f.name});cb.checked=S.sel.has(f.id);
  cb.onchange=function(){cb.checked?S.sel.add(f.id):S.sel.delete(f.id);updBar()};
  var m=el('div',{cls:'m'},[el('div',{cls:'n',text:f.name,title:f.name}),el('div',{cls:'p',text:f.path,title:f.path}),el('div',{cls:'d',text:'Modified '+fdate(f.mtime)+' · '+TMAP[f.type].n+(extra?' · '+extra:'')})]);
- return el('label',{cls:'f'},[el('span',{cls:'ck'},[cb]),m,el('span',{cls:'s',text:fmt(f.size)})]);
+ return el('label',{cls:'f'},[el('span',{cls:'ck'},[cb]),m,el('span',{cls:'s',text:fmt(f.size)}),previewBtn(f)]);
 }
 function toolbar(){return el('div',{cls:'bar'})}
 function csvBtn(list,label){var b=el('button',{cls:'btn',type:'button',text:'Export CSV'});b.onclick=function(){csv(typeof list==='function'?list():list,label)};return b}
@@ -433,6 +454,12 @@ function render(){
  ({overview:vOverview,largest:vLargest,old:vOld,dups:vDups})[S.tab](v);
  updBar();
 }
+function devNote(v,tot){
+ if(!S.devTotal||S.rootName!=='Phone storage')return;
+ var used=S.devTotal-S.devFree,gap=Math.max(0,used-tot);
+ var c=el('div',{cls:'note',style:'margin:12px 0'},[el('strong',{text:'Why this is smaller than Android\'s storage screen'}),
+  el('p',{style:'margin:6px 0 0',text:'Android says '+fmt(used)+' of '+fmt(S.devTotal)+' is used. This scan found '+fmt(tot)+' in files you can open. The other '+fmt(gap)+' is apps and their private data, the system, and cache folders. Android does not let any app read those, so they cannot be listed or deleted here. Photos and videos also count slightly differently: Android counts only what the gallery has indexed, this scan counts every file on disk.'})]);
+ v.appendChild(c)}
 function vOverview(v){
  var agg={};TYPES.forEach(function(t){agg[t.k]={c:0,s:0}});var tot=0;
  S.files.forEach(function(f){agg[f.type].c++;agg[f.type].s+=f.size;tot+=f.size});
@@ -454,6 +481,7 @@ function vOverview(v){
   leg.appendChild(el('div',{cls:'r'},[sw,el('div',{},[document.createTextNode(t.n),el('small',{text:a.c.toLocaleString()+' files · '+p.toFixed(1)+'%'})]),el('div',{cls:'v',text:fmt(a.s)})]));
  });
  v.appendChild(leg);
+ devNote(v,tot);
  v.appendChild(el('div',{cls:'note',text:'Types are guessed from file extensions. "Apps & other" includes apps, unknown extensions and everything not listed.'}));
 }
 var fType='all',fSort='size';
@@ -644,7 +672,7 @@ function openDelete(){
  var bd2=el('div',{cls:'bd'});var warn=el('div',{cls:'err hidden',role:'alert'});bd2.appendChild(warn);
  var rows=el('div',{cls:'list'});var cbs=[];
  shown.forEach(function(f){var cb=el('input',{type:'checkbox','aria-label':'Delete '+f.name});cb.checked=true;cb._f=f;cbs.push(cb);cb.onchange=upd;
-  rows.appendChild(el('label',{cls:'f'},[el('span',{cls:'ck'},[cb]),el('div',{cls:'m'},[el('div',{cls:'n',text:f.name}),el('div',{cls:'p',text:f.path})]),el('span',{cls:'s',text:fmt(f.size)})]))});
+  rows.appendChild(el('label',{cls:'f'},[el('span',{cls:'ck'},[cb]),el('div',{cls:'m'},[el('div',{cls:'n',text:f.name}),el('div',{cls:'p',text:f.path})]),el('span',{cls:'s',text:fmt(f.size)}),previewBtn(f)]))});
  bd2.appendChild(rows);
  if(list.length>MAX)bd2.appendChild(el('p',{cls:'muted',text:'Showing the first '+MAX+' of '+list.length+' selected. Only these are included in this batch.'}));
  var res=el('div',{cls:'note hidden'});bd2.appendChild(res);body.appendChild(bd2);

@@ -48,6 +48,11 @@ public class StorageAccessPlugin extends Plugin {
     o.put("supported", Build.VERSION.SDK_INT >= Build.VERSION_CODES.R);
     o.put("granted", allowed());
     o.put("root", Environment.getExternalStorageDirectory().getAbsolutePath());
+    try {
+      android.os.StatFs sf = new android.os.StatFs(Environment.getExternalStorageDirectory().getAbsolutePath());
+      o.put("total", sf.getTotalBytes());
+      o.put("free", sf.getAvailableBytes());
+    } catch (Exception ignored) {}
     call.resolve(o);
   }
 

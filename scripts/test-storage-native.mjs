@@ -11,7 +11,7 @@ await p.addInitScript(() => {
   const tree = { [R]: [['Download', 1], ['DCIM', 1], ['x.txt', 0, 11]], [R + '/Download']: [['a.bin', 0, 11], ['sub', 1]], [R + '/Download/sub']: [['b.bin', 0, 11]], [R + '/DCIM']: [] };
   window.__granted = false; window.__calls = []; window.__deleted = [];
   window.HeyNative = { isNative: true, hasStorage: true,
-    storageStatus: async () => ({ supported: true, granted: window.__granted, root: R }),
+    storageStatus: async () => ({ supported: true, granted: window.__granted, root: R, total: 128e9, free: 28e9 }),
     storageRequestAll: async () => { window.__calls.push('request'); },
     storageListDir: async path => { if (!window.__granted || !tree[path]) throw new Error('nope'); return { entries: tree[path].map(([n, d, s]) => ({ n, d: !!d, s: s || 0, m: 1700000000000 })) }; },
     storageScan: (root, onBatch) => new Promise(res => { const out = []; const walk = d => (tree[d] || []).forEach(([n, isDir, sz]) => { if (isDir) walk(d + '/' + n); else out.push([d + '/' + n, sz || 0, 1700000000000]); }); walk(root); setTimeout(() => { onBatch({ entries: out.slice(0, 2), dir: root + '/Download', files: 2 }); onBatch({ entries: out.slice(2), dir: root, files: out.length }); res({ files: out.length, skipped: 0, cancelled: false }); }, 50); }),
@@ -33,7 +33,12 @@ await p.click('#pickDir'); await p.waitForTimeout(300);
 await p.click('#natChips button:has-text("Whole phone")'); await p.waitForTimeout(3000);
 ok(await p.evaluate(() => !document.getElementById('results').classList.contains('hidden')), 'scan finishes and shows results');
 ok(/3 files/.test(await p.evaluate(() => document.body.innerText)), 'finds all 3 files (including nested)');
-await p.evaluate(() => { window.__sa && 0; }); 
+ok(/Why this is smaller than Android/.test(await p.evaluate(() => document.body.innerText)), 'explains the gap to Android\'s own storage screen');
+await p.click('[role=tab]:has-text("Largest"), button:has-text("Largest")'); await p.waitForTimeout(300);
+await p.click('button:has-text("Preview")'); await p.waitForTimeout(300);
+ok(await p.evaluate(() => !!document.getElementById('pvDlg') && document.getElementById('pvDlg').open), 'Preview opens for a file before deleting it');
+await p.click('#pvDlg button:has-text("Close")'); await p.waitForTimeout(150);
+
 await p.click('[role=tab]:has-text("Duplicates"), button:has-text("Duplicates")'); await p.waitForTimeout(400);
 await p.click('button:has-text("Find duplicates")'); await p.waitForFunction(() => /2 copies/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
 const calls = await p.evaluate(() => window.__calls);
