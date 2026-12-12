@@ -1030,7 +1030,7 @@
   var SAVE_SCRIPT = '(function(){if(window.__heySave)return;window.__heySave=1;var CH=1200000;' +
     'function b64(blob){return new Promise(function(r){var fr=new FileReader();fr.onload=function(){r(String(fr.result).split(",")[1]||"")};fr.readAsDataURL(blob)})}' +
     'function send(a){var href=a.href,name=a.getAttribute("download")||"file",id=String(Date.now())+Math.random();' +
-    'fetch(href).then(function(r){return r.blob()}).then(function(blob){var n=Math.max(1,Math.ceil(blob.size/CH)),i=0;' +
+    'fetch(href).then(function(r){return r.blob()}).then(function(blob){if(window.__heyFlowCapture)try{window.__heyFlowCapture(blob,name)}catch(e){}var n=Math.max(1,Math.ceil(blob.size/CH)),i=0;' +
     '(function next(){b64(blob.slice(i*CH,(i+1)*CH)).then(function(d){parent.postMessage({type:"heytools:save",id:id,name:name,mime:blob.type||"",seq:i,last:i===n-1,data:d},location.origin);i++;if(i<n)setTimeout(next,0)})})()}).catch(function(){})}' +
     'function isFile(a){return a&&a.hasAttribute&&a.hasAttribute("download")&&/^(blob:|data:)/.test(a.href)}' +
     'document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[download]");if(isFile(a)){e.preventDefault();e.stopPropagation();send(a)}},true);' +

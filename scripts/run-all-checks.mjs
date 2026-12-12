@@ -6,7 +6,7 @@
 import { spawnSync } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STATIC = ['validate-repo.js', 'sync-version.js --check', 'check-bridge.mjs', 'build-device-test.mjs --check', 'check-js-syntax.mjs', 'audit-storage.js', 'security-check.js', 'test-notifications.js', 'test-remind-plan.js', 'test-heysecure.js', 'test-search.js', 'test-backup.js', 'sync-counts.js --check'];
-const BROWSER = ['smoke-browser.mjs', 'test-all-tools.mjs', 'test-a11y-dialogs.mjs', 'test-a11y-games.mjs', 'test-a11y-calculator.mjs', 'test-geo-share.mjs', 'test-storage-native.mjs', 'test-clipboard.mjs', 'test-geo-capture.mjs', 'test-alarm-custom-tone.mjs', 'test-theme-font.mjs', 'test-error-log.mjs', 'test-remind-ui.mjs', 'test-display-size.mjs', 'test-doc-scanner.mjs', 'test-back-button.mjs', 'test-device-page.mjs', 'test-reflow.mjs --tools', 'test-offline.mjs'];
+const BROWSER = ['smoke-browser.mjs', 'test-all-tools.mjs', 'test-a11y-dialogs.mjs', 'test-a11y-games.mjs', 'test-a11y-calculator.mjs', 'test-geo-share.mjs', 'test-storage-native.mjs', 'test-clipboard.mjs', 'test-geo-capture.mjs', 'test-alarm-custom-tone.mjs', 'test-theme-font.mjs', 'test-error-log.mjs', 'test-remind-ui.mjs', 'test-display-size.mjs', 'test-doc-scanner.mjs', 'test-back-button.mjs', 'test-flow.mjs', 'test-device-page.mjs', 'test-reflow.mjs --tools', 'test-offline.mjs'];
 const list = [...STATIC, ...(process.argv.includes('--browser') ? BROWSER : [])];
 const rows = []; let failed = 0;
 for (const item of list) {
