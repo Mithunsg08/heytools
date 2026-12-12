@@ -152,7 +152,8 @@
     opts = opts || {}; attached = true; css();
     if (typeof after === 'string') after = document.querySelector(after); if (!after || !after.parentNode) return null;
     var b = mk('button', { type: 'button', 'class': (after.className || 'btn') + ' hs-keep hf-next', id: 'hfNext' + Math.random().toString(36).slice(2, 6) }, (opts.label || 'Next step ›'));
-    b.className = String(after.className || '').replace(/\b(primary|danger)\b/g, '').trim() + ' hs-keep hf-next';
+    b.className = (opts.cls || String(after.className || '').replace(/\b(primary|danger)\b/g, '').trim()) + ' hs-keep hf-next';
+    if (opts.style) b.style.cssText = opts.style;
     b.setAttribute('aria-label', 'Next step: use this result in another tool without saving it');
     after.parentNode.insertBefore(b, after.nextSibling);
     var m = opts.mirror && (typeof opts.mirror === 'string' ? document.querySelector(opts.mirror) : opts.mirror);

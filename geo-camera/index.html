@@ -957,7 +957,7 @@
     el.addEventListener('pointercancel', () => { x0 = null; });
     addEventListener('keydown', e => { if (!openSh || openSh.id !== 'shView') return; if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); });
   })();
-  if (window.HeyFlow) HeyFlow.attach($('vSave'), async () => { const r = list[vIdx]; if (!r) return []; if (!r.blob && r.getBlob) r.blob = await r.getBlob(); return r.blob ? [{ blob: r.blob, name: r.name }] : []; }, { label: 'Edit, compress, convert ›' });
+  if (window.HeyFlow) HeyFlow.attach($('vSave').parentNode, async () => { const r = list[vIdx]; if (!r) return []; if (!r.blob && r.getBlob) r.blob = await r.getBlob(); return r.blob ? [{ blob: r.blob, name: r.name }] : []; }, { label: 'Edit, compress, convert ›', cls: 'gc-bt pri hs-keep', style: 'display:flex;width:calc(100% - 24px);margin:8px 12px calc(env(safe-area-inset-bottom,0px) + 8px);justify-content:center' });
   $('vSave').onclick = () => { const r = list[vIdx]; if (r) { downloadRec(r); toast('Saved to your device'); } };
   $('vShare').onclick = () => { const r = list[vIdx]; if (r) shareRec(r); };
   function resetDel() { delArm = 0; }
