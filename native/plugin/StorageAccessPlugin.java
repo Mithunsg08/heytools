@@ -17,6 +17,7 @@ import android.system.OsConstants;
 import android.system.StructStat;
 import java.io.File;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.io.RandomAccessFile;
 import java.security.MessageDigest;
 
@@ -124,28 +125,55 @@ public class StorageAccessPlugin extends Plugin {
         try {
           ArrayDeque<String> stack = new ArrayDeque<String>();
           stack.push(root.getPath());
+          java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newCachedThreadPool();
+          try {
           while (!stack.isEmpty() && !scanCancel && id == scanId) {
-            String dirPath = stack.pop();
+            final String dirPath = stack.pop();
             cur = dirPath;
-            String[] names = new File(dirPath).list();
-            if (names == null) { skipped++; continue; }
-            for (String name : names) {
+            String base = dirPath.substring(dirPath.lastIndexOf('/') + 1);
+            if (base.equals(".thumbnails") || base.equals(".thumbcache")) { skipped++; continue; }   // cache folders: huge, slow, and not worth listing
+            /* one folder at a time, with a time limit, so a single stuck folder can never freeze the whole scan */
+            java.util.concurrent.Future<ArrayList<Object[]>> fut = pool.submit(new java.util.concurrent.Callable<ArrayList<Object[]>>() {
+              @Override public ArrayList<Object[]> call() throws Exception {
+                ArrayList<Object[]> out = new ArrayList<Object[]>();
+                String[] names = new File(dirPath).list();
+                if (names == null) return null;
+                for (String name : names) {
+                  if (scanCancel) break;
+                  String full = dirPath + "/" + name;
+                  try {
+                    StructStat st = Os.lstat(full);
+                    if (OsConstants.S_ISLNK(st.st_mode)) continue;
+                    if (OsConstants.S_ISDIR(st.st_mode)) { out.add(new Object[]{full, null, 0L}); continue; }
+                    if (!OsConstants.S_ISREG(st.st_mode)) continue;
+                    out.add(new Object[]{full, st.st_size, st.st_mtime * 1000L});
+                  } catch (Exception ex) { /* unreadable entry */ }
+                }
+                return out;
+              }
+            });
+            ArrayList<Object[]> got = null;
+            long t0 = System.currentTimeMillis();
+            while (true) {
+              try { got = fut.get(1000, java.util.concurrent.TimeUnit.MILLISECONDS); break; }
+              catch (java.util.concurrent.TimeoutException te) {
+                long nowT = System.currentTimeMillis();
+                if (scanCancel || id != scanId || nowT - t0 > 20000) { fut.cancel(true); skipped++; break; }
+                JSObject hb = new JSObject();
+                hb.put("id", id); hb.put("entries", new JSArray()); hb.put("dir", cur); hb.put("files", files);
+                notifyListeners("scanBatch", hb);
+              }
+              catch (Exception ee) { skipped++; break; }
+            }
+            if (got == null) { continue; }
+            for (Object[] r : got) {
               if (scanCancel || id != scanId) break;
-              String full = dirPath + "/" + name;
-              try {
-                StructStat st = Os.lstat(full);
-                if (OsConstants.S_ISLNK(st.st_mode)) continue;
-                if (OsConstants.S_ISDIR(st.st_mode)) { stack.push(full); continue; }
-                if (!OsConstants.S_ISREG(st.st_mode)) continue;
-                JSArray e = new JSArray();
-                e.put(full);
-                e.put(st.st_size);
-                e.put(st.st_mtime * 1000L);
-                batch.put(e);
-                files++;
-              } catch (Exception ex) { skipped++; }
+              if (r[1] == null) { stack.push((String) r[0]); continue; }
+              JSArray e = new JSArray();
+              e.put((String) r[0]); e.put((Long) r[1]); e.put((Long) r[2]);
+              batch.put(e); files++;
               long now = System.currentTimeMillis();
-              if (batch.length() >= 1500 || (batch.length() > 0 && now - lastEmit > 300)) {
+              if (batch.length() >= 1500 || now - lastEmit > 300) {
                 JSObject o = new JSObject();
                 o.put("id", id); o.put("entries", batch); o.put("dir", cur); o.put("files", files);
                 notifyListeners("scanBatch", o);
@@ -160,6 +188,7 @@ public class StorageAccessPlugin extends Plugin {
               batch = new JSArray(); lastEmit = now2;
             }
           }
+          } finally { pool.shutdownNow(); }
         } catch (Throwable t) { error = String.valueOf(t.getMessage()); }
         if (batch.length() > 0) {
           JSObject o = new JSObject();
