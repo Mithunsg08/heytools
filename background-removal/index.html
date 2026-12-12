@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html data-hey-tool="background-removal" lang="en">
 <head>
+<script src="../heyflow.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Background Removal – Remove Image Background Online Free | BG Removal</title>
@@ -492,6 +493,9 @@ var sws=[].slice.call($('sw').querySelectorAll('button'));
 sws.forEach(function(b){b.onclick=function(){bgc=b.dataset.c;pressed(sws,b);draw()}});
 $('col').oninput=function(){bgc=this.value;pressed(sws,null);draw()};
 $('dl').onclick=function(){if(!cur||!cur.raw)return;toPng(cur).then(function(b){save(b,baseName(cur.name)+'-no-bg.png')})};
+if(window.HeyFlow)HeyFlow.attach($('dl'),[
+  {label:'This image',get:function(){return cur&&cur.raw?toPng(cur).then(function(b){return[{blob:b,name:baseName(cur.name)+'-no-bg.png'}]}):[]}},
+  {label:'All finished images',get:function(){var ok=items.filter(function(i){return i.state==='ok'}),used={};return Promise.all(ok.map(function(it){return toPng(it).then(function(b){return{blob:b,name:uniqueName(it,used)}})}))}}]);
 $('dlAll').onclick=function(){
   var ok=items.filter(function(i){return i.state==='ok'});if(!ok.length)return;
   var btn=$('dlAll');btn.disabled=true;btn.textContent='Preparing ZIP…';
@@ -511,6 +515,5 @@ $('again').onclick=function(){gen++;pumping=false;items=[];cur=null;file.value='
 
 
 
-<script src="../heyflow.js"></script>
 </body>
 </html>

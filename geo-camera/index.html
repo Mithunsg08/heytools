@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html data-hey-tool="geo-camera" data-hey-skin="off" lang="en">
 <head>
+<script src="../heyflow.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Geo Camera</title>
@@ -951,6 +952,7 @@
     el.addEventListener('pointercancel', () => { x0 = null; });
     addEventListener('keydown', e => { if (!openSh || openSh.id !== 'shView') return; if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); });
   })();
+  if (window.HeyFlow) HeyFlow.attach($('vSave'), async () => { const r = list[vIdx]; if (!r) return []; if (!r.blob && r.getBlob) r.blob = await r.getBlob(); return r.blob ? [{ blob: r.blob, name: r.name }] : []; });
   $('vSave').onclick = () => { const r = list[vIdx]; if (r) { downloadRec(r); toast('Saved to your device'); } };
   $('vShare').onclick = () => { const r = list[vIdx]; if (r) shareRec(r); };
   function resetDel() { delArm = 0; }
@@ -1130,6 +1132,5 @@
   })();
 })();
 </script>
-<script src="../heyflow.js"></script>
 </body>
 </html>

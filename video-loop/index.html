@@ -1,6 +1,7 @@
 <!doctype html>
 <html data-hey-tool="video-loop" lang="en">
 <head>
+<script src="../heyflow.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video Loop — turn a few seconds into hours</title>
@@ -744,7 +745,7 @@ if (typeof module !== 'undefined') module.exports = VideoLoop;
         $('#fill').style.width = Math.round(6 + p * 94) + '%'; $('#stage').textContent = label; await sleep(160);
       }, pcm);
       if (outUrl) URL.revokeObjectURL(outUrl);
-      outUrl = URL.createObjectURL(r.blob);
+      outUrl = URL.createObjectURL(r.blob); outBlobRef = r.blob;
       const base = file.name.replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '_').slice(0, 40) || 'video';
       outName = base + '_' + fmtH(hours) + 'h_loop.mp4';
       $('#orb').className = 'orb ok';
@@ -758,6 +759,8 @@ if (typeof module !== 'undefined') module.exports = VideoLoop;
     }
     busy = false;
   });
+  let outBlobRef = null;
+  if (window.HeyFlow) HeyFlow.attach('#downloadBtn', () => outBlobRef ? [{ blob: outBlobRef, name: outName }] : []);
   function save() { 
     if (!outUrl) return; 
     const a = document.createElement('a'); 
@@ -779,6 +782,5 @@ if (typeof module !== 'undefined') module.exports = VideoLoop;
 
 
 
-<script src="../heyflow.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 <!doctype html>
 <html data-hey-tool="image-resizer" lang="en">
 <head>
+<script src="../heyflow.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Free Image Resizer – Resize, Rotate, Flip and Convert JPG, PNG, WebP</title>
@@ -122,6 +123,7 @@ $('rl').onclick=()=>rotate(-1);$('rr').onclick=()=>rotate(1);$('fl').onclick=()=
 $('fm').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;fmt=b.dataset.f;document.querySelectorAll('#fm .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));$('qb').classList.toggle('hide',fmt==='image/png');render()};
 $('q').oninput=()=>{$('qv').textContent=$('q').value;render()};
 $('dl').onclick=()=>{if(!blob)return;const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[fmt],a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'-'+W+'x'+H+'.'+ext;document.body.appendChild(a);a.click();a.remove();$('msg').textContent='Saving '+a.download;setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+if(window.HeyFlow)HeyFlow.attach('#dl',()=>blob?[{blob:blob,name:name+'-'+W+'x'+H+'.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[fmt])}]:[]);
 $('nw').onclick=()=>{$('ed').classList.add('hide');$('drop').parentNode.classList.remove('hide');$('file').value='';bmp=null};
 $('drop').onclick=()=>$('file').click();$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 $('file').onchange=e=>load(e.target.files[0]);
@@ -133,6 +135,5 @@ $('drop').addEventListener('drop',e=>load(e.dataTransfer.files[0]));
 
 
 
-<script src="../heyflow.js"></script>
 </body>
 </html>

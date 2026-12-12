@@ -72,7 +72,7 @@
   }
 
   /* ---------- the "Next step" bar ---------- */
-  var barEl = null, barTimer = 0;
+  var barEl = null, barTimer = 0, attached = false;
   function css() {
     if (document.getElementById('heyflow-css')) return;
     var s = document.createElement('style'); s.id = 'heyflow-css';
@@ -97,8 +97,9 @@
     for (var i = 1; i < files.length; i++) if (kindOf(files[i].blob.type, files[i].name) !== k) return [];
     return NEXT.filter(function (n) { return n.id !== me && n.kinds.indexOf(k) >= 0; });
   }
-  function bar(files) {
-    var list = tools(files); if (!list.length) return;
+  function bar(files, sticky) {
+    var list = tools(files);
+    if (!list.length) { toast('No other tool takes this kind of file. You can still save it.'); return; }
     css(); hide();
     barEl = mk('section', { 'class': 'hf-bar', role: 'region', 'aria-label': 'Next step' });
     var n = files.length, total = 0; files.forEach(function (f) { total += f.blob.size; });
@@ -113,7 +114,7 @@
     });
     barEl.appendChild(row);
     (document.body || document.documentElement).appendChild(barEl);
-    barTimer = setTimeout(hide, 25000);
+    if (!sticky) barTimer = setTimeout(hide, 25000);
   }
   function toast(t) {
     css(); var e = mk('div', { 'class': 'hf-toast', role: 'status' }, t);
@@ -123,6 +124,7 @@
   /* ---------- catching files a tool saves ---------- */
   function captured(blob, name) {
     try {
+      if (attached) return;   /* tools with a Next step button on their result screen do not need the after-save bar */
       if (!blob || !blob.size || blob.size > MAXB) return;
       if (kindOf(blob.type, name) === 'other') return;
       bar([{ blob: blob, name: String(name || 'file') }]);
@@ -140,6 +142,42 @@
     } catch (e) { /* ignore */ }
     return oc.apply(this, arguments);
   };
+
+
+  /* A "Next step" button on a tool's result screen, beside Download, so the choice comes BEFORE saving.
+     get: function returning (a promise of) [{blob,name}], or an array of {label,get} when there are several versions
+     (for example "As images" and "As PDF"). opts.after: element to place the button after; opts.mirror: element whose
+     hidden state the button should follow. */
+  function attach(after, get, opts) {
+    opts = opts || {}; attached = true; css();
+    if (typeof after === 'string') after = document.querySelector(after); if (!after || !after.parentNode) return null;
+    var b = mk('button', { type: 'button', 'class': (after.className || 'btn') + ' hs-keep hf-next', id: 'hfNext' + Math.random().toString(36).slice(2, 6) }, 'Next step ›');
+    b.className = String(after.className || '').replace(/\b(primary|danger)\b/g, '').trim() + ' hs-keep hf-next';
+    b.setAttribute('aria-label', 'Next step: use this result in another tool without saving it');
+    after.parentNode.insertBefore(b, after.nextSibling);
+    var m = opts.mirror && (typeof opts.mirror === 'string' ? document.querySelector(opts.mirror) : opts.mirror);
+    if (m) { var sync = function () { b.hidden = m.hidden; }; sync(); new MutationObserver(sync).observe(m, { attributes: true, attributeFilter: ['hidden', 'class'] }); }
+    var formats = Array.isArray(get) ? get : [{ label: '', get: get }];
+    function run(fmt) {
+      b.disabled = true; b.textContent = 'Preparing…';
+      Promise.resolve().then(fmt.get).then(function (files) {
+        files = (files || []).filter(function (f) { return f && f.blob && f.blob.size; });
+        if (!files.length) throw new Error('empty');
+        bar(files, true);
+      }).catch(function () { toast('Nothing ready to pass on yet.'); }).then(function () { b.disabled = false; b.textContent = 'Next step ›'; });
+    }
+    b.onclick = function () {
+      if (formats.length === 1) { run(formats[0]); return; }
+      css(); hide();
+      barEl = mk('section', { 'class': 'hf-bar', role: 'region', 'aria-label': 'Choose a version' });
+      barEl.appendChild(mk('h2', {}, 'Which version do you want to continue with?'));
+      var x = mk('button', { type: 'button', 'class': 'hf-x hs-keep', 'aria-label': 'Close' }, '×'); x.onclick = hide; barEl.appendChild(x);
+      var row = mk('div', { 'class': 'hf-row' });
+      formats.forEach(function (f) { var c = mk('button', { type: 'button', 'class': 'hs-keep' }, f.label); c.onclick = function () { hide(); run(f); }; row.appendChild(c); });
+      barEl.appendChild(row); (document.body || document.documentElement).appendChild(barEl);
+    };
+    return b;
+  }
 
   /* ---------- receiving ---------- */
   function accepts(inp, f) {
@@ -189,5 +227,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', receive); else receive();
 
-  window.HeyFlow = { offer: function (blob, name) { captured(blob, name); }, send: send, kindOf: kindOf, tools: NEXT };
+  window.HeyFlow = { attach: attach, offer: function (blob, name) { captured(blob, name); }, send: send, kindOf: kindOf, tools: NEXT };
 })();

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html data-hey-tool="image-to-pdf-converter" lang="en">
 <head>
+<script src="../heyflow.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Universal Converter – Free Online File Converter: Image to PDF, MP4 to MP3, PDF to Word</title>
@@ -175,6 +176,7 @@ const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(
 /* upload + detect */
 const drop=$('drop'),inp=$('inp');
 drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+if(window.HeyFlow)HeyFlow.attach('#again',()=>last?[{blob:last.blob,name:last.name}]:[]);
 inp.onchange=()=>pick(inp.files);$('chg').onclick=reset;$('more').onclick=reset;$('again').onclick=()=>last&&dl(last.blob,last.name);
 ['dragover','dragenter'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.remove('on')}));
@@ -332,6 +334,5 @@ C.video=C.audio=async(fs,t)=>{
  return{blob:new Blob([d.buffer],{type:AM[t]}),name:base(f)+'.'+t};
 };
 </script>
-<script src="../heyflow.js"></script>
 </body>
 </html>

@@ -1164,12 +1164,12 @@
       if (d.fullscreenElement) { d.exitFullscreen(); return true; }
       var dlg = d.querySelector('dialog[open]');
       if (dlg) { dlg.close(); return true; }
-      var cand = d.querySelectorAll('[role=dialog],[aria-modal=true],.modal,.sheet,.overlay,.lightbox,.viewer');
+      var cand = d.querySelectorAll('[role=dialog],[aria-modal=true],.modal,.sheet,.overlay,.lightbox,.viewer,.hf-bar');
       for (var i = cand.length - 1; i >= 0; i--) {
         var el = cand[i], cs = w.getComputedStyle(el);
         if (el.hidden || el.getAttribute('aria-hidden') === 'true' || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0 || !el.getClientRects().length) continue;
         if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
-        var x = el.querySelector('[data-close],[data-dismiss],.close,.gc-x,button[aria-label*="lose" i],button[aria-label*="ack" i],button[aria-label*="ismiss" i]');
+        var x = el.querySelector('[data-close],[data-dismiss],.close,.gc-x,.hf-x,button[aria-label*="lose" i],button[aria-label*="ack" i],button[aria-label*="ismiss" i]');
         if (x) { x.click(); return true; }
       }
     } catch (e) { /* fall through to leaving the tool */ }
